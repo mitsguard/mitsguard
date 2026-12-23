@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 72" width="330" height="72" role="img" aria-label="{{PRODUCT_NAME}}">
+  <title>{{PRODUCT_NAME}}</title>
+  <!-- Logo for DARK backgrounds. Wordmark font: Space Grotesk. Convert text to paths before print use. -->
+  <defs>
+    <linearGradient id="bw-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{{COLOR_ACCENT}}"/>
+      <stop offset="1" stop-color="{{COLOR_PRIMARY_LIGHT}}"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 4)">
+    <path d="M32 3 L57 11.5 V30 C57 46.5 46.5 56.5 32 61 C17.5 56.5 7 46.5 7 30 V11.5 Z" fill="{{COLOR_DARK_2}}"/>
+    <path d="M32 3 L57 11.5 V30 C57 46.5 46.5 56.5 32 61 C17.5 56.5 7 46.5 7 30 V11.5 Z" fill="none" stroke="url(#bw-edge)" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M20 44 V21 L32 33 L44 21 V44" fill="none" stroke="url(#bw-edge)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="32" cy="44" r="3.4" fill="{{COLOR_ACCENT}}"/>
+  </g>
+  <text x="80" y="49" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-size="38" letter-spacing="-0.5">
+    <tspan font-weight="700" fill="#FFFFFF">{{NAME_BOLD}}</tspan><tspan font-weight="500" fill="{{COLOR_PRIMARY_LIGHT}}">{{NAME_LIGHT}}</tspan>
+  </text>
+</svg>

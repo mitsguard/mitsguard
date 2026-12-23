@@ -1,0 +1,51 @@
+{
+  "home": {
+    "name": "Home",
+    "summary": "Blocks malware, botnets and known attackers with a low risk of breaking anything. Ads and trackers are filtered for every device.",
+    "ids_rulesets": [
+      "botcc.rules", "ciarmy.rules", "compromised.rules", "drop.rules", "dshield.rules",
+      "emerging-malware.rules", "emerging-mobile_malware.rules", "emerging-coinminer.rules",
+      "emerging-phishing.rules", "emerging-exploit_kit.rules", "emerging-worm.rules", "threatview_CS_c2.rules"
+    ],
+    "dnsbl": ["hgz011", "hgz002"]
+  },
+  "office": {
+    "name": "Office",
+    "summary": "Home protection plus defence for servers and staff: exploits, scans, web attacks and scam domains are blocked.",
+    "ids_rulesets": [
+      "botcc.rules", "ciarmy.rules", "compromised.rules", "drop.rules", "dshield.rules",
+      "emerging-malware.rules", "emerging-mobile_malware.rules", "emerging-coinminer.rules",
+      "emerging-phishing.rules", "emerging-exploit_kit.rules", "emerging-worm.rules", "threatview_CS_c2.rules",
+      "emerging-exploit.rules", "emerging-attack_response.rules", "emerging-scan.rules", "emerging-shellcode.rules",
+      "emerging-sql.rules", "emerging-web_server.rules", "emerging-web_specific_apps.rules", "emerging-dos.rules"
+    ],
+    "dnsbl": ["hgz011", "hgz002", "hgz009", "hgz017"]
+  },
+  "school": {
+    "name": "School",
+    "summary": "Office protection plus content filtering for young users: adult sites, gambling, peer-to-peer, Tor and filter bypass tools are blocked.",
+    "ids_rulesets": [
+      "botcc.rules", "ciarmy.rules", "compromised.rules", "drop.rules", "dshield.rules",
+      "emerging-malware.rules", "emerging-mobile_malware.rules", "emerging-coinminer.rules",
+      "emerging-phishing.rules", "emerging-exploit_kit.rules", "emerging-worm.rules", "threatview_CS_c2.rules",
+      "emerging-exploit.rules", "emerging-attack_response.rules", "emerging-scan.rules", "emerging-shellcode.rules",
+      "emerging-sql.rules", "emerging-web_server.rules", "emerging-web_specific_apps.rules", "emerging-dos.rules",
+      "emerging-p2p.rules", "tor.rules"
+    ],
+    "dnsbl": ["hgz011", "hgz002", "hgz009", "hgz017", "oisd2", "hgz019", "hgz014", "hgz015"]
+  },
+  "strict": {
+    "name": "Strict",
+    "summary": "Maximum protection for sensitive networks. Blocks everything in School plus remote-access tools, dynamic DNS and aggressive ad/tracker lists. Expect to allow-list some sites.",
+    "ids_rulesets": [
+      "botcc.rules", "ciarmy.rules", "compromised.rules", "drop.rules", "dshield.rules",
+      "emerging-malware.rules", "emerging-mobile_malware.rules", "emerging-coinminer.rules",
+      "emerging-phishing.rules", "emerging-exploit_kit.rules", "emerging-worm.rules", "threatview_CS_c2.rules",
+      "emerging-exploit.rules", "emerging-attack_response.rules", "emerging-scan.rules", "emerging-shellcode.rules",
+      "emerging-sql.rules", "emerging-web_server.rules", "emerging-web_specific_apps.rules", "emerging-dos.rules",
+      "emerging-p2p.rules", "tor.rules", "emerging-remote_access.rules", "emerging-adware_pup.rules",
+      "emerging-current_events.rules", "emerging-dns.rules"
+    ],
+    "dnsbl": ["hgz011", "hgz005", "hgz009", "hgz017", "oisd2", "hgz019", "hgz014", "hgz015", "hgz016"]
+  }
+}

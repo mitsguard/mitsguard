@@ -1,0 +1,109 @@
+<!-- Generated from branding/templates/README.md by branding/apply-brand.ps1. Edit the template. -->
+<p align="center"><img src="branding/logo/logo.svg" alt="{{PRODUCT_NAME}}" width="330"></p>
+
+<p align="center"><b>{{TAGLINE}}.</b><br>
+A free, open-source next-generation firewall for every hypervisor and bare metal,<br>
+from <a href="{{COMPANY_URL}}">{{COMPANY_NAME}}</a> for the community. Free forever.</p>
+
+---
+
+{{PRODUCT_NAME}} is a ready-to-run edition of [OPNsense](https://opnsense.org/) (FreeBSD) with:
+
+- **One-click security profiles** (Home, Office, School, Strict) that set up intrusion
+  prevention, DNS filtering and community blocklists together.
+- **A security overview page** with a score and a checklist of what to fix, each item
+  linked to the right settings page.
+- **Safer factory defaults:** a unique root password on every VM image, admin access
+  on LAN only over HTTPS, SSH off, CrowdSec on.
+- **The useful open-source plugins preinstalled:** CrowdSec, ntopng, web proxy with
+  ClamAV, Let's Encrypt, guest tools for VMware, KVM/Proxmox and Xen.
+- **Images for every platform:** OVA, qcow2, VHDX, VHD, VMDK, ISO and USB.
+
+The system and every plugin update and receive security patches **directly from the
+official OPNsense servers**. There is no separate update server to trust or maintain.
+
+## Features
+
+| Area | What you get |
+|---|---|
+| Firewall | Stateful firewall, NAT, aliases, GeoIP blocking, IPv6 |
+| Threat prevention | Suricata IPS (inline), CrowdSec community blocklists |
+| VPN | WireGuard, OpenVPN, IPsec, two-factor login |
+| Filtering | DNS blocklists (Unbound), web proxy (Squid) with ClamAV scanning |
+| Visibility | ntopng, traffic reports, logs |
+| Networking | Multi-WAN failover, traffic shaping, high availability (CARP) |
+| Management | HTTPS web GUI, REST API, Let's Encrypt certificates |
+| Platforms | VMware, Proxmox/KVM, Hyper-V, VirtualBox, XCP-ng, Nutanix, bare metal |
+
+## Downloads
+
+Each release on the [Releases page]({{GITHUB_URL}}/releases) contains:
+
+| File | Use for |
+|---|---|
+| `{{PRODUCT_NAME}}-<ver>.ova` | VMware ESXi / Workstation, VirtualBox |
+| `{{PRODUCT_NAME}}-<ver>.qcow2` | Proxmox VE, KVM/QEMU, OpenStack, Nutanix AHV |
+| `{{PRODUCT_NAME}}-<ver>.vhdx.xz` | Microsoft Hyper-V |
+| `{{PRODUCT_NAME}}-<ver>.vhd.xz` | XCP-ng / XenServer |
+| `{{PRODUCT_NAME}}-<ver>.vmdk` | VMware, manual import |
+| `{{PRODUCT_NAME}}-<ver>.iso.xz` | Installer ISO for any hypervisor or server |
+| `{{PRODUCT_NAME}}-<ver>-usb.img.xz` | USB installer for bare metal |
+| `{{PRODUCT_NAME}}-<ver>-serial.img.xz` | USB installer with serial console |
+| `SHA256SUMS`, `build-report.txt` | Checksums, verified upstream versions, plugin list |
+
+**Always verify a download:**
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify {{PRODUCT_NAME}}-<ver>.qcow2 --repo {{GITHUB_REPO}}
+```
+
+Install guide for each platform: [docs/INSTALL.md](docs/INSTALL.md).
+Then follow the [hardening checklist](docs/HARDENING.md), or just open
+**{{PRODUCT_NAME}} > Overview** in the web GUI.
+
+## How it is built
+
+```
+official OPNsense images ─► verify: signed checksum list, checksum, image signature
+(pkg.opnsense.org)            against the pinned OPNsense release key
+                          ─► add theme, edition plugin, safe defaults, plugins
+                          ─► ISO, USB, serial images + qcow2 / ova / vmdk / vhdx / vhd
+                          ─► SHA256SUMS + signed build provenance ─► GitHub Release
+```
+
+- **GitHub:** pushing a tag such as `v1.0.0` runs [the pipeline](.github/workflows/release.yml).
+- **Windows, locally:** `tools\windows-lab\lab.ps1` builds and boots images on your own PC,
+  with no admin rights needed. See [docs/BUILDING.md](docs/BUILDING.md).
+
+## Change the branding
+
+All names, colours, the domain and contacts live in **[branding/brand.env](branding/brand.env)**.
+Edit it, run `powershell -ExecutionPolicy Bypass -File branding\apply-brand.ps1`, and every
+logo, icon, the firewall theme, the website and these docs are regenerated.
+Your own logo files go into `branding\custom\`. See [branding/BRAND.md](branding/BRAND.md).
+
+## Repository layout
+
+```
+branding/          brand.env (edit me), templates, apply-brand.ps1, logos, icons
+plugin/            edition plugin: overview page, security profiles, first-boot hook
+theme/             web GUI theme
+build/             remaster + convert scripts, plugin list, OVA template, settings
+tools/windows-lab/ local build and test lab for Windows (QEMU, no admin)
+website/           {{WEBSITE_DOMAIN}} (static site for Cloudflare Pages)
+docs/              install, hardening, building and release guides
+```
+
+`plugin/`, `theme/`, `website/`, the logos and the docs are generated from
+`branding/templates/`. Edit the templates, then run `apply-brand.ps1`.
+
+## Security
+
+Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
+
+## Licence and credits
+
+{{PRODUCT_NAME}}'s own files are under the [BSD 2-Clause licence](LICENSE).
+{{PRODUCT_NAME}} is built on OPNsense®, FreeBSD® and many other open-source projects. See [NOTICE.md](NOTICE.md).
+{{PRODUCT_NAME}} is independent and not affiliated with or endorsed by Deciso B.V. or The FreeBSD Foundation.

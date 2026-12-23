@@ -1,0 +1,92 @@
+/*
+ * MITSGuard theme for the OPNsense web interface.
+ * Generated from branding/brand.env - edit the template, not this file.
+ *
+ * Loads the stock "opnsense" theme (always installed with core) and overrides
+ * colours and logos only, so core updates keep improving the layout while
+ * this theme keeps the MITSGuard look.
+ */
+@import url("/ui/themes/opnsense/build/css/main.css");
+
+:root {
+  --brand-dark: #11151C;
+  --brand-dark-2: #1B2230;
+  --brand-primary: #1F5EFF;
+  --brand-primary-dark: #1747C4;
+  --brand-primary-light: #5B8CFF;
+  --brand-accent: #14C8B8;
+  --brand-mist: #EEF2F8;
+}
+
+/* Top navigation bar */
+.navbar,
+.navbar-default {
+  background-color: var(--brand-dark) !important;
+  border-color: var(--brand-dark) !important;
+}
+.navbar-default .navbar-nav > li > a,
+.navbar-default .navbar-brand {
+  color: #E6EAF2 !important;
+}
+.navbar-default .navbar-nav > li > a:hover,
+.navbar-default .navbar-nav > li > a:focus,
+.navbar-default .navbar-nav > .open > a {
+  color: #FFFFFF !important;
+  background-color: var(--brand-dark-2) !important;
+}
+
+/* Side menu */
+.page-side,
+#navigation {
+  background-color: var(--brand-dark-2) !important;
+}
+#mainmenu .list-group-item {
+  background-color: transparent;
+  color: #D5DBE6;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+#mainmenu .list-group-item:hover {
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+#mainmenu .list-group-item.active,
+#mainmenu .list-group-item.active-menu-title {
+  color: #FFFFFF;
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+/* Links and primary actions */
+a { color: var(--brand-primary); }
+a:hover, a:focus { color: var(--brand-primary-dark); }
+
+.btn-primary {
+  background-color: var(--brand-primary) !important;
+  border-color: var(--brand-primary) !important;
+  color: #FFFFFF !important;
+}
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--brand-primary-dark) !important;
+  border-color: var(--brand-primary-dark) !important;
+}
+
+/* Visible keyboard focus everywhere */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--brand-accent) !important;
+  outline-offset: 2px;
+}
+
+/* Login page */
+body.page-login,
+.login-modal-container {
+  background-color: var(--brand-mist);
+}
+.login-modal-head {
+  background-color: var(--brand-dark) !important;
+}

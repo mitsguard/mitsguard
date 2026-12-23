@@ -1,0 +1,9 @@
+<acl>
+    <page-edition-overview>
+        <name>MITSGuard: Overview and security profiles</name>
+        <patterns>
+            <pattern>ui/edition/*</pattern>
+            <pattern>api/edition/*</pattern>
+        </patterns>
+    </page-edition-overview>
+</acl>

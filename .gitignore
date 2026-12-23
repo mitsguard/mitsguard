@@ -1,0 +1,23 @@
+# Build output
+work/
+out/
+dist/
+*.img
+*.iso
+*.qcow2
+*.vmdk
+*.vhd
+*.vhdx
+*.ova
+*.xz
+*.bz2
+
+# Secrets: never commit keys or credentials
+*.key
+*.pem
+*.p12
+.env
+secrets/
+
+# Local build overrides
+build/local.env

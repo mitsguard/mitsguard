@@ -1,0 +1,7 @@
+<menu>
+    <Edition VisibleName="MITSGuard" order="5" cssClass="fa fa-shield">
+        <Overview order="10" url="/ui/edition/" cssClass="fa fa-tachometer fa-fw">
+            <Any url="/ui/edition/*" visibility="hidden"/>
+        </Overview>
+    </Edition>
+</menu>

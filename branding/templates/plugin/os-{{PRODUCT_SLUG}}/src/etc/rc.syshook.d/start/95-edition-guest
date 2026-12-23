@@ -1,0 +1,42 @@
+#!/bin/sh
+#
+# {{PRODUCT_NAME}}: the images ship guest tools for every hypervisor. Once, on the
+# first start, remove the ones that do not match the hypervisor this firewall
+# actually runs on, so they do not fail at every boot. Works offline.
+# Reinstall any of them later under System > Firmware > Plugins.
+
+MARKER=/usr/local/etc/edition/guest-tools-done
+[ -f "$MARKER" ] && exit 0
+
+guest=$(/sbin/sysctl -n kern.vm_guest 2>/dev/null)
+remove=""
+
+installed() { /usr/sbin/pkg info -e "$1" 2>/dev/null; }
+
+case "$guest" in
+vmware) ;;
+*) for p in os-vmware open-vm-tools-nox11 open-vm-kmod; do installed $p && remove="$remove $p"; done ;;
+esac
+case "$guest" in
+xen) ;;
+*) for p in os-xen xe-guest-utilities xen-guest-tools; do installed $p && remove="$remove $p"; done ;;
+esac
+case "$guest" in
+kvm|bhyve|generic) ;;
+*) for p in os-qemu-guest-agent qemu-guest-agent; do installed $p && remove="$remove $p"; done ;;
+esac
+
+if [ -n "$remove" ]; then
+	echo "{{PRODUCT_NAME}}: hypervisor '${guest:-none}', removing unused guest tools:$remove"
+	# Stop their services first; ignore errors from tools that never started.
+	for s in vmware-guestd xenguest qemu-guest-agent; do
+		[ -x /usr/local/etc/rc.d/$s ] && /usr/local/etc/rc.d/$s onestop >/dev/null 2>&1
+	done
+	ASSUME_ALWAYS_YES=yes /usr/sbin/pkg delete -y $remove >/dev/null 2>&1 \
+		|| echo "{{PRODUCT_NAME}}: could not remove some guest tools (harmless)"
+	/usr/sbin/pkg autoremove -y >/dev/null 2>&1
+fi
+
+mkdir -p /usr/local/etc/edition
+: > "$MARKER"
+exit 0

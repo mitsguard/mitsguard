@@ -1,0 +1,103 @@
+<!-- Generated from branding/templates/docs/INSTALL.md by branding/apply-brand.ps1. Edit the template. -->
+# Installing MITSGuard
+
+## Requirements
+
+| | Minimum | Recommended (IPS + web proxy + many users) |
+|---|---|---|
+| CPU | 64-bit x86 (amd64), 2 cores | 4+ cores with AES-NI |
+| RAM | 4 GB | 8 GB or more |
+| Disk | 32 GB | 64 GB+ SSD |
+| Network | 2 adapters (LAN + WAN) | Intel NICs on bare metal; virtio / VMXNET3 in VMs |
+
+First verify your download (see the README), then unpack `.xz` files with
+`xz -d file.xz` (Linux/macOS) or 7-Zip (Windows).
+
+## Network adapters: first = LAN, second = WAN
+
+On first boot MITSGuard assigns the **first** network adapter to **LAN**
+(`192.168.1.1/24`, DHCP server for your devices) and the **second** to **WAN**
+(gets an address from your internet router by DHCP). The console shows the result.
+To change it, log in on the console and choose **1) Assign interfaces**.
+
+## Virtual machines (ready-installed disk images)
+
+Import the disk and boot. On the **first boot** of a VM image:
+
+- the disk grows to fill the virtual disk, and
+- a **unique root password** is created and printed on the VM console.
+  It keeps appearing on the console at each boot until you change it.
+
+### Proxmox VE (`.qcow2`)
+
+```sh
+qm create 900 --name mitsguard --memory 4096 --cores 2 --cpu host \
+  --scsihw virtio-scsi-pci --agent enabled=1 \
+  --net0 virtio,bridge=vmbr1 --net1 virtio,bridge=vmbr0     # net0 = LAN, net1 = WAN
+qm importdisk 900 MITSGuard-<ver>.qcow2 local-lvm
+qm set 900 --scsi0 local-lvm:vm-900-disk-0 --boot order=scsi0
+qm start 900
+```
+
+### KVM / libvirt (`.qcow2`)
+
+```sh
+sudo cp MITSGuard-<ver>.qcow2 /var/lib/libvirt/images/mitsguard.qcow2
+sudo virt-install --name mitsguard --memory 4096 --vcpus 2 --import \
+  --disk path=/var/lib/libvirt/images/mitsguard.qcow2,bus=virtio \
+  --network bridge=br-lan,model=virtio --network bridge=br-wan,model=virtio \
+  --os-variant freebsd14.0 --graphics vnc --noautoconsole
+```
+
+### VMware ESXi / Workstation (`.ova`)
+
+1. **Deploy OVF Template** (ESXi) or **File > Open** (Workstation) and choose the `.ova`.
+2. Map the **LAN** network (adapter 1) and the **WAN** network (adapter 2).
+3. Recommended on ESXi: change both adapters to **VMXNET3** before first boot.
+
+### VirtualBox (`.ova`)
+
+1. **File > Import Appliance** and choose the `.ova`.
+2. Adapter 1 (LAN): Internal Network or Host-only. Adapter 2 (WAN): NAT or Bridged.
+
+### Microsoft Hyper-V (`.vhdx.xz`)
+
+1. Unpack to get `MITSGuard-<ver>.vhdx`.
+2. New VM: **Generation 1**, 4096 MB static memory, use the VHDX as the existing disk.
+3. Add a second **Network Adapter** (not legacy). Adapter 1 to an internal/private
+   switch (LAN), adapter 2 to an external switch (WAN).
+
+### XCP-ng / XenServer (`.vhd.xz`)
+
+Unpack, then in Xen Orchestra use **Import > Disk**, create a VM from the "Other install
+media" template, attach the imported disk and add two VIFs (first = LAN). You can also
+install from the ISO.
+
+### Nutanix AHV (`.qcow2`)
+
+Prism: **Settings > Image Configuration > Upload Image** (type Disk), then create a VM
+with 2 vCPU, 4 GB RAM, a disk **cloned from the image** and two NICs (first = LAN).
+
+## ISO install (any hypervisor or server)
+
+Unpack `MITSGuard-<ver>.iso.xz`, boot it and log in on the console as
+`installer` / `opnsense` (the live installer account). Pick the target disk (UFS or ZFS)
+and **set a strong root password** when asked. Remove the ISO and reboot.
+
+## Bare metal (USB)
+
+1. Unpack `MITSGuard-<ver>-usb.img.xz` (or `-serial.img.xz` for boxes with only a
+   serial console, 115200 baud).
+2. Write it to a USB stick (8 GB+) with balenaEtcher, Rufus (DD mode) or
+   `dd if=MITSGuard-<ver>-usb.img of=/dev/sdX bs=4M status=progress`.
+3. Boot from USB, log in as `installer` / `opnsense`, install to the internal SSD and
+   **set a strong root password**.
+
+## First login
+
+1. Connect a computer to the **LAN** port/network. It gets an address by DHCP.
+2. Browse to **https://192.168.1.1** and accept the self-signed certificate once.
+3. Log in as `root` with your password and finish the setup wizard.
+4. Open **MITSGuard > Overview**: change anything marked with a warning and
+   apply a **security profile** (Home, Office, School or Strict).
+5. Go to **System > Firmware > Updates** and install all updates.

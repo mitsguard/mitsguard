@@ -1,0 +1,85 @@
+#!/bin/sh
+#
+# Edition boot hook. Acts only on VM disk images (qcow2/vmdk/vhdx/vhd/ova).
+#
+# First boot of a VM image: replaces the well-known factory root password with a
+# unique random one, shown only on the local (hypervisor) console.
+# Later boots: keeps showing it on the console until the administrator changes
+# the root password, then deletes it.
+# ISO/USB installs are not affected: the installer asks for a root password.
+
+STATE=/usr/local/etc/edition
+MARKER=$STATE/firstboot
+PWFILE=/conf/edition-initial-password
+CONFIG=/conf/config.xml
+PRODUCT_NAME="Firewall"
+[ -f /usr/local/share/edition/brand.conf ] && . /usr/local/share/edition/brand.conf
+
+say() { printf '%s\n' "$*" > /dev/console; }
+
+set_unique_password() {
+	[ -f "$CONFIG" ] || cp /usr/local/etc/config.xml "$CONFIG" || return 1
+	pw=$(openssl rand -base64 32 | tr -dc 'A-HJ-NP-Za-km-z2-9' | cut -c1-16)
+	[ ${#pw} -eq 16 ] || return 1
+	ED_PW="$pw" /usr/local/bin/php -r '
+		$f = "/conf/config.xml";
+		$x = simplexml_load_file($f) or exit(1);
+		$done = false;
+		foreach ($x->system->user as $u) {
+			if ((string)$u->name === "root") {
+				$u->password = password_hash(getenv("ED_PW"), PASSWORD_BCRYPT, ["cost" => 11]);
+				$done = true;
+			}
+		}
+		if (!$done) exit(1);
+		$tmp = $f . ".edition";
+		$x->asXML($tmp) or exit(1);
+		rename($tmp, $f) or exit(1);
+	' || return 1
+	printf '%s\n' "$pw" | pw usermod root -h 0 2>/dev/null
+	umask 077
+	printf '%s\n' "$pw" > "$PWFILE"
+	chmod 600 "$PWFILE"
+}
+
+show_or_retire_password() {
+	[ -f "$PWFILE" ] || return 0
+	pw=$(cat "$PWFILE")
+	if ! ED_PW="$pw" /usr/local/bin/php -r '
+		$x = simplexml_load_file("/conf/config.xml") or exit(2);
+		foreach ($x->system->user as $u) {
+			if ((string)$u->name === "root") {
+				exit(password_verify(getenv("ED_PW"), (string)$u->password) ? 0 : 1);
+			}
+		}
+		exit(2);
+	'; then
+		rm -P -f "$PWFILE" 2>/dev/null || rm -f "$PWFILE"
+		return 0
+	fi
+	say ""
+	say "=========================================================================="
+	say "  $PRODUCT_NAME: this firewall still uses its initial root password"
+	say ""
+	say "      user:      root"
+	say "      password:  $pw"
+	say ""
+	say "  Log in to the web GUI from the LAN and change it under"
+	say "  System > Access > Users. This notice disappears after the change."
+	say "=========================================================================="
+	say ""
+}
+
+if [ -f "$MARKER" ]; then
+	if ! set_unique_password; then
+		say "$PRODUCT_NAME: WARNING - could not set a unique root password."
+		say "$PRODUCT_NAME: change the default password immediately after login."
+	fi
+	rm -f "$MARKER"
+	show_or_retire_password
+	sleep 15
+else
+	show_or_retire_password
+fi
+
+exit 0

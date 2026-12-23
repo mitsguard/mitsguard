@@ -1,0 +1,31 @@
+# OPNsense plugins preinstalled in every MITSGuard image.
+# One package name per line; '#' starts a comment.
+# All of these come from the official OPNsense repository, which is
+# signature-checked by pkg, and they keep updating from upstream.
+#
+# Already part of OPNsense core (nothing to add here): stateful firewall,
+# Suricata IDS/IPS, WireGuard, OpenVPN, IPsec, Unbound DNS with blocklists,
+# multi-WAN gateways, CARP high availability, traffic shaper, captive portal,
+# 2FA (TOTP), REST API.
+#
+# Do NOT add proprietary plugins (e.g. os-sensei / Zenarmor): MITSGuard ships
+# only open-source software that may be redistributed.
+
+# Threat intelligence: community IP blocklists + log-based attack detection
+os-crowdsec
+
+# Traffic visibility
+os-ntopng
+
+# Web proxy with antivirus scanning (Squid + c-icap + ClamAV)
+os-squid
+os-c-icap
+os-clamav
+
+# Certificates for the admin GUI and services (Let's Encrypt)
+os-acme-client
+
+# Hypervisor guest tools (harmless on other platforms; Hyper-V support is in the kernel)
+os-vmware
+os-qemu-guest-agent
+os-xen

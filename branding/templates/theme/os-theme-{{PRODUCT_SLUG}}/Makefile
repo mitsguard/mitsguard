@@ -1,0 +1,7 @@
+PLUGIN_NAME=		theme-{{PRODUCT_SLUG}}
+PLUGIN_VERSION=		1.0
+PLUGIN_COMMENT=		{{PRODUCT_NAME}} theme
+PLUGIN_MAINTAINER=	{{SECURITY_EMAIL}}
+PLUGIN_NO_ABI=		yes
+
+.include "../../Mk/plugins.mk"

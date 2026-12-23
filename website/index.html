@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MITSGuard firewall</title>
+<meta name="claude:search" content="Website for MITSGuard, a free, open-source next-generation firewall built on OPNsense and FreeBSD. Visitors read about its features, supported hypervisors, security approach and update model, and download images for VMware, Proxmox, Hyper-V, KVM, VirtualBox, XCP-ng or bare metal. Blue hero band with a product dashboard mock-up, graphite accents. A product landing page.">
+<meta name="description" content="MITSGuard is a free, open-source next-generation firewall for every hypervisor and bare metal. IPS, VPN, threat intelligence and web filtering, patched straight from upstream. Free forever.">
+<meta name="theme-color" content="#1F5EFF">
+<meta property="og:title" content="MITSGuard: free next-generation firewall">
+<meta property="og:description" content="Open-source firewall with IPS, VPN, threat intelligence and web filtering. Runs on every hypervisor and bare metal. Free forever.">
+<meta property="og:url" content="https://mitsguard.org/">
+<meta property="og:image" content="https://mitsguard.org/assets/icon-512.png">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="MITSGuard home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hd-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14C8B8"/><stop offset="1" stop-color="#1F5EFF"/></linearGradient></defs><path d="M32 3 L57 11.5 V30 C57 46.5 46.5 56.5 32 61 C17.5 56.5 7 46.5 7 30 V11.5 Z" fill="#11151C"/><path d="M32 3 L57 11.5 V30 C57 46.5 46.5 56.5 32 61 C17.5 56.5 7 46.5 7 30 V11.5 Z" fill="none" stroke="url(#hd-g)" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 44 V21 L32 33 L44 21 V44" fill="none" stroke="url(#hd-g)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="44" r="3.4" fill="#14C8B8"/></svg>
+      <div><b>MITS</b><span>Guard</span></div>
+    </a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#profiles">Profiles</a>
+      <a href="#updates">Updates</a>
+      <a href="#security">Security</a>
+      <a href="#download">Download</a>
+      <a class="btn solid" href="https://github.com/mitsguard/mitsguard">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>A next-generation firewall, free for everyone.</h1>
+      <p>MITSGuard gives homes, schools and businesses the protection of a commercial firewall: intrusion prevention, VPN, threat intelligence and web filtering. It runs on any hypervisor or straight on hardware, and it never costs a thing.</p>
+      <div class="ctas">
+        <a class="btn light" href="#download">Download MITSGuard</a>
+        <a class="btn ghost" href="https://github.com/mitsguard/mitsguard">View the source</a>
+      </div>
+      <small>Built on OPNsense and FreeBSD · BSD-2-Clause licence · no paid tier, ever</small>
+    </div>
+    <div>
+      <div class="dash" role="img" aria-label="MITSGuard dashboard showing threats blocked, active protection services and WAN and LAN traffic">
+        <div class="bar"><i></i><i></i><i></i><span>https://mitsguard.home.arpa · Dashboard</span></div>
+        <div class="body">
+          <aside>
+            <b class="on">Dashboard</b><b>Firewall</b><b>Intrusion prevention</b><b>VPN</b><b>Web filter</b><b>Reports</b>
+          </aside>
+          <main>
+            <div class="tiles">
+              <div class="tile"><em>Threats blocked today</em><strong>1,284</strong></div>
+              <div class="tile"><em>Intrusion prevention</em><strong class="ok">Active</strong></div>
+              <div class="tile"><em>Firmware</em><strong class="ok">Up to date</strong></div>
+            </div>
+            <div class="traffic">
+              <div class="row"><span>WAN</span><div class="track"><div class="fill w64"></div></div><span>412 Mbit/s</span></div>
+              <div class="row"><span>LAN</span><div class="track"><div class="fill w48"></div></div><span>306 Mbit/s</span></div>
+              <div class="row"><span>VPN</span><div class="track"><div class="fill w18"></div></div><span>18 users</span></div>
+            </div>
+            <div class="svc">
+              <span>Suricata IPS</span><span>CrowdSec</span><span>WireGuard</span><span>DNS filter</span><span>Web proxy + AV</span><span>ntopng</span>
+            </div>
+          </main>
+        </div>
+      </div>
+      <p class="note">Illustration with sample figures.</p>
+    </div>
+  </div>
+</section>
+
+<section class="platforms" aria-label="Supported platforms">
+  <div class="wrap">
+    <strong>Runs on</strong><span>VMware ESXi</span><span>Proxmox VE</span><span>Microsoft Hyper-V</span><span>KVM / QEMU</span><span>VirtualBox</span><span>XCP-ng</span><span>Nutanix AHV</span><span>Bare metal</span>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <h2>Everything a next-generation firewall should do</h2>
+    <p class="lead">One image, every feature switched on from the web interface. No extra machines, no licence keys.</p>
+    <div class="grid">
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 9.3v5.4M9 14.7V20"/></svg>
+        <h3>Stateful firewall</h3><p>Zone and interface rules, aliases, GeoIP blocking, NAT and IPv6, all from a clear web interface.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>
+        <h3>Intrusion prevention</h3><p>Suricata inspects traffic inline and blocks exploits, scans and malware callbacks using open rule sets.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2L6.3 15.8M13.2 7.2l4.5 8.6M7.5 18h9"/></svg>
+        <h3>Community threat intelligence</h3><p>CrowdSec shares attacker IPs across thousands of networks and blocks them before they reach you.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></svg>
+        <h3>VPN for sites and people</h3><p>WireGuard, OpenVPN and IPsec for branch offices and remote staff, with two-factor sign-in.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z"/></svg>
+        <h3>DNS filtering</h3><p>Block ads, trackers, malware and adult domains for every device on the network, phones included.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+        <h3>Web proxy with antivirus</h3><p>Category filtering and ClamAV scanning of downloads through Squid and c-icap.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <h3>Traffic insight</h3><p>ntopng and built-in reports show who uses the bandwidth, which apps and which countries.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h6l4-6h8M13 18h8M9 12l4 6M18 3l3 3-3 3M18 15l3 3-3 3"/></svg>
+        <h3>Multi-WAN and failover</h3><p>Combine fibre, broadband and 4G/5G. Traffic moves to a healthy link automatically.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+        <h3>High availability</h3><p>Run two MITSGuard boxes as a pair. If one fails, the other takes over with no dropped connections.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/></svg>
+        <h3>Traffic shaping</h3><p>Give video calls priority and cap downloads, so the network stays fast for everyone.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>
+        <h3>Identity and 2FA</h3><p>Local users, LDAP or RADIUS, TOTP two-factor login and a captive portal for guests.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.6 4.5M20 20v-3.5h-3.5"/></svg>
+        <h3>Always patched</h3><p>Security updates arrive from the official OPNsense servers, one click from the dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="profiles">
+  <div class="wrap">
+    <h2>Protection in one click</h2>
+    <p class="lead">Open the MITSGuard Overview, pick a profile and click Apply. Intrusion prevention, DNS filtering and community blocklists are set up together. The page also scores your setup and links every open item to the setting that fixes it.</p>
+    <div class="profiles">
+      <div class="profile"><h3>Home</h3><p>Blocks malware, botnets, phishing and known attackers, plus ads and trackers for every device. Low risk of breaking anything.</p></div>
+      <div class="profile"><h3>Office</h3><p>Everything in Home, plus defence for servers and staff: exploits, scans, web and SQL attacks, scam domains.</p></div>
+      <div class="profile"><h3>School</h3><p>Everything in Office, plus content filtering: adult sites, gambling, peer-to-peer, Tor and filter-bypass tools.</p></div>
+      <div class="profile"><h3>Strict</h3><p>Maximum protection for sensitive networks: remote-access tools, dynamic DNS and aggressive tracker lists are blocked too.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="updates">
+  <div class="wrap">
+    <h2>Patched straight from the source</h2>
+    <p class="lead">MITSGuard doesn't run its own update servers. Security fixes reach your firewall as soon as upstream releases them.</p>
+    <div class="flow">
+      <div class="step"><h3>Upstream fixes it</h3><p>FreeBSD and OPNsense publish a signed security update.</p></div>
+      <div class="step"><h3>Your firewall sees it</h3><p>The dashboard shows the update. Packages are checked against the official signing keys.</p></div>
+      <div class="step"><h3>You click update</h3><p>The system updates in place and keeps your settings and the MITSGuard look.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="security">
+  <div class="wrap sec">
+    <div>
+      <h2>Secure from the first boot</h2>
+      <p class="lead">A firewall that ships with weak defaults is a risk. MITSGuard starts locked down, and you open only what you need.</p>
+      <p>Found a vulnerability? Please report it privately. See the <a href="https://github.com/mitsguard/mitsguard/security/policy">security policy</a> or <a href="/.well-known/security.txt">security.txt</a>.</p>
+    </div>
+    <ul class="checks">
+      <li><div><strong>A unique password on every VM</strong><br><span>Virtual machine images create a random root password on first boot. No shared default password.</span></div></li>
+      <li><div><strong>Admin access from the LAN only</strong><br><span>The web interface uses HTTPS and isn't reachable from the internet. SSH starts switched off.</span></div></li>
+      <li><div><strong>Verified upstream images</strong><br><span>Every build checks the OPNsense release signature and checksum before anything is changed.</span></div></li>
+      <li><div><strong>Signed releases</strong><br><span>Each download comes with SHA-256 checksums and signed build provenance you can check.</span></div></li>
+      <li><div><strong>Open source only</strong><br><span>No proprietary add-ons, no telemetry from MITSGuard. Anyone can read every line.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="lead">Pick the file for your platform. Every format contains the same MITSGuard system. The first release is on its way.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Platform</th><th>File</th><th>How to use it</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Platform">VMware ESXi, Workstation, VirtualBox</td><td data-l="File"><code>.ova</code></td><td data-l="How">Import the appliance. Adapter 1 is LAN, adapter 2 is WAN.</td></tr>
+          <tr><td data-l="Platform">Proxmox VE, KVM, OpenStack, Nutanix</td><td data-l="File"><code>.qcow2</code></td><td data-l="How">Import as the VM's disk, then boot.</td></tr>
+          <tr><td data-l="Platform">Microsoft Hyper-V</td><td data-l="File"><code>.vhdx.xz</code></td><td data-l="How">Unpack, create a Generation 1 VM, attach the disk.</td></tr>
+          <tr><td data-l="Platform">XCP-ng, XenServer</td><td data-l="File"><code>.vhd.xz</code></td><td data-l="How">Unpack and import the disk, or use the ISO.</td></tr>
+          <tr><td data-l="Platform">VMware (manual)</td><td data-l="File"><code>.vmdk</code></td><td data-l="How">Attach to a new FreeBSD 64-bit VM.</td></tr>
+          <tr><td data-l="Platform">Any hypervisor or server</td><td data-l="File"><code>.iso.xz</code></td><td data-l="How">Unpack, boot the ISO and run the installer.</td></tr>
+          <tr><td data-l="Platform">Mini-PC or server</td><td data-l="File"><code>-usb.img.xz</code></td><td data-l="How">Write to a USB stick with balenaEtcher or Rufus, boot, install.</td></tr>
+          <tr><td data-l="Platform">Headless appliance</td><td data-l="File"><code>-serial.img.xz</code></td><td data-l="How">Same as USB, with a serial console (115200 baud).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="verify">Check your download: <code>sha256sum -c SHA256SUMS</code> and <code>gh attestation verify &lt;file&gt; --repo mitsguard/mitsguard</code></p>
+    <p><a class="btn solid" href="https://github.com/mitsguard/mitsguard/releases/latest">All releases on GitHub</a></p>
+  </div>
+</section>
+
+<section class="community band">
+  <div class="wrap">
+    <div>
+      <h2>Built for the community, free forever</h2>
+      <p>MITSGuard is a free initiative from Maaz IT Solutions. Questions, ideas and code are all welcome.</p>
+    </div>
+    <a class="btn light" href="https://github.com/mitsguard/mitsguard/discussions">Join the discussion</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="#top" aria-label="MITSGuard home">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ft-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14C8B8"/><stop offset="1" stop-color="#5B8CFF"/></linearGradient></defs><path d="M32 3 L57 11.5 V30 C57 46.5 46.5 56.5 32 61 C17.5 56.5 7 46.5 7 30 V11.5 Z" fill="#1B2230"/><path d="M32 3 L57 11.5 V30 C57 46.5 46.5 56.5 32 61 C17.5 56.5 7 46.5 7 30 V11.5 Z" fill="none" stroke="url(#ft-g)" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 44 V21 L32 33 L44 21 V44" fill="none" stroke="url(#ft-g)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="44" r="3.4" fill="#14C8B8"/></svg>
+        <div><b>MITS</b><span>Guard</span></div>
+      </a>
+      <p><a href="https://github.com/mitsguard/mitsguard">GitHub</a> · <a href="https://github.com/mitsguard/mitsguard/security/policy">Security</a> · <a href="https://maazitsols.com/">Maaz IT Solutions</a></p>
+    </div>
+    <p>© 2026 Maaz IT Solutions. MITSGuard is free software under the BSD-2-Clause licence.</p>
+    <p>MITSGuard is built on OPNsense® and FreeBSD®. OPNsense is a registered trademark of Deciso B.V. FreeBSD is a registered trademark of The FreeBSD Foundation. MITSGuard is an independent project and is not affiliated with or endorsed by either.</p>
+  </div>
+</footer>
+
+</body>
+</html>
