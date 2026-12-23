@@ -60,6 +60,10 @@ $SshOpts = @('-o', 'StrictHostKeyChecking=no', '-o', 'UserKnownHostsFile=NUL', '
 $BuildPort = 2222
 
 function Say([string]$m) { Write-Host "==> $m" -ForegroundColor Cyan }
+
+# Windows PowerShell 5.1 turns redirected stderr of a native program into a terminating
+# error under 'Stop': a refused connection would end the wait loop instead of retrying.
+function ssh { $ErrorActionPreference = 'Continue'; & ssh.exe @args }
 function Get-File([string]$Url, [string]$Dest) {
     if (Test-Path $Dest) { return }
     Say "download $Url"
