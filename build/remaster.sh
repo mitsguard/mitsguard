@@ -221,6 +221,12 @@ customise() {	# root kind(vm|installer)
 
 	chroot_prepare "$r"
 	install_plugins "$r"
+	# Package list with licences, for build/collect-sources.sh and the release notes.
+	if [ ! -s "$OUT/packages.tsv" ]; then
+		chroot "$r" /usr/local/bin/python3 - < "$HERE/pkg-list.py" > "$OUT/packages.tsv" \
+			|| die "could not list the installed packages"
+		echo "packages: $(($(wc -l < "$OUT/packages.tsv") - 1)) (list with licences: packages.tsv)" >> "$REPORT"
+	fi
 
 	# Theme
 	mkdir -p "$r/usr/local/opnsense/www/themes/$SLUG"
@@ -231,6 +237,10 @@ customise() {	# root kind(vm|installer)
 	chmod 0755 "$r/usr/local/etc/rc.syshook.d/early/05-edition" "$r/usr/local/etc/rc.syshook.d/start/95-edition-guest" \
 		"$r/usr/local/opnsense/scripts/OPNsense/Edition/"*.php \
 		"$r/usr/local/opnsense/scripts/OPNsense/Edition/"*.sh
+	# Self-test: every PHP file of the edition plugin must parse.
+	for f in $(cd "$r" && find usr/local/opnsense/scripts/OPNsense/Edition usr/local/opnsense/mvc/app/controllers/OPNsense/Edition -name '*.php'); do
+		chroot "$r" /usr/local/bin/php -l "/$f" >/dev/null || die "PHP syntax error in /$f"
+	done
 
 	# Branding, credits and version
 	mkdir -p "$r/usr/local/share/edition"

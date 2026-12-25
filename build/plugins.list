@@ -1,31 +1,88 @@
-# OPNsense plugins preinstalled in every MITSGuard image.
+# OPNsense plugins preinstalled in every MITSGuard image (ISO, USB, serial, VM).
 # One package name per line; '#' starts a comment.
 # All of these come from the official OPNsense repository, which is
 # signature-checked by pkg, and they keep updating from upstream.
+# Every plugin stays switched off until it is configured, except CrowdSec,
+# which MITSGuard turns on by design. Names checked against the OPNsense 26.7
+# repository on 2026-12-25.
 #
 # Already part of OPNsense core (nothing to add here): stateful firewall,
 # Suricata IDS/IPS, WireGuard, OpenVPN, IPsec, Unbound DNS with blocklists,
 # multi-WAN gateways, CARP high availability, traffic shaper, captive portal,
-# 2FA (TOTP), REST API.
+# 2FA (TOTP), Monit service watchdog, NetFlow, REST API.
 #
-# Do NOT add proprietary plugins (e.g. os-sensei / Zenarmor): MITSGuard ships
-# only open-source software that may be redistributed.
+# Do NOT add proprietary plugins (e.g. os-sunnyvalley / Zenarmor): MITSGuard
+# ships only open-source software that may be redistributed. The one exception
+# is CPU microcode, which Intel and AMD allow to be redistributed unchanged
+# (see NOTICE.md). Every new plugin: check its licence in packages.tsv and
+# docs/COMPLIANCE.md before adding it.
 
-# Threat intelligence: community IP blocklists + log-based attack detection
+# --- Threat protection -------------------------------------------------
+# Community IP blocklists + log-based attack detection
 os-crowdsec
-
-# Traffic visibility
-os-ntopng
-
 # Web proxy with antivirus scanning (Squid + c-icap + ClamAV)
 os-squid
 os-c-icap
 os-clamav
+# Active Directory / Kerberos single sign-on for the web proxy
+os-web-proxy-sso
+# Mail relay with spam and virus filtering (Postfix + Rspamd)
+os-postfix
+os-rspamd
+# Database for Rspamd's learning, greylisting and rate limits (Redis 7.2, BSD-3-Clause)
+os-redis
+# Send firewall events to a Wazuh SIEM / XDR
+os-wazuh-agent
+# CPU microcode security fixes on bare metal (ignored in VMs)
+os-cpu-microcode-intel
+os-cpu-microcode-amd
 
-# Certificates for the admin GUI and services (Let's Encrypt)
+# --- Routing and publishing servers ------------------------------------
+# Dynamic routing: BGP, OSPF, OSPFv3, RIP, BFD
+os-frr
+# Reverse proxy and load balancer for publishing internal servers
+os-haproxy
+# Multicast (IPTV) across networks
+os-igmp-proxy
+
+# --- Users and remote access -------------------------------------------
+# RADIUS server: Wi-Fi Enterprise (802.1X), switch and VPN logins
+os-freeradius
+# Zero-trust mesh VPN, works behind CGNAT
+os-tailscale
+# Dynamic DNS for changing WAN addresses
+os-ddclient
+
+# --- Network helpers ---------------------------------------------------
+# Switch neighbour discovery (LLDP/CDP)
+os-lldpd
+# Printers, AirPlay, Chromecast across VLANs
+os-mdns-repeater
+os-udpbroadcastrelay
+# Wake devices remotely
+os-wol
+
+# --- Monitoring --------------------------------------------------------
+# Traffic visibility
+os-ntopng
+# SNMP and Zabbix (7.0 LTS) monitoring
+os-net-snmp
+os-zabbix7-agent
+# Disk health (bare metal)
+os-smart
+# UPS monitoring and clean shutdown
+os-nut
+
+# --- Certificates and backups ------------------------------------------
+# Let's Encrypt certificates for the admin GUI and services
 os-acme-client
+# Automatic off-box configuration backups
+os-sftp-backup
+os-nextcloud-backup
+os-git-backup
 
-# Hypervisor guest tools (harmless on other platforms; Hyper-V support is in the kernel)
+# --- Hypervisor guest tools (harmless elsewhere; Hyper-V support is in the kernel)
 os-vmware
 os-qemu-guest-agent
 os-xen
+os-virtualbox

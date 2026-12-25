@@ -46,6 +46,8 @@ jobs:
           mem: 8192
           run: |
             sh build/remaster.sh
+            # GPL/LGPL/AGPL: complete corresponding source of every shipped package
+            sh build/collect-sources.sh out/packages.tsv
 
       - name: Convert to hypervisor formats
         run: |

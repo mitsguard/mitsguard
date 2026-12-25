@@ -24,6 +24,19 @@
   .ed-steps { margin: 0; padding: 12px 20px; list-style: none; }
   .ed-steps li { padding: 4px 0; }
   .ed-foot { padding: 12px 20px; color: #5a6472; }
+  .ed-tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; padding: 16px; }
+  .ed-task { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #dfe3ea; border-radius: 8px; padding: 12px 14px; color: inherit !important; text-decoration: none !important; }
+  .ed-task:hover, .ed-task:focus { border-color: var(--brand-primary, #1F5EFF); background: rgba(31, 94, 255, 0.04); }
+  .ed-task .fa { font-size: 22px; color: var(--brand-primary, #1F5EFF); width: 26px; text-align: center; margin-top: 2px; }
+  .ed-task strong { display: block; }
+  .ed-task span { color: #5a6472; font-size: 12px; }
+  .ed-ftabs { padding: 12px 20px 0; margin: 0; }
+  .ed-features { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; padding: 16px; }
+  .ed-feature { border: 1px solid #dfe3ea; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .ed-feature h4 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .ed-feature h4 .label { margin-left: auto; font-size: 11px; }
+  .ed-feature p { margin: 0; color: #5a6472; flex: 1; }
+  .ed-feature .btn { align-self: flex-start; }
 </style>
 
 <script>
@@ -82,11 +95,51 @@ $(document).ready(function () {
             grid.append(card);
         });
 
-        $('#ed_version').text(p.version + ' · ' + p.opnsense + ' · ' + p.hostname);
+        renderFeatures(data.features || []);
+
+        $('#ed_version').text(p.version + ' · ' + p.hostname);   // version already names the OPNsense release
         $('#ed_site').attr('href', p.site_url).toggle(!!p.site_url);
         $('#ed_github').attr('href', p.github_url).toggle(!!p.github_url);
         $('#ed_company').attr('href', p.company_url).text(p.company).toggle(!!p.company);
     }
+
+    let allFeatures = [];
+    let featureGroup = 'protect';
+
+    function renderFeatures(list) {
+        if (list) { allFeatures = list; }
+        $('#ed_ftabs li').removeClass('active');
+        $('#ed_ftabs a[data-group="' + featureGroup + '"]').parent().addClass('active');
+        const grid = $('#ed_features').empty();
+        allFeatures.filter(function (f) { return f.group === featureGroup; }).forEach(function (f) {
+            const card = $('<div class="ed-feature"/>');
+            const h = $('<h4/>').text(f.name);
+            let badge;
+            if (!f.installed) {
+                badge = $('<span class="label label-default"/>').text('{{ lang._('Not installed') }}');
+            } else if (f.on === true) {
+                badge = $('<span class="label label-success"/>').text('{{ lang._('On') }}');
+            } else if (f.on === false) {
+                badge = $('<span class="label label-warning"/>').text('{{ lang._('Off') }}');
+            } else {
+                badge = $('<span class="label label-info"/>').text('{{ lang._('Ready to set up') }}');
+            }
+            h.append(badge);
+            card.append(h).append($('<p/>').text(f.purpose));
+            const btn = $('<a class="btn btn-xs"/>')
+                .attr('href', f.installed ? f.link : '/ui/core/firmware#plugins')
+                .addClass(f.installed ? 'btn-primary' : 'btn-default')
+                .text(f.installed ? '{{ lang._('Open') }}' : '{{ lang._('Install') }}');
+            card.append(btn);
+            grid.append(card);
+        });
+    }
+
+    $('#ed_ftabs a').on('click', function (e) {
+        e.preventDefault();
+        featureGroup = $(this).data('group');
+        renderFeatures(null);
+    });
 
     function loadStatus() {
         ajaxGet('/api/edition/overview/status', {}, function (data) { render(data); });
@@ -176,6 +229,25 @@ $(document).ready(function () {
   <ul id="ed_steps" class="ed-steps"></ul>
 </section>
 
+<section id="tasks" class="content-box __mb">
+  <h2 style="font-size:18px;margin:0;padding:14px 20px 0">{{ lang._('Quick setup') }}</h2>
+  <p class="text-muted" style="padding:6px 20px 0;margin:0">{{ lang._('The most common jobs, one click away. Each opens the right settings page.') }}</p>
+  <div class="ed-tasks">
+    <a class="ed-task" href="/ui/core/initial_setup"><i class="fa fa-magic" aria-hidden="true"></i><div><strong>{{ lang._('Setup wizard') }}</strong><span>{{ lang._('Internet connection, LAN address, time zone') }}</span></div></a>
+    <a class="ed-task" href="/ui/firewall/filter"><i class="fa fa-check-square-o" aria-hidden="true"></i><div><strong>{{ lang._('Allow or block traffic') }}</strong><span>{{ lang._('Firewall rules') }}</span></div></a>
+    <a class="ed-task" href="/ui/firewall/d_nat"><i class="fa fa-exchange" aria-hidden="true"></i><div><strong>{{ lang._('Open a port to a server') }}</strong><span>{{ lang._('Port forwarding (destination NAT)') }}</span></div></a>
+    <a class="ed-task" href="/ui/unbound/dnsbl/index"><i class="fa fa-ban" aria-hidden="true"></i><div><strong>{{ lang._('Block websites') }}</strong><span>{{ lang._('Malware, ads and adult content lists') }}</span></div></a>
+    <a class="ed-task" href="/ui/wireguard/general#instances"><i class="fa fa-user-secret" aria-hidden="true"></i><div><strong>{{ lang._('VPN for staff') }}</strong><span>{{ lang._('WireGuard remote access') }}</span></div></a>
+    <a class="ed-task" href="/ui/ipsec/connections"><i class="fa fa-building" aria-hidden="true"></i><div><strong>{{ lang._('Connect another office') }}</strong><span>{{ lang._('IPsec site-to-site VPN') }}</span></div></a>
+    <a class="ed-task" href="/ui/interfaces/vlan"><i class="fa fa-sitemap" aria-hidden="true"></i><div><strong>{{ lang._('Separate a network') }}</strong><span>{{ lang._('VLANs for guests, cameras, IoT') }}</span></div></a>
+    <a class="ed-task" href="/ui/captiveportal"><i class="fa fa-wifi" aria-hidden="true"></i><div><strong>{{ lang._('Guest Wi-Fi portal') }}</strong><span>{{ lang._('Login page and vouchers') }}</span></div></a>
+    <a class="ed-task" href="/ui/routing/gateway_groups"><i class="fa fa-random" aria-hidden="true"></i><div><strong>{{ lang._('Second internet line') }}</strong><span>{{ lang._('Multi-WAN failover') }}</span></div></a>
+    <a class="ed-task" href="/ui/auth/user"><i class="fa fa-users" aria-hidden="true"></i><div><strong>{{ lang._('Users and passwords') }}</strong><span>{{ lang._('Admin accounts and VPN users') }}</span></div></a>
+    <a class="ed-task" href="/diag_backup.php"><i class="fa fa-floppy-o" aria-hidden="true"></i><div><strong>{{ lang._('Back up settings') }}</strong><span>{{ lang._('Download or schedule off-box backups') }}</span></div></a>
+    <a class="ed-task" href="/ui/core/firmware#updates"><i class="fa fa-refresh" aria-hidden="true"></i><div><strong>{{ lang._('Check for updates') }}</strong><span>{{ lang._('Security patches from the official servers') }}</span></div></a>
+  </div>
+</section>
+
 <section class="content-box __mb">
   <h2 style="font-size:18px;margin:0;padding:14px 20px 0">{{ lang._('Security checklist') }}</h2>
   <table class="table table-striped ed-check" style="margin:8px 0 0">
@@ -187,6 +259,19 @@ $(document).ready(function () {
   <h2 style="font-size:18px;margin:0;padding:14px 20px 0">{{ lang._('Security profiles') }}</h2>
   <p class="text-muted" style="padding:6px 20px 0;margin:0">{{ lang._('One click sets up intrusion prevention, DNS filtering and community blocklists together. You can fine-tune everything afterwards on the regular pages.') }}</p>
   <div id="ed_profiles" class="ed-profiles"></div>
+</section>
+
+<section id="features" class="content-box __mb">
+  <h2 style="font-size:18px;margin:0;padding:14px 20px 0">{{ lang._('Features') }}</h2>
+  <p class="text-muted" style="padding:6px 20px 0;margin:0">{{ lang._('Everything this firewall can do, in plain words. Plugins stay off until you set them up.') }}</p>
+  <ul id="ed_ftabs" class="nav nav-tabs ed-ftabs" role="tablist">
+    <li class="active"><a href="#" data-group="protect">{{ lang._('Protect') }}</a></li>
+    <li><a href="#" data-group="connect">{{ lang._('Connect and VPN') }}</a></li>
+    <li><a href="#" data-group="network">{{ lang._('Network and routing') }}</a></li>
+    <li><a href="#" data-group="monitor">{{ lang._('Monitor') }}</a></li>
+    <li><a href="#" data-group="maintain">{{ lang._('Maintain') }}</a></li>
+  </ul>
+  <div id="ed_features" class="ed-features"></div>
 </section>
 
 <div class="ed-foot">

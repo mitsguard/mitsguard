@@ -55,6 +55,10 @@ a manual GitHub run, read `build-report.txt`, then check:
 | A security profile applies and Suricata runs | | | | | | |
 | Firmware update from OPNsense works; theme stays | | | | | | |
 
+Then work through the **Every release** list in [COMPLIANCE.md](COMPLIANCE.md):
+source code collected (`lab.ps1 sources` locally; CI does it automatically),
+licences reviewed, NOTICE.md and PRIVACY.md up to date.
+
 ## 5. Release
 
 ```sh

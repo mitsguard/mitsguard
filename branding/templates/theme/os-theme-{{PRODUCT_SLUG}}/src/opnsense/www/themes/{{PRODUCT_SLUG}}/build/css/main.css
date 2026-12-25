@@ -40,6 +40,15 @@
 #navigation {
   background-color: var(--brand-dark-2) !important;
 }
+/* The stock menu panels are white: make them transparent so the light menu text stays readable */
+#mainmenu,
+#mainmenu .panel,
+#mainmenu .list-group,
+#mainmenu .collapse {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
 #mainmenu .list-group-item {
   background-color: transparent;
   color: #D5DBE6;
@@ -89,4 +98,9 @@ body.page-login,
 }
 .login-modal-head {
   background-color: var(--brand-dark) !important;
+}
+
+/* Readable status badges (white text needs a darker blue than the stock info colour) */
+.label-info {
+  background-color: #2C6E9B !important;
 }

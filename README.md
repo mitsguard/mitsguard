@@ -15,8 +15,11 @@ MITSGuard is a ready-to-run edition of [OPNsense](https://opnsense.org/) (FreeBS
   linked to the right settings page.
 - **Safer factory defaults:** a unique root password on every VM image, admin access
   on LAN only over HTTPS, SSH off, CrowdSec on.
-- **The useful open-source plugins preinstalled:** CrowdSec, ntopng, web proxy with
-  ClamAV, Let's Encrypt, guest tools for VMware, KVM/Proxmox and Xen.
+- **A simple management home:** *Quick setup* puts the most common jobs one click away,
+  and *Features* explains every tool in plain words with a direct link to its settings.
+- **30+ plugins preinstalled** (open source, all off until you set them up): CrowdSec,
+  ntopng, web proxy with ClamAV, dynamic routing (FRR), HAProxy, FreeRADIUS, mail filtering,
+  Tailscale, SNMP/Zabbix, UPS support, automatic backups, guest tools for every hypervisor.
 - **Images for every platform:** OVA, qcow2, VHDX, VHD, VMDK, ISO and USB.
 
 The system and every plugin update and receive security patches **directly from the
@@ -27,12 +30,12 @@ official OPNsense servers**. There is no separate update server to trust or main
 | Area | What you get |
 |---|---|
 | Firewall | Stateful firewall, NAT, aliases, GeoIP blocking, IPv6 |
-| Threat prevention | Suricata IPS (inline), CrowdSec community blocklists |
-| VPN | WireGuard, OpenVPN, IPsec, two-factor login |
-| Filtering | DNS blocklists (Unbound), web proxy (Squid) with ClamAV scanning |
-| Visibility | ntopng, traffic reports, logs |
-| Networking | Multi-WAN failover, traffic shaping, high availability (CARP) |
-| Management | HTTPS web GUI, REST API, Let's Encrypt certificates |
+| Threat prevention | Suricata IPS (inline), CrowdSec community blocklists, Wazuh SIEM agent, CPU microcode fixes |
+| VPN and access | WireGuard, OpenVPN, IPsec, Tailscale zero-trust access, two-factor login, FreeRADIUS (802.1X), captive portal, Dynamic DNS |
+| Filtering | DNS blocklists (Unbound), web proxy (Squid) with ClamAV scanning and AD single sign-on, mail filtering (Postfix + Rspamd) |
+| Visibility | ntopng, traffic reports, NetFlow, logs, SNMP, Zabbix, LLDP, disk health |
+| Networking | Multi-WAN failover (SD-WAN), dynamic routing (BGP, OSPF, RIP, BFD), HAProxy load balancer, traffic shaping, high availability (CARP), VLANs, mDNS/broadcast relay, IPTV multicast |
+| Management | HTTPS web GUI with Quick setup and Features pages, REST API, Let's Encrypt, automatic backups (SFTP, Nextcloud, Git), Monit watchdog, UPS shutdown (NUT) |
 | Platforms | VMware, Proxmox/KVM, Hyper-V, VirtualBox, XCP-ng, Nutanix, bare metal |
 
 ## Downloads
@@ -97,6 +100,11 @@ docs/              install, hardening, building and release guides
 
 `plugin/`, `theme/`, `website/`, the logos and the docs are generated from
 `branding/templates/`. Edit the templates, then run `apply-brand.ps1`.
+
+## Privacy
+
+MITSGuard has no telemetry. CrowdSec (on by default) shares attacking IP addresses with
+the CrowdSec network. Full list of outside services: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Security
 

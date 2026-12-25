@@ -10,8 +10,10 @@ branding/png/icon-48.png
 branding/png/icon-512.png
 branding/png/icon-64.png
 docs/BUILDING.md
+docs/COMPLIANCE.md
 docs/HARDENING.md
 docs/INSTALL.md
+docs/PRIVACY.md
 docs/RELEASING.md
 LICENSE
 NOTICE.md
@@ -38,6 +40,7 @@ theme/os-theme-mitsguard/src/opnsense/www/themes/mitsguard/build/css/main.css
 theme/os-theme-mitsguard/src/opnsense/www/themes/mitsguard/build/images/default-logo.svg
 theme/os-theme-mitsguard/src/opnsense/www/themes/mitsguard/build/images/favicon.png
 theme/os-theme-mitsguard/src/opnsense/www/themes/mitsguard/build/images/icon-logo.svg
+theme/os-theme-mitsguard/src/opnsense/www/themes/mitsguard/build/js/theme.js
 website/.well-known/security.txt
 website/_headers
 website/assets/apple-touch-icon.png

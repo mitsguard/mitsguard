@@ -77,9 +77,18 @@ sed -e "s|@NAME@|$NAME|g" \
 )
 
 log "installer images and report"
-for f in "$NAME-usb.img.xz" "$NAME-serial.img.xz" "$NAME.iso.xz" build-report.txt; do
+for f in "$NAME-usb.img.xz" "$NAME-serial.img.xz" "$NAME.iso.xz" build-report.txt packages.tsv; do
 	[ -f "$OUT/$f" ] && cp "$OUT/$f" "$DIST/"
 done
+
+# Corresponding source (from collect-sources.sh). GitHub release files must be
+# under 2 GiB, so the archive is split; join with: cat <name>-sources.tar.* > sources.tar
+if [ -d "$OUT/sources" ]; then
+	log "source archive"
+	cp "$OUT/sources/SOURCES.txt" "$DIST/$NAME-SOURCES.txt"
+	cp "$OUT/sources/LICENSES.txt" "$DIST/$NAME-LICENSES.txt"
+	tar -C "$OUT" -cf - sources | split -b 1900m -d -a 2 - "$DIST/$NAME-sources.tar."
+fi
 
 log "SHA256SUMS"
 ( cd "$DIST" && sha256sum -- * | grep -v ' SHA256SUMS$' > SHA256SUMS )

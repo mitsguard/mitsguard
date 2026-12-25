@@ -10,6 +10,8 @@
            verified), create a lab SSH key and the cloud-init seed disk.
     build  Copy this repository into the build VM, build the images listed in
            -Images, copy them back and convert the VM image to qcow2/vhdx/vmdk/ova.
+    sources  Collect the source code of every shipped package (GPL compliance)
+           into <lab>\out\sources, using the package list of the last build.
     test   Boot the built VM image with a LAN and a WAN adapter. The web GUI is
            forwarded to https://127.0.0.1:8443 ; console output goes to test-serial.log.
     stop   Stop the build and test VMs started by this script.
@@ -23,15 +25,17 @@
   powershell -ExecutionPolicy Bypass -File tools\windows-lab\lab.ps1 build
   powershell -ExecutionPolicy Bypass -File tools\windows-lab\lab.ps1 build -Images "nano vga serial dvd"
   powershell -ExecutionPolicy Bypass -File tools\windows-lab\lab.ps1 test
+  $env:MG_LAB='D:\lab-iso'; lab.ps1 build -Images dvd -Port 2223   # a second lab in parallel
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory, Position = 0)][ValidateSet('setup', 'build', 'test', 'stop', 'ssh')][string]$Action,
+    [Parameter(Mandatory, Position = 0)][ValidateSet('setup', 'build', 'sources', 'test', 'stop', 'ssh')][string]$Action,
     [string]$Images = 'nano',
     [string]$LabDir = $(if ($env:MG_LAB) { $env:MG_LAB } else { Join-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot))) 'mitsguard-lab' }),
     [int]$Cpus = [Math]::Max(2, [Math]::Min(16, [int]([Environment]::ProcessorCount / 2))),
     [int]$MemoryGB = 8,
     [switch]$Gui,
+    [int]$Port = 2222,
     [string]$Command
 )
 
@@ -57,7 +61,7 @@ $Qemu    = Join-Path $Tools 'qemu\qemu-system-x86_64.exe'
 $QemuImg = Join-Path $Tools 'qemu\qemu-img.exe'
 $Key     = Join-Path $env:USERPROFILE '.ssh\mitsguard_lab'
 $SshOpts = @('-o', 'StrictHostKeyChecking=no', '-o', 'UserKnownHostsFile=NUL', '-o', 'LogLevel=ERROR', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=30')
-$BuildPort = 2222
+$BuildPort = $Port   # change with -Port to run several build labs side by side
 
 function Say([string]$m) { Write-Host "==> $m" -ForegroundColor Cyan }
 
@@ -160,11 +164,50 @@ function Invoke-Setup {
     Say "lab ready in $LabDir"
 }
 
+# --------------------------------------------------------------------- sources
+function Invoke-Sources {
+    Start-BuildVm
+    Say 'copying the repository into the build VM'
+    $tar = Join-Path $env:TEMP "mg-src-$BuildPort.tar"
+    tar.exe -cf $tar -C $RepoRoot --exclude=work --exclude=out --exclude=dist --exclude=.git .
+    scp -q -i $Key -P $BuildPort @SshOpts $tar root@127.0.0.1:/build/src.tar
+    Remove-Item $tar
+    # Uses the package list of the last build, or reads it from the last built image.
+    $null = Invoke-Vm @'
+set -e
+rm -rf /build/src; mkdir -p /build/src; cd /build/src; tar -xf ../src.tar
+in=/build/out/packages.tsv
+[ -s "$in" ] || in=$(ls /build/out/*.img /build/out/*.iso 2>/dev/null | head -1)
+if [ -z "$in" ]; then echo 'ERROR: no packages.tsv or image in /build/out: run build first' > /build/sources.log; exit 0; fi
+WORK=/build/work OUT=/build/srcout nohup sh build/collect-sources.sh "$in" > /build/sources.log 2>&1 &
+'@
+    Say 'collecting the source code (follow /build/sources.log)'
+    $shown = 0
+    do {
+        Start-Sleep 20
+        $log = ssh -i $Key -p $BuildPort @SshOpts root@127.0.0.1 'cat /build/sources.log; pgrep -f build/collect-sources.sh >/dev/null && echo __RUNNING__' 2>$null
+        $lines = @($log | Where-Object { $_ -ne '__RUNNING__' })
+        if ($lines.Count -gt $shown) { $lines[$shown..($lines.Count - 1)] | ForEach-Object { Write-Host $_ }; $shown = $lines.Count }
+    } while ($log -contains '__RUNNING__')
+    if (-not ($lines | Where-Object { $_ -like '==> done*' })) { throw 'collecting the sources failed; see the log above' }
+    # One archive, as in a release: some upstream file names (e.g. with '?') are not valid on Windows.
+    Say 'packing the sources'
+    $null = Invoke-Vm "set -e; cd /build/srcout; tar -cf /build/srcout/$Name-sources.tar sources"
+    New-Item -ItemType Directory -Force $OutDir | Out-Null
+    Say "copying the sources to $OutDir"
+    scp -q -i $Key -P $BuildPort @SshOpts "root@127.0.0.1:/build/srcout/$Name-sources.tar" $OutDir
+    foreach ($f in 'SOURCES.txt', 'LICENSES.txt') {
+        scp -q -i $Key -P $BuildPort @SshOpts "root@127.0.0.1:/build/srcout/sources/$f" (Join-Path $OutDir "$Name-$f")
+    }
+    $null = Invoke-Vm "rm -f /build/srcout/$Name-sources.tar"
+    Get-Content (Join-Path $OutDir "$Name-SOURCES.txt") | Select-Object -First 12
+}
+
 # ----------------------------------------------------------------------- build
 function Invoke-Build {
     Start-BuildVm
     Say 'copying the repository into the build VM'
-    $tar = Join-Path $env:TEMP 'mg-src.tar'
+    $tar = Join-Path $env:TEMP "mg-src-$BuildPort.tar"   # one per lab: parallel labs must not share it
     tar.exe -cf $tar -C $RepoRoot --exclude=work --exclude=out --exclude=dist --exclude=.git .
     scp -q -i $Key -P $BuildPort @SshOpts $tar root@127.0.0.1:/build/src.tar
     Remove-Item $tar
@@ -257,6 +300,7 @@ function Invoke-Stop {
 switch ($Action) {
     'setup' { Invoke-Setup }
     'build' { Invoke-Build }
+    'sources' { Invoke-Sources }
     'test'  { Invoke-Test }
     'stop'  { Invoke-Stop }
     'ssh'   {

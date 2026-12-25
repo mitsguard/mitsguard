@@ -128,6 +128,72 @@ check(
     '/ui/unbound/dnsbl/index', 2
 );
 
+/* --- Feature hub -------------------------------------------------------- */
+
+/*
+ * Every feature with a plain description and a direct link to its settings
+ * page. "model" is the plugin's MVC model directory: when it is missing the
+ * plugin was removed and the card offers the plugin page instead. "on" is
+ * set only where the switch is known for certain; otherwise the card just
+ * says "Ready to set up". Links checked against OPNsense 26.7 menus.
+ */
+$M = '/usr/local/opnsense/mvc/app/models/OPNsense/';
+$features = [];
+function feature(array &$features, string $group, string $name, string $purpose, string $link, ?string $model = null, ?bool $on = null)
+{
+    $installed = $model === null || is_dir($model);
+    $features[] = compact('group', 'name', 'purpose', 'link', 'installed', 'on');
+}
+
+$wgOn = (string)($cfg->OPNsense->wireguard->general->enabled ?? '') === '1';
+$cpOn = false;
+if (isset($cfg->OPNsense->captiveportal->zones->zone)) {
+    foreach ($cfg->OPNsense->captiveportal->zones->zone as $z) {
+        $cpOn = $cpOn || (string)$z->enabled === '1';
+    }
+}
+
+feature($features, 'protect', 'Intrusion prevention', 'Blocks attacks and exploits in network traffic (Suricata).', '/ui/ids', null, $ipsMode);
+feature($features, 'protect', 'Community blocklists', 'Blocks IP addresses that attack other users worldwide (CrowdSec).', '/ui/crowdsec/general/index', $M . 'CrowdSec', $csOn);
+feature($features, 'protect', 'DNS filtering', 'Blocks malware, phishing, ads or adult sites for every device.', '/ui/unbound/dnsbl/index', null, $unboundOn && $dnsblOn);
+feature($features, 'protect', 'Web proxy and antivirus', 'Filters web access and scans downloads for viruses (Squid, ClamAV).', '/ui/proxy', $M . 'Proxy');
+feature($features, 'protect', 'Proxy single sign-on', 'Users browse with their Active Directory login, no extra password.', '/ui/proxysso', $M . 'ProxySSO');
+feature($features, 'protect', 'Mail filtering', 'Mail relay that removes spam and viruses before your mail server (Postfix, Rspamd).', '/ui/rspamd', $M . 'Rspamd');
+feature($features, 'protect', 'Wazuh SIEM agent', 'Sends firewall events to a Wazuh security platform.', '/ui/wazuhagent/', $M . 'WazuhAgent');
+
+feature($features, 'connect', 'WireGuard VPN', 'Fast, modern VPN for staff and between offices.', '/ui/wireguard/general#instances', null, $wgOn);
+feature($features, 'connect', 'OpenVPN', 'Classic remote-access VPN with ready-made client files.', '/ui/openvpn/instances');
+feature($features, 'connect', 'IPsec site-to-site', 'Connect to other offices and to FortiGate, Sophos or cloud firewalls.', '/ui/ipsec/connections');
+feature($features, 'connect', 'Tailscale zero-trust access', 'Remote access without opening ports, even behind CGNAT.', '/ui/tailscale/settings', $M . 'Tailscale');
+feature($features, 'connect', 'RADIUS server', 'Wi-Fi Enterprise (802.1X) and central logins for switches and VPN.', '/ui/freeradius/general/index', $M . 'Freeradius');
+feature($features, 'connect', 'Guest portal', 'Login page and vouchers for guest Wi-Fi.', '/ui/captiveportal', null, $cpOn);
+feature($features, 'connect', 'Dynamic DNS', 'Keeps a host name pointing at a changing WAN address.', '/ui/dyndns/', $M . 'DynDNS');
+
+feature($features, 'network', 'Multi-WAN and failover', 'Use several internet lines with automatic failover (SD-WAN).', '/ui/routing/gateway_groups');
+feature($features, 'network', 'Dynamic routing', 'BGP, OSPF, OSPFv3, RIP and BFD (FRR).', '/ui/quagga/general/index', $M . 'Quagga');
+feature($features, 'network', 'Load balancer and reverse proxy', 'Publish internal web servers safely and spread the load (HAProxy).', '/ui/haproxy', $M . 'HAProxy');
+feature($features, 'network', 'Traffic shaping', 'Guarantee bandwidth for calls and limit heavy users.', '/ui/trafficshaper#pipes');
+feature($features, 'network', 'VLANs', 'Separate networks for staff, guests, cameras and IoT.', '/ui/interfaces/vlan');
+feature($features, 'network', 'Discovery across VLANs', 'Printers, AirPlay and Chromecast work between networks.', '/ui/mdnsrepeater', $M . 'MDNSRepeater');
+feature($features, 'network', 'Broadcast relay', 'Relays game and device discovery broadcasts between networks.', '/ui/udpbroadcastrelay', $M . 'UDPBroadcastRelay');
+feature($features, 'network', 'Multicast / IPTV', 'Forwards IPTV and other multicast streams.', '/services_igmpproxy.php', $M . 'IGMPProxy');
+feature($features, 'network', 'Wake on LAN', 'Switch on computers remotely.', '/ui/wol', $M . 'Wol');
+
+feature($features, 'monitor', 'Traffic insight', 'See which hosts and applications use the network (ntopng).', '/ui/ntopng/general/index', $M . 'Ntopng');
+feature($features, 'monitor', 'Reports', 'Traffic history per interface, host and port.', '/ui/diagnostics/networkinsight');
+feature($features, 'monitor', 'Service watchdog', 'Restarts stopped services and sends e-mail alerts (Monit).', '/ui/monit');
+feature($features, 'monitor', 'SNMP', 'Monitoring with PRTG, LibreNMS and other SNMP tools.', '/ui/netsnmp/general/index', $M . 'Netsnmp');
+feature($features, 'monitor', 'Zabbix agent', 'Monitoring with Zabbix.', '/ui/zabbixagent', $M . 'ZabbixAgent');
+feature($features, 'monitor', 'Switch neighbours', 'Shows which switch port the firewall is plugged into (LLDP).', '/ui/lldpd/general/index', $M . 'Lldpd');
+feature($features, 'monitor', 'Disk health', 'Warns before a disk fails (S.M.A.R.T.).', '/ui/smart', $M . 'Smart');
+feature($features, 'monitor', 'UPS', 'Shuts down cleanly when the power fails (NUT).', '/ui/nut/index', $M . 'Nut');
+
+feature($features, 'maintain', 'Updates', 'Install security updates from the official servers.', '/ui/core/firmware#updates');
+feature($features, 'maintain', 'Backups', 'Download a backup or send one automatically to SFTP, Nextcloud or Git.', '/diag_backup.php');
+feature($features, 'maintain', 'Certificates', 'Free Let\'s Encrypt certificates for the web GUI and services.', '/ui/acmeclient', $M . 'AcmeClient');
+feature($features, 'maintain', 'High availability', 'Run two firewalls; the second takes over if the first fails (CARP).', '/ui/core/hasync');
+feature($features, 'maintain', 'More plugins', 'Install further free plugins with one click.', '/ui/core/firmware#plugins');
+
 /* --- Score -------------------------------------------------------------- */
 
 $total = 0;
@@ -166,5 +232,6 @@ echo json_encode([
     'score' => $total > 0 ? (int)round(100 * $got / $total) : 0,
     'checks' => $checks,
     'profiles' => $profileList,
+    'features' => $features,
     'applied' => $applied,
 ], JSON_UNESCAPED_SLASHES) . PHP_EOL;

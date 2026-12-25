@@ -22,6 +22,10 @@ xen) ;;
 *) for p in os-xen xe-guest-utilities xen-guest-tools; do installed $p && remove="$remove $p"; done ;;
 esac
 case "$guest" in
+vbox) ;;
+*) for p in os-virtualbox virtualbox-ose-additions-nox11 virtualbox-ose-additions-72-nox11 virtualbox-ose-additions; do installed $p && remove="$remove $p"; done ;;
+esac
+case "$guest" in
 kvm|bhyve|generic) ;;
 *) for p in os-qemu-guest-agent qemu-guest-agent; do installed $p && remove="$remove $p"; done ;;
 esac
@@ -29,7 +33,7 @@ esac
 if [ -n "$remove" ]; then
 	echo "MITSGuard: hypervisor '${guest:-none}', removing unused guest tools:$remove"
 	# Stop their services first; ignore errors from tools that never started.
-	for s in vmware-guestd xenguest qemu-guest-agent; do
+	for s in vmware-guestd xenguest qemu-guest-agent vboxservice vboxguest; do
 		[ -x /usr/local/etc/rc.d/$s ] && /usr/local/etc/rc.d/$s onestop >/dev/null 2>&1
 	done
 	ASSUME_ALWAYS_YES=yes /usr/sbin/pkg delete -y $remove >/dev/null 2>&1 \

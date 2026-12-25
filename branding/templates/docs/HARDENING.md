@@ -11,9 +11,9 @@ complete **security profile** in one click.
 - The admin web GUI uses **HTTPS** and listens on **LAN only**.
 - **SSH is off.**
 - WAN drops **private and bogon** addresses.
-- **CrowdSec** (community blocklists) is on.
+- **CrowdSec** (community blocklists) is on. It shares the IP addresses that attack you with CrowdSec; see [PRIVACY.md](PRIVACY.md).
 - All packages come from the official OPNsense repository and are **signature-checked**.
-- No {{PRODUCT_NAME}} telemetry and no proprietary add-ons.
+- No {{PRODUCT_NAME}} telemetry and no proprietary add-ons (the only closed component is the CPU microcode, used on bare metal).
 
 ## Security profiles
 
