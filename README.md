@@ -94,7 +94,7 @@ plugin/            edition plugin: overview page, security profiles, first-boot 
 theme/             web GUI theme
 build/             remaster + convert scripts, plugin list, OVA template, settings
 tools/windows-lab/ local build and test lab for Windows (QEMU, no admin)
-website/           mitsguard.org (static site for Cloudflare Pages)
+website/           mitsguard.org (static site, hosted on Hostinger)
 docs/              install, hardening, building and release guides
 ```
 

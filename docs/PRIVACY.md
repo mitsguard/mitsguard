@@ -33,8 +33,9 @@ services in your own privacy notice.
 
 ## The website
 
-mitsguard.org is a static site on Cloudflare Pages without cookies, analytics
-or trackers. Cloudflare processes connection data (such as IP addresses) to
-deliver and protect the site.
+mitsguard.org is a static site hosted by Hostinger, with DNS and protection from
+Cloudflare. We add no cookies, analytics or trackers. Hostinger and Cloudflare
+process connection data (such as IP addresses) to deliver and protect the site.
+Fonts load from Google Fonts, so Google also sees your visitors' IP addresses.
 
 Questions: security@mitsguard.org

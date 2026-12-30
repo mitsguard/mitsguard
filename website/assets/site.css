@@ -51,6 +51,7 @@ nav .btn{padding:0 16px;min-height:42px;color:#fff}
 .hero p{font-size:18px;color:#e6edff}
 .hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 18px}
 .hero small{display:block;color:#cfdcff;font-size:14px}
+.hero small a{color:#fff;font-weight:600}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 
 /* Dashboard mock-up (the hero picture) */

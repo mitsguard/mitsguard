@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{PRODUCT_NAME}} firewall</title>
-<meta name="claude:search" content="Website for {{PRODUCT_NAME}}, a free, open-source next-generation firewall built on OPNsense and FreeBSD. Visitors read about its features, supported hypervisors, security approach and update model, and download images for VMware, Proxmox, Hyper-V, KVM, VirtualBox, XCP-ng or bare metal. Blue hero band with a product dashboard mock-up, graphite accents. A product landing page.">
+<meta name="claude:search" content="Website for {{PRODUCT_NAME}}, a free, open-source next-generation firewall. Visitors read about its features, supported hypervisors, security approach and update model, and download images for VMware, Proxmox, Hyper-V, KVM, VirtualBox, XCP-ng or bare metal. Blue hero band with a product dashboard mock-up, graphite accents. A product landing page.">
 <meta name="description" content="{{PRODUCT_NAME}} is a free, open-source next-generation firewall for every hypervisor and bare metal. IPS, VPN, threat intelligence and web filtering, patched straight from upstream. Free forever.">
+<meta name="author" content="{{COMPANY_NAME}}">
 <meta name="theme-color" content="{{COLOR_PRIMARY}}">
 <meta property="og:title" content="{{PRODUCT_NAME}}: free next-generation firewall">
 <meta property="og:description" content="Open-source firewall with IPS, VPN, threat intelligence and web filtering. Runs on every hypervisor and bare metal. Free forever.">
@@ -33,6 +34,7 @@
       <a href="#updates">Updates</a>
       <a href="#security">Security</a>
       <a href="#download">Download</a>
+      <a href="#about">About</a>
       <a class="btn solid" href="{{GITHUB_URL}}">GitHub</a>
     </nav>
   </div>
@@ -49,7 +51,7 @@
         <a class="btn light" href="#download">Download {{PRODUCT_NAME}}</a>
         <a class="btn ghost" href="{{GITHUB_URL}}">View the source</a>
       </div>
-      <small>Built on OPNsense and FreeBSD · BSD-2-Clause licence · no paid tier, ever</small>
+      <small>By <a href="{{COMPANY_URL}}">{{COMPANY_NAME}}</a> · free and open source · no paid tier, ever</small>
     </div>
     <div>
       <div class="dash" role="img" aria-label="{{PRODUCT_NAME}} dashboard showing threats blocked, active protection services and WAN and LAN traffic">
@@ -137,7 +139,7 @@
       </div>
       <div class="feat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.6 4.5M20 20v-3.5h-3.5"/></svg>
-        <h3>Always patched</h3><p>Security updates arrive from the official OPNsense servers, one click from the dashboard.</p>
+        <h3>Always patched</h3><p>Security updates arrive from the official upstream servers, one click from the dashboard.</p>
       </div>
       <div class="feat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11l9.4-4.6M7.3 13l9.4 4.6M19 7.5v9"/></svg>
@@ -181,7 +183,7 @@
     <h2>Patched straight from the source</h2>
     <p class="lead">{{PRODUCT_NAME}} doesn't run its own update servers. Security fixes reach your firewall as soon as upstream releases them.</p>
     <div class="flow">
-      <div class="step"><h3>Upstream fixes it</h3><p>FreeBSD and OPNsense publish a signed security update.</p></div>
+      <div class="step"><h3>Upstream fixes it</h3><p>The open-source projects behind {{PRODUCT_NAME}} publish a signed security update.</p></div>
       <div class="step"><h3>Your firewall sees it</h3><p>The dashboard shows the update. Packages are checked against the official signing keys.</p></div>
       <div class="step"><h3>You click update</h3><p>The system updates in place and keeps your settings and the {{PRODUCT_NAME}} look.</p></div>
     </div>
@@ -198,7 +200,7 @@
     <ul class="checks">
       <li><div><strong>A unique password on every VM</strong><br><span>Virtual machine images create a random root password on first boot. No shared default password.</span></div></li>
       <li><div><strong>Admin access from the LAN only</strong><br><span>The web interface uses HTTPS and isn't reachable from the internet. SSH starts switched off.</span></div></li>
-      <li><div><strong>Verified upstream images</strong><br><span>Every build checks the OPNsense release signature and checksum before anything is changed.</span></div></li>
+      <li><div><strong>Verified upstream images</strong><br><span>Every build checks the upstream release signature and checksum before anything is changed.</span></div></li>
       <li><div><strong>Signed releases</strong><br><span>Each download comes with SHA-256 checksums and signed build provenance you can check.</span></div></li>
       <li><div><strong>Open source only</strong><br><span>No proprietary add-ons, no telemetry from {{PRODUCT_NAME}}. Anyone can read every line.</span></div></li>
     </ul>
@@ -229,6 +231,15 @@
   </div>
 </section>
 
+<section class="band tint" id="about">
+  <div class="wrap">
+    <h2>The company behind {{PRODUCT_NAME}}</h2>
+    <p class="lead">{{PRODUCT_NAME}} is created and maintained by {{COMPANY_NAME}}. The name says so: M-IT-S stands for {{COMPANY_NAME}}, and Guard is what it does.</p>
+    <p>We build it so that homes, schools and small businesses can have serious network protection without paying for a licence.</p>
+    <p><a class="btn solid" href="{{COMPANY_URL}}">Visit {{COMPANY_NAME}}</a></p>
+  </div>
+</section>
+
 <section class="community band">
   <div class="wrap">
     <div>
@@ -250,8 +261,8 @@
       </a>
       <p><a href="{{GITHUB_URL}}">GitHub</a> · <a href="{{GITHUB_URL}}/security/policy">Security</a> · <a href="{{GITHUB_URL}}/blob/main/docs/PRIVACY.md">Privacy</a> · <a href="{{GITHUB_URL}}/blob/main/NOTICE.md">Licences and source code</a> · <a href="{{COMPANY_URL}}">{{COMPANY_NAME}}</a></p>
     </div>
-    <p>© {{COPYRIGHT_YEAR}} {{COMPANY_NAME}}. {{PRODUCT_NAME}}'s own code is free software under the BSD-2-Clause licence; the images contain open-source software under its own licences, with full source code for every release.</p>
-    <p>{{PRODUCT_NAME}} is built on OPNsense® and FreeBSD®. OPNsense is a registered trademark of Deciso B.V. FreeBSD is a registered trademark of The FreeBSD Foundation. {{PRODUCT_NAME}} is an independent project and is not affiliated with or endorsed by either. Other product names are trademarks of their owners and are used only for comparison.</p>
+    <p>© {{COPYRIGHT_YEAR}} <a href="{{COMPANY_URL}}">{{COMPANY_NAME}}</a>. {{PRODUCT_NAME}} is a {{COMPANY_NAME}} project. {{PRODUCT_NAME}}'s own code is free software under the BSD-2-Clause licence; the images contain open-source software under its own licences, with full source code for every release.</p>
+    <p>{{PRODUCT_NAME}} is based on OPNsense®, a registered trademark of Deciso B.V., and FreeBSD®, a registered trademark of The FreeBSD Foundation. {{PRODUCT_NAME}} is an independent project and is not affiliated with or endorsed by either. Other product names are trademarks of their owners and are used only for comparison.</p>
   </div>
 </footer>
 

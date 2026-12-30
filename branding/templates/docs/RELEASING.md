@@ -1,8 +1,9 @@
 <!-- Generated from branding/templates/docs/RELEASING.md by branding/apply-brand.ps1. Edit the template. -->
 # Releasing {{PRODUCT_NAME}} (maintainer guide)
 
-Everything is free: GitHub (public repository, Actions, Releases) and Cloudflare
-(Pages, DNS, Email Routing). The only paid item is the domain {{WEBSITE_DOMAIN}}.
+Almost everything is free: GitHub (public repository, Actions, Releases) and Cloudflare
+(DNS, Email Routing). The paid items are the domain {{WEBSITE_DOMAIN}} and the
+Hostinger plan that hosts the website.
 
 ## 1. Secure the accounts first
 
@@ -10,6 +11,7 @@ Whoever controls the repository, the domain or the pipeline controls what people
 
 - [ ] GitHub: **two-factor authentication** (security key or authenticator app) for every maintainer.
 - [ ] GitHub organisation: *Settings > Authentication security > Require two-factor authentication*.
+- [ ] Hostinger: 2FA.
 - [ ] Cloudflare: 2FA, **DNSSEC** on, registrar lock on, auto-renew on.
 - [ ] Cloudflare SSL/TLS: *Full (strict)*, *Always Use HTTPS*, minimum TLS 1.2.
 - [ ] Never commit secrets. The build needs none: it uses GitHub's short-lived token.
@@ -68,14 +70,22 @@ git push origin v1.0.0
 
 The workflow builds every image, attests provenance and publishes the GitHub Release.
 
-## 6. Website ({{WEBSITE_DOMAIN}} on Cloudflare Pages)
+## 6. Website ({{WEBSITE_DOMAIN}} on Hostinger, DNS on Cloudflare)
 
-1. *Workers & Pages > Create > Pages > Connect to Git*, choose the repository.
-2. Build command: none. Build output directory: `website`.
-3. *Custom domains*: add `{{WEBSITE_DOMAIN}}` (and `www`, redirected to it).
-4. *Email Routing*: create `{{SECURITY_EMAIL}}` and forward it to your inbox.
-5. Renew `website/.well-known/security.txt` (the `Expires` line) every year.
-6. Check the headers at https://securityheaders.com after the first deploy.
+Publish the GitHub repository first: the website links to it.
+
+1. Hostinger hPanel: add `{{WEBSITE_DOMAIN}}` as a website (empty/custom site, no
+   WordPress) and note the plan's IP address. Keep the nameservers on Cloudflare.
+2. Cloudflare DNS: `A` record `@` to that IP address and `CNAME` `www` to
+   `{{WEBSITE_DOMAIN}}`, both *DNS only* (grey cloud) for now.
+3. hPanel: upload the contents of `website/` to `public_html`, including the
+   hidden `.htaccess` and `.well-known`. Install the free SSL certificate.
+4. When https works: switch both records to *Proxied* and set SSL/TLS to
+   *Full (strict)*. Never use *Flexible*. If the certificate fails to renew,
+   go back to *DNS only* and reinstall it.
+5. Cloudflare *Email Routing*: create `{{SECURITY_EMAIL}}` and forward it to your inbox.
+6. Renew `website/.well-known/security.txt` (the `Expires` line) every year.
+7. Check the headers at https://securityheaders.com after the first deploy.
 
 ## 7. Optional: get the theme into official OPNsense plugins
 

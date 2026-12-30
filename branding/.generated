@@ -41,8 +41,8 @@ theme/os-theme-mitsguard/src/opnsense/www/themes/mitsguard/build/images/default-
 theme/os-theme-mitsguard/src/opnsense/www/themes/mitsguard/build/images/favicon.png
 theme/os-theme-mitsguard/src/opnsense/www/themes/mitsguard/build/images/icon-logo.svg
 theme/os-theme-mitsguard/src/opnsense/www/themes/mitsguard/build/js/theme.js
+website/.htaccess
 website/.well-known/security.txt
-website/_headers
 website/assets/apple-touch-icon.png
 website/assets/favicon-32.png
 website/assets/icon.svg
