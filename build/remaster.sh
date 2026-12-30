@@ -172,6 +172,9 @@ chroot_finish() {	# root
 		rm -rf "$r/conf/backup"
 	fi
 	[ "$CHROOT_MADE_PHPINI" = 1 ] && rm -f "$r/usr/local/etc/php.ini"
+	# OPNsense writes this file to test for a read-only root. Left behind by a plugin
+	# install, it makes install media think they are installed: no "installer" login.
+	rm -f "$r/.probe.for.readonly"
 	# Drop caches written during the build (menu/ACL are rebuilt with the edition plugin at boot).
 	rm -rf "$r/var/lib/php/tmp/"* "$r/var/lib/php/cache/"* "$r/var/lib/php/sessions/"* "$r/tmp/"* 2>/dev/null || true
 	if [ -f "$WORK/resolv.conf.orig" ]; then mv "$WORK/resolv.conf.orig" "$r/etc/resolv.conf"; else rm -f "$r/etc/resolv.conf"; fi
@@ -233,7 +236,13 @@ customise() {	# root kind(vm|installer)
 	cp -R "$THEME_SRC/" "$r/usr/local/opnsense/www/themes/$SLUG/"
 
 	# Edition plugin (overview page, security profiles, first-boot hook, brand info)
-	(cd "$PLUGIN_SRC" && tar -cf - .) | (cd "$r/usr/local" && tar -xpf -)
+	# Files only, owned by root:wheel: a plain copy as root would keep the build user's
+	# uid, also on /usr/local itself, while some of these files run as root at boot.
+	(cd "$PLUGIN_SRC" && find . ! -type d | tar -cf - --uid 0 --gid 0 --uname root --gname wheel -T -) \
+		| (cd "$r/usr/local" && tar -xpf -)
+	for f in . $(cd "$PLUGIN_SRC" && find . ! -type d); do
+		[ "$(stat -f %u:%g "$r/usr/local/$f")" = 0:0 ] || die "/usr/local/$f is not owned by root:wheel"
+	done
 	chmod 0755 "$r/usr/local/etc/rc.syshook.d/early/05-edition" "$r/usr/local/etc/rc.syshook.d/start/95-edition-guest" \
 		"$r/usr/local/opnsense/scripts/OPNsense/Edition/"*.php \
 		"$r/usr/local/opnsense/scripts/OPNsense/Edition/"*.sh

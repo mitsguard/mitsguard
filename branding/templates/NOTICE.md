@@ -54,6 +54,11 @@ contain firmware that Intel and AMD allow to be redistributed in unmodified form
 under their own licences (included in the images). It fixes CPU security flaws
 on bare metal and is ignored inside virtual machines.
 
+**No licence in the package data.** `packages.tsv` shows three packages as
+`UNKNOWN`. Their source was checked by hand: `ntp` (NTP licence and BSD 2-Clause),
+`xe-guest-utilities` (BSD 2-Clause) and `cpustats` (part of the OPNsense ports
+collection, BSD 2-Clause).
+
 ## Source code
 
 For every release, the complete corresponding source code of every package in
