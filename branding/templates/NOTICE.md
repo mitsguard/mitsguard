@@ -4,6 +4,15 @@
 {{PRODUCT_NAME}}'s own files (theme, edition plugin, branding, build scripts, website,
 docs) are under the BSD 2-Clause licence in `LICENSE`.
 
+## OPNsense
+
+OPNsense is Copyright (c) 2014-2026 Deciso B.V. and its contributors, under the
+BSD 2-Clause licence. All its copyright notices stay in place. The complete
+copyright list, conditions and disclaimer are in
+[licenses/OPNsense-LICENSE.txt](licenses/OPNsense-LICENSE.txt).
+
+## Components
+
 The {{PRODUCT_NAME}} images contain software from many other projects. Each keeps
 its own copyright and licence; the licence texts are included inside the images
 (under `/usr/local/share/licenses/` and in the FreeBSD base system). Every

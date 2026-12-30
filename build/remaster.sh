@@ -245,6 +245,7 @@ customise() {	# root kind(vm|installer)
 	# Branding, credits and version
 	mkdir -p "$r/usr/local/share/edition"
 	cp "$ROOT/branding/logo/"*.svg "$ROOT/NOTICE.md" "$ROOT/LICENSE" "$r/usr/local/share/edition/"
+	cp -R "$ROOT/licenses" "$r/usr/local/share/edition/"
 	core=$(chroot "$r" /usr/sbin/pkg query %v opnsense 2>/dev/null); [ -n "$core" ] || core=$V
 	printf '%s %s (OPNsense %s)\n' "$PRODUCT_NAME" "$MG_VERSION" "$core" > "$r/usr/local/share/edition/VERSION"
 
