@@ -120,12 +120,19 @@ back the original.
 ### Interfaces
 Every port and network of the firewall, with its address and speed.
 - **Change an address**: click the name, choose *Fixed address* or *Automatic (DHCP)*, save.
-- **Add a network**: press *Add interface* and give it a name. As *Type* choose:
+- **Add a network**: press *Add interface* and choose what it is for: *Work*, *Home*, *Guest*, *Smart devices* or
+  *Gaming*. The name, the address and the policies are filled in, and you can change them. As *Type* choose:
   - **Network port**: a free port of the firewall.
   - **VLAN**: a separate network on a cable you already use. Enter the VLAN number.
 
-  Then choose *Fixed address* and enter one, for example `192.168.20.1/24`. The same form can switch on DHCP
-  and create the policies: *Only the internet*, *Everything* or *Nothing yet*.
+  The same form switches on DHCP and creates the policies: *Only the internet*, *Everything* or *Nothing yet*.
+
+| Kind of network | Its devices may reach |
+|---|---|
+| Work, Home | The internet and your other networks |
+| Guest | Only the internet |
+| Smart devices | Only the internet. Your LAN can still reach them |
+| Gaming | Only the internet. Set open NAT and low delay under [Gaming](#gaming) |
 
 ### VLAN
 The list of all VLANs. A VLAN makes several separate networks on one cable, for example staff and guests.
@@ -185,6 +192,12 @@ service and action. The box on the right repeats it in plain words.
 New policies go to the end of the list. **Drag** a blocking policy above the general "allow" policy,
 otherwise it never matches. The *Traffic* column shows which policies are used.
 
+### Rule tester
+Answers one question: would this connection be allowed, and which policy decides? Enter from where, to where,
+and the port. The result shows each step (DNS filter, port forward, policy) and a link to the policy that decided.
+The test only reads the active policies. It sends nothing and changes nothing. Intrusion prevention, CrowdSec
+updates and the web filter are not part of it.
+
 ### Port forwards
 Lets people on the internet reach a device inside. Choose the port, the device and its
 port. Limit *Allowed from* when only some people need it. For staff, a VPN is safer.
@@ -211,17 +224,20 @@ Extra addresses for the firewall, for example more public addresses, or a shared
 ## 8. Security Profiles
 
 ### Protection level
-One click sets up intrusion prevention, the DNS filter and blocking of known attackers.
+One click sets up intrusion prevention, the DNS filter and blocking of known attackers. You can choose one level
+or **several together**. Below the levels you see everything that is included, and which level brings it.
 
 | Level | For | Adds |
 |---|---|---|
 | Home | Families | Malware, phishing and known attackers, ads and trackers |
 | Gaming | Consoles and gaming PCs | Lighter checks, so games and voice chat work |
-| Office | Companies | Home, plus exploits, scans, web attacks and scam sites |
-| School | Schools, children | Office, plus adult sites, gambling, file sharing and ways around the filter |
+| Office | Companies | Home, plus exploits, scans, web attacks, scam sites, adult sites and gambling |
+| School | Schools, children | Office, plus file sharing, ways around the filter and unsafe search engines |
 | Strict | High security | School, plus remote access tools and strict ad blocking. You will need to allow some sites. |
 
-You can change the level at any time.
+With several levels, everything from all of them is on. *Gaming* has lighter checks, so together with another level
+its advantage is gone: for the fastest games choose only *Gaming*, or put consoles in their own network.
+You can change the levels at any time.
 
 ### Intrusion prevention
 Compares traffic with known attacks.
@@ -280,12 +296,29 @@ Needs a Tailscale account. Create an auth key there, paste it and save.
 
 ## 10. Logs & Reports
 
-- **Traffic**: speed now, and history for 1 hour, 24 hours or 7 days. Click a device or service to see only that. The history must be switched on once.
+- **Traffic**: speed now, and history for 1 hour, 24 hours or 7 days. Click a device or service to see only that. *Block* next to a device, address or service creates a policy that stops it, and closes its open connections. For a device you choose *Only the internet* or *Everything*. To undo it, delete that policy. The history must be switched on once.
 - **Forward traffic**: each connection, allowed or blocked. *Block* or *Allow* at the end of a line opens a ready policy.
 - **Open connections**: what is connected now. *Close* ends one.
 - **Security events**: attacks found by intrusion prevention.
 - **DNS report**: which names were asked and blocked. *Always allow* frees a blocked site with one click. Must be switched on once.
 - **System events**: what the firewall itself did, including logins and changes.
+
+### Reports and alerts
+The firewall can send you email, through your own mail server.
+1. Under *Mail server* press your provider, or enter the server yourself. Gmail and Yahoo need an
+   *app password*, which you create in your account there. Microsoft 365 often refuses this kind of login.
+2. Enter *From* and *To*, choose what you want to get, and save.
+3. Press *Send a test email*.
+
+- **Reports**: every day, every Monday, or both, with a PDF: traffic, devices, blocked websites, attacks, logins and the
+  state of the firewall. *Look at a report now* makes the same PDF without sending it.
+- **Alerts**: an internet connection or a VPN tunnel to another site stops, the disk is almost full, a protection
+  stops, the firewall restarts, or somebody logs in from a new address. The firewall checks every 5 minutes, and
+  writes again when the problem is over. Without internet, the mail is sent later. The firewall sees
+  by itself that a cable is unplugged or the provider gives no address. To notice other problems, switch on the test under *Gateways*.
+
+For devices in the report, switch on the traffic history. For websites, switch on the DNS report. Both contain
+personal data: send reports only to people who may see that.
 
 ## 11. System
 
@@ -329,6 +362,10 @@ Press *Update now*. One click does everything: it checks for updates, saves a ba
 and installs MITSGuard and OPNsense updates. If the backup fails, nothing is updated. If a restart is needed,
 the page asks first. *Only check* shows what is new without installing it. Updates are signed: a changed or damaged file is refused.
 
+**Safety copies**: on a disk with ZFS, the firewall also keeps a copy of the whole system before each OPNsense update.
+If an update causes problems, press *Go back to this*. The last three are kept. The installer offers ZFS. The ready VM images use
+UFS, which cannot do this: take a snapshot in your VM software instead.
+
 ### Backup and restore
 A backup is one file with all settings. It contains passwords and keys, so keep it safe. Restoring replaces
 everything and restarts the firewall. Automatic backups to your server, Nextcloud or Git are possible.
@@ -339,8 +376,8 @@ Every change, with time and user. *Show* displays the difference. *Go back to th
 ## 12. Recipes: common jobs
 
 **Guest Wi-Fi that cannot reach the office**
-1. Interfaces, *Add interface*. Name `GUEST`, type *VLAN*, number 20, on your LAN port.
-2. *Fixed address*, `192.168.20.1/24`. Leave DHCP on. *They may reach*: *Only the internet*. Save.
+1. Interfaces, *Add interface*. Choose *Guest*, and type *VLAN* on your LAN port.
+2. Look at the suggested number and address, for example 20 and `192.168.20.1/24`. Save.
 3. Set VLAN 20 for the guest Wi-Fi in your access point, and on the switch ports in between.
 
 **Block a website**: DNS filter, open your filter, add the name under *Own names to block*.
@@ -373,8 +410,8 @@ Create an address group with them, and a schedule 21:00 to 23:59 plus 0:00 to 6:
 |---|---|
 | No web page | Is your computer on the LAN port? Does it have an address from the firewall? Use `https://`, not `http://`. |
 | No internet at all | Dashboard: is the internet connection online? Check the cable on the WAN port. Do both sides use the same address range? Then change the Local network. |
-| One site or app does not work | DNS report and Security events show if it was blocked. *Forward traffic* shows which policy matched. |
-| A new policy has no effect | Another policy above it matches first. Drag it higher. |
+| One site or app does not work | *Rule tester* shows which policy decides. DNS report and Security events show if it was blocked. *Forward traffic* shows which policy matched. |
+| A new policy has no effect | Another policy above it matches first. The *Rule tester* names it. Drag yours higher. |
 | VPN does not connect | Has your firewall a public address (see the Gaming page)? If there is a router in front, forward the VPN port to the firewall there. |
 | Something broke after a change | Change history: go back to the state before. |
 | Password forgotten | See [Lost password](CONSOLE.md#lost-password) in the console guide. |

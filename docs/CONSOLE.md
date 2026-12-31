@@ -124,8 +124,11 @@ opnsense-shell password
 reboot
 ```
 
-**On the ready VM images** the question in step 2 appears only on the **serial console**, and the VM screen seems to
-stop at *Dual Console: Serial Primary*. Add a serial port to the VM and open it. On Proxmox:
+**Recovery mode** asks on the screen. If your firewall has no screen, connect to its serial port and choose
+**Recovery mode (serial port)** instead.
+
+**Versions 1.1.0 and older** ask only on the serial port, also on a virtual machine: the screen seems to stop at
+*Dual Console: Serial Primary*. Add a serial port to the VM and open it. On Proxmox:
 `qm set 900 --serial0 socket`, start the VM, then `qm terminal 900`.
 
 Anybody who can reach the console can do this, so keep the firewall in a locked place.

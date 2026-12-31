@@ -1,5 +1,17 @@
 # What is new
 
+## 1.2.0
+
+- **Several protection levels at once:** choose for example Home and School together. The page lists everything that is
+  included and which level brings it. *Office* now also blocks adult sites and gambling.
+- **Rule tester:** enter from, to and port, and see if the connection is allowed and which policy decides.
+- **Block from the Traffic page:** one click stops a device, an address or a service, also connections already open.
+- **Reports and alerts by email:** a daily or weekly report with a PDF, and a message when the internet, a VPN tunnel, the
+  disk or a protection has a problem, or when somebody logs in from a new address.
+- **Kinds of networks:** Work, Home, Guest, Smart devices and Gaming fill in the VLAN, address, DHCP and policies.
+- **Safer updates:** on ZFS disks a copy of the whole system is kept before each OPNsense update, to go back to.
+- **Recovery mode** asks on the screen of a virtual machine. Before, the question was only on the serial console.
+
 ## 1.1.0
 
 - **New web interface:** dashboards, policies, network, VPN, security, logs and system in one clear menu. All other

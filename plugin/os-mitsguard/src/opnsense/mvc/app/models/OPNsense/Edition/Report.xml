@@ -1,0 +1,22 @@
+<model>
+    <mount>//OPNsense/Edition/report</mount>
+    <version>1.0.0</version>
+    <description>Reports and alerts by email</description>
+    <items>
+        <server type="HostnameField"><ValidationMessage>Enter the name or address of the mail server.</ValidationMessage></server>
+        <port type="IntegerField"><Default>587</Default><Required>Y</Required><MinimumValue>1</MinimumValue><MaximumValue>65535</MaximumValue><ValidationMessage>Enter a port from 1 to 65535.</ValidationMessage></port>
+        <security type="OptionField"><Default>starttls</Default><Required>Y</Required><OptionValues><starttls>starttls</starttls><tls>tls</tls><none>none</none></OptionValues></security>
+        <username type="TextField"><Mask>/^[^\r\n]{0,255}$/</Mask></username>
+        <password type="TextField"/>
+        <sender type="EmailField"><ValidationMessage>Enter one email address.</ValidationMessage></sender>
+        <recipients type="TextField"><Mask>/^[^\s,;@&lt;&gt;]+@[^\s,;@&lt;&gt;]+(,[^\s,;@&lt;&gt;]+@[^\s,;@&lt;&gt;]+){0,9}$/</Mask><ValidationMessage>Enter up to 10 email addresses, separated by commas.</ValidationMessage></recipients>
+        <daily type="BooleanField"><Default>0</Default><Required>Y</Required></daily>
+        <weekly type="BooleanField"><Default>0</Default><Required>Y</Required></weekly>
+        <hour type="IntegerField"><Default>7</Default><Required>Y</Required><MinimumValue>0</MinimumValue><MaximumValue>23</MaximumValue></hour>
+        <gateway type="BooleanField"><Default>0</Default><Required>Y</Required></gateway>
+        <vpn type="BooleanField"><Default>0</Default><Required>Y</Required></vpn>
+        <disk type="BooleanField"><Default>0</Default><Required>Y</Required></disk>
+        <service type="BooleanField"><Default>0</Default><Required>Y</Required></service>
+        <login type="BooleanField"><Default>0</Default><Required>Y</Required></login>
+    </items>
+</model>

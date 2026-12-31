@@ -21,7 +21,8 @@
   {"id":"services","label":"Services","icon":"svc","native":true,"url":"/ui/firewall/alias"},
   {"id":"groups","label":"Interface groups","icon":"group","url":"/ui/firewall/group","native":true},
   {"id":"schedules","label":"Schedules","icon":"clock","url":"/firewall_schedule.php","native":true,"needs":"/api/edition/schedule/search"},
-  {"id":"vips","label":"Virtual IPs","icon":"range","url":"/ui/interfaces/vip","native":true}]},
+  {"id":"vips","label":"Virtual IPs","icon":"range","url":"/ui/interfaces/vip","native":true},
+  {"id":"tester","label":"Rule tester","icon":"search","url":"/ui/edition/#tester","native":true,"needs":"/api/edition/tester/run"}]},
  {"name":"Security Profiles","icon":"shield","items":[
   {"id":"profiles","label":"Protection level","icon":"shield","native":true,"url":"/ui/edition/app","needs":"/api/edition/overview/status"},
   {"id":"ips","label":"Intrusion prevention","icon":"bug","url":"/ui/ids","native":true},
@@ -37,6 +38,7 @@
   {"id":"tailscale","label":"Tailscale","icon":"vpn","url":"/ui/tailscale/settings","native":true}]},
  {"name":"Logs & Reports","icon":"log","items":[
   {"id":"traffic","label":"Traffic","icon":"chart","url":"/ui/diagnostics/traffic","native":true},
+  {"id":"mailreport","label":"Reports and alerts","icon":"bell","url":"/ui/edition/#reports","native":true,"needs":"/api/edition/report/get"},
   {"id":"logs","label":"Forward traffic","icon":"log","url":"/ui/diagnostics/firewall/log","native":true},
   {"id":"states","label":"Open connections","icon":"range","url":"/ui/diagnostics/firewall/states","native":true},
   {"id":"secevents","label":"Security events","icon":"shield","url":"/ui/ids#alerts","native":true},

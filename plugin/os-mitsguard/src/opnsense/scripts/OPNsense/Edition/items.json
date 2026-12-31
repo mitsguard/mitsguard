@@ -1,0 +1,17 @@
+[
+  {"id": "malware", "name": "Malware, botnets and phishing", "ids_rulesets": ["emerging-malware.rules"], "dnsbl": ["hgz011"]},
+  {"id": "attackers", "name": "Known attackers", "ids_rulesets": ["drop.rules"], "dnsbl": []},
+  {"id": "ads1", "name": "Ads and trackers, light list", "ids_rulesets": [], "dnsbl": ["hgz001"]},
+  {"id": "ads2", "name": "Ads and trackers", "ids_rulesets": [], "dnsbl": ["hgz002"]},
+  {"id": "ads3", "name": "Ads and trackers, strict list", "ids_rulesets": [], "dnsbl": ["hgz005"]},
+  {"id": "mobile", "name": "Malware on phones", "ids_rulesets": ["emerging-mobile_malware.rules"], "dnsbl": []},
+  {"id": "servers", "name": "Attacks on servers: exploits, scans, web attacks", "ids_rulesets": ["emerging-exploit.rules"], "dnsbl": []},
+  {"id": "scams", "name": "Scam sites and fake shops", "ids_rulesets": [], "dnsbl": ["hgz009"]},
+  {"id": "adult", "name": "Adult sites", "ids_rulesets": [], "dnsbl": ["oisd2"]},
+  {"id": "gambling", "name": "Gambling", "ids_rulesets": [], "dnsbl": ["hgz019"]},
+  {"id": "p2p", "name": "Torrents and file sharing", "ids_rulesets": ["emerging-p2p.rules"], "dnsbl": []},
+  {"id": "bypass", "name": "Ways around the filter: VPN, proxy, Tor", "ids_rulesets": ["tor.rules"], "dnsbl": ["hgz014"]},
+  {"id": "search", "name": "Search engines without safe search", "ids_rulesets": [], "dnsbl": ["hgz015"]},
+  {"id": "remote", "name": "Remote access tools", "ids_rulesets": ["emerging-remote_access.rules"], "dnsbl": []},
+  {"id": "adware", "name": "Unwanted programs and dynamic DNS names", "ids_rulesets": ["emerging-adware_pup.rules"], "dnsbl": ["hgz016"]}
+]

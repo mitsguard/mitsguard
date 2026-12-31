@@ -15,6 +15,11 @@ MITSGuard is a ready-to-run edition of [OPNsense](https://opnsense.org/) (FreeBS
   prevention, DNS filtering and community blocklists together.
 - **Its own simple web interface:** dashboards, firewall policies, network, VPN, users, logs and
   updates in one clear menu. All other OPNsense pages stay available under *Advanced settings*.
+- **Several protection levels at once**, with a list of everything that is included.
+- **A rule tester** that shows if a connection is allowed and which policy decides, and *Block* buttons
+  on the traffic page.
+- **Reports and alerts by email:** a daily or weekly PDF, and a message when something stops working.
+- **Ready-made networks** for work, home, guests, smart devices and gaming, with VLAN, DHCP and policies.
 - **A setup guide** that asks everything first and then sets the firewall up with one click.
 - **A security page** with a score and a list of what to fix, each item with a link to its setting.
 - **Safer factory defaults:** a unique first password on every VM image that must be changed at

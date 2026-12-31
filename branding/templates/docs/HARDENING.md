@@ -20,10 +20,11 @@ on a complete set of protections in one click.
 | | Home | Gaming | Office | School | Strict |
 |---|---|---|---|---|---|
 | Suricata IPS on WAN (drop) | Malware, botnets, phishing, known attackers | Home, smaller rule set | + exploits, scans, web and SQL attacks, DoS | + peer-to-peer, Tor | + remote-access tools, adware, DNS abuse |
-| DNS blocklists | Threat intel + ads/trackers | Threat intel + lightest ad list | Threat intel + scams + badware hosts | + adult, gambling, filter bypass, unsafe search | + aggressive ads/trackers, dynamic DNS |
+| DNS blocklists | Threat intel + ads/trackers | Threat intel + lightest ad list | Threat intel + scams + badware hosts, adult, gambling | + filter bypass, unsafe search | + aggressive ads/trackers, dynamic DNS |
 | CrowdSec | On | On | On | On | On |
 
-Profiles use the open ET Open rules and well-known public blocklists. Switching
+You can switch on several profiles together: everything in any of them is active, with the strongest
+of their ad lists. Profiles use the open ET Open rules and well-known public blocklists. Switching
 profiles switches off rule sets the previous profile enabled; rule sets you enabled
 yourself stay as they are. Every setting stays editable on the pages
 under *Security Profiles*.

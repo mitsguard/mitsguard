@@ -112,7 +112,7 @@ Version 1.0.0 has no update button. Add it once: log in as `root` on the console
 **8) Shell** and run these two lines. Your settings stay as they are.
 
 ```sh
-fetch -o - {{GITHUB_URL}}/raw/v1.1.0/updates/{{PRODUCT_SLUG}}-1.1.0.tar.gz | tar -xzf - -C /usr/local
+fetch -o - {{GITHUB_URL}}/raw/v1.2.0/updates/{{PRODUCT_SLUG}}-1.2.0.tar.gz | tar -xzf - -C /usr/local
 /usr/local/opnsense/scripts/OPNsense/Edition/update.sh install
 ```
 

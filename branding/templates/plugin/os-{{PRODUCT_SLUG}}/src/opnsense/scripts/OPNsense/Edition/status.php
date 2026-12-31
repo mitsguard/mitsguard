@@ -203,6 +203,8 @@ foreach ($checks as $c) {
     $got += $c['ok'] ? $c['weight'] : 0;
 }
 
+/* what a level blocks, in words: an item belongs to a level that has one of its lists */
+$items = json_decode((string)@file_get_contents(__DIR__ . '/items.json'), true) ?: [];
 $profileList = [];
 foreach ($profiles as $key => $p) {
     $profileList[] = [
@@ -211,6 +213,9 @@ foreach ($profiles as $key => $p) {
         'summary' => $p['summary'] ?? '',
         'rulesets' => count($p['ids_rulesets'] ?? []),
         'dnsbl' => count($p['dnsbl'] ?? []),
+        'items' => array_values(array_column(array_filter($items, function ($i) use ($p) {
+            return array_intersect($i['ids_rulesets'], $p['ids_rulesets'] ?? []) || array_intersect($i['dnsbl'], $p['dnsbl'] ?? []);
+        }), 'id')),
     ];
 }
 
@@ -234,6 +239,7 @@ echo json_encode([
     'score' => $total > 0 ? (int)round(100 * $got / $total) : 0,
     'checks' => $checks,
     'profiles' => $profileList,
+    'items' => array_map(fn($i) => ['id' => $i['id'], 'name' => $i['name']], $items),
     'features' => $features,
     'applied' => $applied,
 ], JSON_UNESCAPED_SLASHES) . PHP_EOL;

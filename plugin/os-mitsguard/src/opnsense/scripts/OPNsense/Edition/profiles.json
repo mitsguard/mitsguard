@@ -21,7 +21,7 @@
   },
   "office": {
     "name": "Office",
-    "summary": "Home protection plus defence for servers and staff: exploits, scans, web attacks and scam domains are blocked.",
+    "summary": "Home protection plus defence for servers and staff: exploits, scans, web attacks, scam domains, adult sites and gambling are blocked.",
     "ids_rulesets": [
       "botcc.rules", "ciarmy.rules", "compromised.rules", "drop.rules", "dshield.rules",
       "emerging-malware.rules", "emerging-mobile_malware.rules", "emerging-coinminer.rules",
@@ -29,11 +29,11 @@
       "emerging-exploit.rules", "emerging-attack_response.rules", "emerging-scan.rules", "emerging-shellcode.rules",
       "emerging-sql.rules", "emerging-web_server.rules", "emerging-web_specific_apps.rules", "emerging-dos.rules"
     ],
-    "dnsbl": ["hgz011", "hgz002", "hgz009", "hgz017"]
+    "dnsbl": ["hgz011", "hgz002", "hgz009", "hgz017", "oisd2", "hgz019"]
   },
   "school": {
     "name": "School",
-    "summary": "Office protection plus content filtering for young users: adult sites, gambling, peer-to-peer, Tor and filter bypass tools are blocked.",
+    "summary": "Office protection plus stricter filtering for young users: peer-to-peer, Tor, filter bypass tools and search engines without safe search are blocked.",
     "ids_rulesets": [
       "botcc.rules", "ciarmy.rules", "compromised.rules", "drop.rules", "dshield.rules",
       "emerging-malware.rules", "emerging-mobile_malware.rules", "emerging-coinminer.rules",

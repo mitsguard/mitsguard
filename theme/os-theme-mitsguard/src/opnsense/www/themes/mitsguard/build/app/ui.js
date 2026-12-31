@@ -57,7 +57,7 @@ async function busy(b,f,t='Saving…'){const o=b.innerHTML,t0=Date.now(),n=setIn
 function wireForm(e=$('#fm'),o=FM){
  if(!e)return;refresh(e);
  e.onsubmit=async ev=>{ev.preventDefault();invalid(e,{});const b=$('.btn.p:not([data-new])',e)||$('.btn.p',e.parentNode);
-  try{await busy(b,()=>o.save(values(e),e))}catch(x){if(x.invalid)invalid(e,x.invalid,x.root);else invalid(e,{'':x.message});if(!(x instanceof ApiError))console.error(x)}};
+  try{await busy(b,()=>o.save(values(e),e),o.wait)}catch(x){if(x.invalid)invalid(e,x.invalid,x.root);else invalid(e,{'':x.message});if(!(x instanceof ApiError))console.error(x)}};
 }
 class Invalid extends ApiError{constructor(m,root){super(200,{errorMessage:'Please check the marked fields.'});this.invalid=m||{'':'The firewall did not save this. Try again.'};this.root=root}}
 const saved=(r,root)=>{if(r?.result==='saved'||r?.result==='ok')return r;throw new Invalid(r?.validations,root)};

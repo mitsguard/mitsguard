@@ -36,6 +36,7 @@ The firewall never checks for {{PRODUCT_NAME}} updates by itself.
 | Tailscale | Tailscale Inc. coordination servers |
 | Dynamic DNS | The DNS provider you choose |
 | Wazuh, Zabbix, SNMP, NetFlow | Only the servers you configure |
+| Reports and alerts by email | Only your own mail server. Reports contain device names, addresses and names of blocked websites |
 | Off-box backups | Only the SFTP, Nextcloud or Git server you configure |
 | Crash reporter | Only if you press *Submit* on the crash report page (sent to OPNsense) |
 

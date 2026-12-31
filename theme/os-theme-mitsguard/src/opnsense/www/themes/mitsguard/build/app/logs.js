@@ -5,15 +5,17 @@
  */
 /* ---------- traffic now and history ---------- */
 const TR=[['now','Now'],['1','1 hour'],['24','24 hours'],['168','7 days']];let tr='now',tIf='',TF=null;
-pages.traffic=async()=>{const i=await ifaces();if(!tIf)tIf=(i.find(x=>x.identifier==='wan')||i[0])?.identifier||'wan';
- return h`${ph('Traffic','Click a bar to see only that address or service.')}<section class="card" style="margin-bottom:12px"><div class="tb" style="border:0"><div class="seg">${TR.map(([k,t])=>h`<button type="button" data-tr="${k}" class="${k===tr&&'o'}">${t}</button>`)}</div><select id="ti" aria-label="Interface">${i.map(x=>h`<option value="${x.identifier}" ${x.identifier===tIf&&new Safe('selected')}>${plain(x.description)}</option>`)}</select>${TF&&h`<span class="tag info">${TF.t}: ${TF.v}<span class="un" data-tf>×</span></span>`}<span class="sp"></span>${btn('Refresh','refresh','','data-go')}</div></section>
+let OWN=new Set;
+pages.traffic=async()=>{const i=await ifaces();OWN=new Set(i.flatMap(x=>[x.addr4,x.addr6,...(x.ipv4||[]).map(y=>y.ipaddr),...(x.ipv6||[]).map(y=>y.ipaddr)]).filter(Boolean).map(a=>a.split('/')[0].split('%')[0]));if(!tIf)tIf=(i.find(x=>x.identifier==='wan')||i[0])?.identifier||'wan';
+ return h`${ph('Traffic','Click a name to see only that address or service. Use Block to stop it.')}<section class="card" style="margin-bottom:12px"><div class="tb" style="border:0"><div class="seg">${TR.map(([k,t])=>h`<button type="button" data-tr="${k}" class="${k===tr&&'o'}">${t}</button>`)}</div><select id="ti" aria-label="Interface">${i.map(x=>h`<option value="${x.identifier}" ${x.identifier===tIf&&new Safe('selected')}>${plain(x.description)}</option>`)}</select>${TF&&h`<span class="tag info">${TF.t}: ${TF.v}<span class="un" data-tf>×</span></span>`}<span class="sp"></span>${btn('Refresh','refresh','','data-go')}</div></section>
  <div class="grid">${card(tr==='now'?'Speed now':'Traffic',h`<div id="tc"><div class="load">Loading</div></div>`,'w12')}${card('Devices',h`<div id="ts"><div class="load">Loading</div></div>`,'w4')}${card('Destinations',h`<div id="td"><div class="load">Loading</div></div>`,'w4')}${card('Services',h`<div id="tp"><div class="load">Loading</div></div>`,'w4')}</div>`};
-const tb=(e,l,k,t,f)=>{if(!e)return;e.innerHTML=out(bars(l,f));$$('.hb>span:nth-child(3n+1)',e).forEach((x,i)=>{x.style.cursor='pointer';x.style.color='var(--info)';x.onclick=()=>{TF={k,v:l[i][3]||l[i][0],t};go()}})};
+const tb=(e,l,k,t,f)=>{if(!e)return;e.innerHTML=out(bars(l,f));$$('.hb>span:nth-child(3n+1)',e).forEach((x,i)=>{x.style.cursor='pointer';x.style.color='var(--info)';x.onclick=()=>{TF={k,v:l[i][3]||l[i][0],t};go()};
+  if(!BOOT.readonly&&can('/ui/firewall/filter')&&(k==='x'?l[i][3]&&(!l[i][4]||PRO[String(l[i][4]).toLowerCase()]):!OWN.has(l[i][0]))){x.nextElementSibling.nextElementSibling.insertAdjacentHTML('beforeend',out(h` ${btn('Block','','s',`data-bk="${i}" aria-label="${esc('Block '+l[i][0])}"`)}`))}});$$('[data-bk]',e).forEach(b=>b.onclick=()=>blockIt(k,l[+b.dataset.bk]))};
 after.traffic=async()=>{$$('[data-tr]').forEach(b=>b.onclick=()=>{tr=b.dataset.tr;go()});$('#ti').onchange=e=>{tIf=e.target.value;go()};$('[data-go]').onclick=go;const x=$('[data-tf]');if(x)x.onclick=()=>{TF=null;go()};
  if(tr==='now'){const D=[],U=[],id=run;
   stream('/api/diagnostics/traffic/stream/2',m=>{const n=m.interfaces?.[tIf];if(!n)return;const s=m.time&&stream.t?Math.max(.5,m.time-stream.t):2;stream.t=m.time;D.push(+(n.inbytes*8/s/1e6).toFixed(2));U.push(+(n.outbytes*8/s/1e6).toFixed(2));if(D.length>90){D.shift();U.shift()}if(D.length>1)put($('#tc'),chart({unit:'Mbit/s',auto:1,h:200,labels:[`${D.length*2} s ago`,'now'],series:[{name:'In (Mbit/s)',color:'#257de0',data:D},{name:'Out (Mbit/s)',color:'#f47230',data:U}]}))});
   const load=async()=>{const s=(await api('/api/diagnostics/firewall/query_states',{current:1,rowCount:3000,searchPhrase:TF?TF.v:''})).rows||[];if(run!==id)return;const sum=(f)=>{const m=new Map;for(const r of s){const k=f(r);if(!k)continue;m.set(k,(m.get(k)||0)+(r.bytes?.[0]||0)+(r.bytes?.[1]||0))}return[...m].sort((a,b)=>b[1]-a[1]).slice(0,8)};
-   tb($('#ts'),sum(r=>r.src_addr),'src','Address',size);tb($('#td'),sum(r=>r.dst_addr),'dst','Address',size);tb($('#tp'),sum(r=>svc({dstport:r.dst_port,protoname:r.proto})),'x','Service',size);if(TF?.k==='x')TF=null};
+   tb($('#ts'),sum(r=>r.src_addr),'src','Address',size);tb($('#td'),sum(r=>r.dst_addr),'dst','Address',size);const sv={};for(const r of s)if(r.dst_port)sv[svc({dstport:r.dst_port,protoname:r.proto})]??=[r.dst_port,r.proto];tb($('#tp'),sum(r=>svc({dstport:r.dst_port,protoname:r.proto})).map(([n,b])=>[n,b,'',sv[n]?.[0],sv[n]?.[1]]),'x','Service',size);if(TF?.k==='x')TF=null};
   await load();every(15,()=>load().catch(()=>{}));return}
  const N='/api/diagnostics/networkinsight/',to=Math.floor(Date.now()/1000),fr0=to-tr*3600,step=tr==='1'?30:tr==='24'?300:3600,on=await once('/api/diagnostics/netflow/is_enabled',60).catch(()=>null);
  if(!on?.local){$('#tc').innerHTML=out(h`<p style="margin-top:0">The firewall does not keep a traffic history yet.</p>${btn('Switch it on','ok','p','data-nf')}<p class="mut" style="margin-bottom:0">Uses some disk space. The first numbers appear after a few minutes.</p>`);['ts','td','tp'].forEach(k=>$('#'+k).innerHTML=out(h`<div class="empty">No history yet</div>`));
@@ -21,9 +23,30 @@ after.traffic=async()=>{$$('[data-tr]').forEach(b=>b.onclick=()=>{tr=b.dataset.t
  const flt=TF?`?filter_field=${TF.k==='x'?'service_port':TF.k+'_addr'}&filter_value=${encodeURIComponent(TF.v)}`:`?filter_field=if&filter_value=${tIf}`;
  const top=async(p,f)=>{const r=await api(`${N}top/${p}/${fr0}/${to}/${f}/octets/8${flt}`).catch(()=>[]);return Array.isArray(r)?r:[]};
  const[a,b,c]=await Promise.all([top('FlowSourceAddrDetails','src_addr'),top('FlowSourceAddrDetails','dst_addr'),top('FlowSourceAddrDetails','service_port,protocol')]),lb=(l,k)=>l.map(x=>[plain(x[k]||x.label||'Other'),+x.total]);
- tb($('#ts'),lb(a,'src_addr'),'src','Address',size);tb($('#td'),lb(b,'dst_addr'),'dst','Address',size);tb($('#tp'),c.map(x=>[plain(x.label||x.service_port||'Other'),+x.total,'',x.service_port]),'x','Service',size);
+ tb($('#ts'),lb(a,'src_addr'),'src','Address',size);tb($('#td'),lb(b,'dst_addr'),'dst','Address',size);tb($('#tp'),c.map(x=>[plain(x.label||x.service_port||'Other'),+x.total,'',x.service_port,x.protocol]),'x','Service',size);
  const s=await api(`${N}timeserie/FlowInterfaceTotals/bps/${fr0}/${to}/${step}/if,direction`).catch(()=>[]),ser=d=>(Array.isArray(s)?s:[]).find(x=>new RegExp(`^${tIf}\\b.*${d}`,'i').test(x.interface?x.interface+' '+x.direction:x.key||''))?.values?.map(v=>+((v[1]||0)/1e6).toFixed(2))||[],D=ser('in'),U=ser('out'),tl=x=>new Date(x*1000).toLocaleString('en-GB',tr==='168'?{day:'numeric',month:'short'}:{hour:'2-digit',minute:'2-digit'});
  put($('#tc'),D.length>1||U.length>1?chart({unit:'Mbit/s',auto:1,h:200,labels:[0,1,2,3,4].map(i=>tl(fr0+(to-fr0)*i/4)),series:[{name:'In (Mbit/s)',color:'#257de0',data:D.length?D:U.map(()=>0)},{name:'Out (Mbit/s)',color:'#f47230',data:U.length?U:D.map(()=>0)}]}):h`<div class="empty">No traffic recorded for this time yet</div>`)};
+
+/* ---------- block something seen in the traffic ---------- */
+const PRO={6:'TCP',17:'UDP',tcp:'TCP',udp:'UDP'};
+async function blockIt(k,x){
+ const v=k==='x'?String(x[3]):x[0];
+ const pr=PRO[String(x[4]).toLowerCase()]||'TCP/UDP',mine=k==='src'&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v),name=k==='x'?x[0]:v;
+ const r=await panel('Block '+name,[['',h`<p style="margin-top:0">${k==='src'?h`<b>${v}</b> can no longer open connections.`:k==='dst'?h`Nobody can reach <b>${v}</b> any more.`:h`Nobody can use <b>${name}</b> (port ${v}, ${pr==='TCP/UDP'?'TCP and UDP':pr}) through the firewall any more.`}</p>`,mine&&F('what','What to block','',{t:'seg',o:[['net','Only the internet'],['all','Everything']],v:'net'}),F('description','Name of the policy','',{v:'Blocked: '+name}),
+  k==='dst'&&h`<div class="note">A website often uses many addresses, and they change. To block a website, use its name under <a href="#/dnsfilter">DNS filter</a>.</div>`,k==='x'&&+v===53&&h`<div class="note warn">This is DNS. Devices that ask a DNS server on the internet lose their internet. Devices that ask the firewall are blocked too.</div>`,h`<p class="mut">This creates a policy above your other policies. To allow it again, delete or switch off that policy under Firewall policies.</p>`]],{},async f=>{
+   if(!f.description)throw new Invalid({description:'Give this policy a name.'});
+   const o={enabled:'1',action:'block',quick:'1',interface:'',direction:'in',ipprotocol:v.includes(':')?'inet6':k==='x'?'inet46':'inet',protocol:k==='x'?pr:'any',source_net:k==='src'?v:'any',destination_net:k==='dst'?v:'any',log:'1',description:f.description};if(k==='x')o.destination_port=v;
+   if(f.what==='net'){await privNets();o.destination_net='Private_networks';o.destination_not='1'}
+   const u=saved(await api('/api/firewall/filter/add_rule',{rule:o}),'rule').uuid,all=(await api('/api/firewall/filter/search_rule',{current:1,rowCount:-1,searchPhrase:''},true)).rows.filter(y=>!auto(y)),me=all.find(y=>y.uuid===u),top=all.find(y=>y.uuid!==u&&y.prio_group===me?.prio_group);
+   if(top&&all.indexOf(top)<all.indexOf(me))await api(`/api/firewall/filter/move_rule_before/${u}/${top.uuid}`,{});
+   await applyAll(fwApply);
+   /* connections that are already open would go on */
+   if(k==='x'){const s=(await api('/api/diagnostics/firewall/query_states',{current:1,rowCount:3000,searchPhrase:''},true)).rows||[];for(const y of s.filter(y=>String(y.dst_port)===v&&!OWN.has(y.dst_addr)).slice(0,200))await api(A.fw+'del_state/'+y.id,{}).catch(()=>{})}
+   else if(!mine||f.what==='all')await api(A.fw+'kill_states',{filter:v}).catch(()=>{});
+   else{const s=(await api('/api/diagnostics/firewall/query_states',{current:1,rowCount:3000,searchPhrase:v},true)).rows||[];for(const y of s.filter(y=>y.src_addr===v&&!/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(y.dst_addr)).slice(0,300))await api(A.fw+'del_state/'+y.id,{}).catch(()=>{})}
+   return u},'Block');
+ if(r){delete mem['/api/firewall/filter/search_rule'];toast(name+' is blocked');go()}
+}
 
 /* ---------- live log ---------- */
 let LP=false;

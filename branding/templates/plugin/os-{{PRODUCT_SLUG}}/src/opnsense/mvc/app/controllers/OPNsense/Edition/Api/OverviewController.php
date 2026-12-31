@@ -49,13 +49,13 @@ class OverviewController extends ApiControllerBase
         return ['result' => 'started'];
     }
 
-    /** POST /api/edition/overview/apply/{profile} : start applying a profile in the background */
+    /** POST /api/edition/overview/apply/{profile} : start applying one or more profiles ("home-gaming") in the background */
     public function applyAction($profile = null)
     {
         if (!$this->request->isPost()) {
             return ['status' => 'failed', 'message' => 'POST required'];
         }
-        if (!is_string($profile) || !in_array($profile, self::PROFILES, true)) {
+        if (!is_string($profile) || $profile === '' || array_diff(explode('-', $profile), self::PROFILES)) {
             return ['status' => 'failed', 'message' => 'unknown profile'];
         }
         $this->throwReadOnly();

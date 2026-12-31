@@ -50,4 +50,16 @@
             <pattern>api/edition/settings/*</pattern>
         </patterns>
     </page-edition-settings>
+    <page-edition-tester>
+        <name>MITSGuard: Rule tester</name>
+        <patterns>
+            <pattern>api/edition/tester/*</pattern>
+        </patterns>
+    </page-edition-tester>
+    <page-edition-report>
+        <name>MITSGuard: Reports and alerts by email</name>
+        <patterns>
+            <pattern>api/edition/report/*</pattern>
+        </patterns>
+    </page-edition-report>
 </acl>

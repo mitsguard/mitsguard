@@ -6,6 +6,7 @@
  * All rights reserved. BSD 2-Clause licence, see /usr/local/share/edition/LICENSE.
  *
  * Applies a security profile (runs as root via configd: "edition apply <profile>").
+ * Several profiles are joined with a dash ("home-gaming"): everything in any of them is on.
  *   - Suricata IPS (netmap) on WAN with the profile's ET Open rule sets, matching
  *     alerts turned into drops by one policy, daily rule updates.
  *   - Unbound DNS blocklist entry with the profile's lists.
@@ -69,11 +70,24 @@ function save_model($model)
 
 $name = $argv[1] ?? '';
 $profiles = json_decode((string)file_get_contents(__DIR__ . '/profiles.json'), true) ?: [];
-if (!preg_match('/^[a-z]{1,16}$/', $name) || !isset($profiles[$name])) {
+$chosen = preg_match('/^[a-z]{1,16}(-[a-z]{1,16}){0,9}$/', $name) ? array_unique(explode('-', $name)) : [];
+if (empty($chosen) || array_diff($chosen, array_keys($profiles))) {
     $progress['profile'] = $name;
     finish('error', 'Unknown profile.');
 }
-$profile = $profiles[$name];
+$chosen = array_values(array_intersect(array_keys($profiles), $chosen));
+$name = implode('-', $chosen);
+$profile = ['name' => [], 'ids_rulesets' => [], 'dnsbl' => []];
+foreach ($chosen as $id) {
+    $profile['name'][] = $profiles[$id]['name'];
+    $profile['ids_rulesets'] = array_merge($profile['ids_rulesets'], $profiles[$id]['ids_rulesets']);
+    $profile['dnsbl'] = array_merge($profile['dnsbl'], $profiles[$id]['dnsbl']);
+}
+$profile['name'] = implode(' + ', $profile['name']);
+$profile['ids_rulesets'] = array_values(array_unique($profile['ids_rulesets']));
+/* the ad lists contain each other: keep the strongest one, which saves memory */
+$ads = array_values(array_intersect(['hgz005', 'hgz002', 'hgz001'], $profile['dnsbl']));
+$profile['dnsbl'] = array_values(array_diff(array_unique($profile['dnsbl']), array_slice($ads, 1)));
 $progress['profile'] = $name;
 
 $lock = fopen(LOCK, 'c');

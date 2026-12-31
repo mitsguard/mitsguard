@@ -102,7 +102,7 @@ async function go(){
  const t=f?f.label:$('main h1')?.textContent;document.title=(t?t+' | ':'')+'MITSGuard';
 }
 addEventListener('hashchange',()=>{if(hist===location.hash){hist=null;return}go()});
-const errorBox=e=>h`<div class="err">${e.message}<br><button class="btn s" data-again>Try again</button></div>`;
+const errorBox=e=>e.status===404?h`<div class="err">This page needs a plugin that is not installed.<br><a class="btn s" href="#/plugins">Go to Plugins</a></div>`:h`<div class="err">${e.message}<br><button class="btn s" data-again>Try again</button></div>`;
 
 /* OPNsense's own page inside this layout; the theme script hides its menu there */
 pages.p=a=>h`<div class="frame"><div class="fh" id="fh"><a href="#/advanced">Advanced settings</a></div><iframe title="Settings page" src="${/^\/(?![\/\\])/.test(a)?a:'/ui/core/dashboard'}"></iframe></div>`;
