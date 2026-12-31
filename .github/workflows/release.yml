@@ -89,4 +89,4 @@ jobs:
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "MITSGuard $TAG" \
-            --notes "Verify downloads: sha256sum -c SHA256SUMS, and gh attestation verify <file> --repo $GITHUB_REPOSITORY. See build-report.txt for upstream versions and plugins."
+            --notes "What is new: https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md  Verify downloads: sha256sum -c SHA256SUMS, and gh attestation verify <file> --repo $GITHUB_REPOSITORY. See build-report.txt for upstream versions and plugins."
