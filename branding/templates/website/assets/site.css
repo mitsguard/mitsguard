@@ -43,7 +43,7 @@ nav a:hover{color:var(--ink)}
 .btn.light{background:#fff;color:{{COLOR_DARK}}}
 .btn.ghost{border-color:rgba(255,255,255,.55);color:#fff}
 nav .btn{padding:0 16px;min-height:42px;color:#fff}
-@media(max-width:760px){nav a:not(.btn){display:none}}
+@media(max-width:960px){nav a:not(.btn){display:none}}
 
 /* Hero */
 .hero{background:var(--blue-band);color:#fff}
@@ -56,10 +56,7 @@ nav .btn{padding:0 16px;min-height:42px;color:#fff}
 
 /* Pictures of the product */
 .shot{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 24px 50px -20px rgba(4,12,40,.55),0 0 0 1px rgba(20,30,60,.12)}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:32px}
-.shots figure{margin:0}
-.shots figcaption{margin-top:10px;font-size:15px}
-.note{color:#cfdcff;font-size:13px;margin-top:10px}
+.hero .note{color:#cfdcff;font-size:13px;margin-top:10px}
 
 /* Platforms strip */
 .platforms{background:var(--graphite);color:#c9d1de;padding-block:22px}
@@ -86,6 +83,7 @@ nav .btn{padding:0 16px;min-height:42px;color:#fff}
 .profile{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:22px}
 .profile h3{color:var(--blue-ink)}
 .profile p{color:var(--soft);margin:0}
+.more{display:inline-block;margin-top:12px;padding:6px 0;font-weight:600}
 
 /* Security */
 .sec{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4vw,64px);align-items:start}

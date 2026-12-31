@@ -5,6 +5,8 @@
 A free, open-source next-generation firewall for every hypervisor and bare metal,<br>
 from <a href="https://maazitsols.com/">Maaz IT Solutions</a> for the community. Free forever.</p>
 
+<p align="center"><img src="website/assets/dashboard.png" alt="MITSGuard status dashboard, shown with sample data" width="900"></p>
+
 ---
 
 MITSGuard is a ready-to-run edition of [OPNsense](https://opnsense.org/) (FreeBSD) with:
@@ -28,14 +30,6 @@ The system and every plugin update and receive security patches **directly from 
 official OPNsense servers**. MITSGuard's own files (interface, theme, profiles) update
 from this repository, signed with our release key. One button on *System > Updates* does both,
 and saves a backup of your settings on your computer first.
-
-## Screenshots
-
-| | |
-|---|---|
-| ![Dashboard](website/assets/shot-dashboard.png) | ![Setup guide](website/assets/shot-setup.png) |
-| ![Firewall policies](website/assets/shot-policies.png) | ![Protection levels](website/assets/shot-protection.png) |
-| ![Start screen on the console](docs/images/console-boot.png) | ![Console menu](docs/images/console-menu.png) |
 
 ## Features
 
