@@ -188,7 +188,7 @@ feature($features, 'monitor', 'Switch neighbours', 'Shows which switch port the 
 feature($features, 'monitor', 'Disk health', 'Warns before a disk fails (S.M.A.R.T.).', '/ui/smart', $M . 'Smart');
 feature($features, 'monitor', 'UPS', 'Shuts down cleanly when the power fails (NUT).', '/ui/nut/index', $M . 'Nut');
 
-feature($features, 'maintain', 'Updates', 'Install security updates from the official servers.', '/ui/core/firmware#updates');
+feature($features, 'maintain', 'Updates', 'Update {{PRODUCT_NAME}} and OPNsense with one button.', '/ui/edition/#updates');
 feature($features, 'maintain', 'Backups', 'Download a backup or send one automatically to SFTP, Nextcloud or Git.', '/diag_backup.php');
 feature($features, 'maintain', 'Certificates', 'Free Let\'s Encrypt certificates for the web GUI and services.', '/ui/acmeclient', $M . 'AcmeClient');
 feature($features, 'maintain', 'High availability', 'Run two firewalls; the second takes over if the first fails (CARP).', '/ui/core/hasync');
@@ -222,7 +222,9 @@ echo json_encode([
         'company_url' => $brand['COMPANY_URL'] ?? '',
         'site_url' => $brand['SITE_URL'] ?? '',
         'github_url' => $brand['GITHUB_URL'] ?? '',
-        'version' => trim((string)@file_get_contents('/usr/local/share/edition/VERSION')),
+        /* the file also names the OPNsense version of the image; show the one that runs now */
+        'version' => trim(preg_replace('/\s*\(.*$/', '', (string)@file_get_contents('/usr/local/share/edition/VERSION')))
+            . ' (' . ($core['CORE_PRODUCT'] ?? 'OPNsense') . ' ' . ($core['CORE_PKGVERSION'] ?? '') . ')',
         'opnsense' => ($core['CORE_PRODUCT'] ?? 'OPNsense') . ' ' . ($core['CORE_PKGVERSION'] ?? ''),
         'hostname' => (string)$cfg->system->hostname . '.' . (string)$cfg->system->domain,
     ],

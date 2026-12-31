@@ -4,6 +4,7 @@
             <Any url="/ui/edition/*" visibility="hidden"/>
         </Overview>
         <QuickSetup VisibleName="Quick setup" order="20" url="/ui/edition/#tasks" cssClass="fa fa-magic fa-fw"/>
+        <Updates order="25" url="/ui/edition/#updates" cssClass="fa fa-refresh fa-fw"/>
         <Features order="30" url="/ui/edition/#features" cssClass="fa fa-th-large fa-fw"/>
     </Edition>
 </menu>

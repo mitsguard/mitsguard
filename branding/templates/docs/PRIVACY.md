@@ -17,6 +17,14 @@ services in your own privacy notice.
 | Firmware and plugin updates | OPNsense mirrors (Deciso B.V. and mirror operators) | Normal download requests: IP address, firmware version | *System > Firmware > Settings* (not recommended: you stop getting security fixes) |
 | Time | NTP pool servers | Normal time requests | *Services > Network Time* |
 
+## Only when you press *Check for updates*
+
+| Feature | Service | What is sent |
+|---|---|---|
+| {{PRODUCT_NAME}} updates (*{{PRODUCT_NAME}} > Updates*) | GitHub (Microsoft) | A normal download request: IP address. No firewall details, no identifier |
+
+The firewall never checks for {{PRODUCT_NAME}} updates by itself.
+
 ## Only when you switch them on
 
 | Feature | Service |

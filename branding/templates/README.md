@@ -23,7 +23,8 @@ from <a href="{{COMPANY_URL}}">{{COMPANY_NAME}}</a> for the community. Free fore
 - **Images for every platform:** OVA, qcow2, VHDX, VHD, VMDK, ISO and USB.
 
 The system and every plugin update and receive security patches **directly from the
-official OPNsense servers**. There is no separate update server to trust or maintain.
+official OPNsense servers**. {{PRODUCT_NAME}}'s own files (theme, overview page, profiles) update
+from this repository, signed with our release key. One button on *{{PRODUCT_NAME}} > Updates* does both.
 
 ## Features
 

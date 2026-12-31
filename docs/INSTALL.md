@@ -100,4 +100,16 @@ and **set a strong root password** when asked. Remove the ISO and reboot.
 3. Log in as `root` with your password and finish the setup wizard.
 4. Open **MITSGuard > Overview**: change anything marked with a warning and
    apply a **security profile** (Home, Office, School or Strict).
-5. Go to **System > Firmware > Updates** and install all updates.
+5. Go to **MITSGuard > Updates**, press **Check for updates**, then **Update now**.
+
+## Updating from 1.0.0
+
+Version 1.0.0 has no update button. Add it once: log in as `root` on the console, choose
+**8) Shell** and run these two lines. Your settings stay as they are.
+
+```sh
+fetch -o - https://github.com/mitsguard/mitsguard/raw/v1.0.1/updates/mitsguard-1.0.1.tar.gz | tar -xzf - -C /usr/local
+/usr/local/opnsense/scripts/OPNsense/Edition/update.sh install
+```
+
+Then reload the web GUI. From now on use **MITSGuard > Updates**.

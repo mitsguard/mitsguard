@@ -15,6 +15,8 @@
   .ed-score .progress { margin: 8px 0 0; height: 10px; }
   .ed-check td { vertical-align: middle !important; }
   .ed-check .fa { font-size: 18px; }
+  .ed-check .ed-new { color: var(--brand-primary, {{COLOR_PRIMARY}}); }
+  #updates, #tasks, #features { scroll-margin-top: 70px; }
   .ed-profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; padding: 16px; }
   .ed-profile { border: 1px solid #dfe3ea; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
   .ed-profile.active { border-color: var(--brand-primary, #1F5EFF); box-shadow: 0 0 0 2px var(--brand-primary, #1F5EFF) inset; }
@@ -202,6 +204,185 @@ $(document).ready(function () {
         });
     }
 
+    /* --- Updates: this edition first, then OPNsense; each is skipped when it has nothing new --- */
+
+    const upd = {own: null, core: null};
+
+    function updRow(part, kind, text) {
+        const icon = {busy: 'fa-spinner fa-pulse', ok: 'fa-check-circle text-success', available: 'fa-arrow-circle-up ed-new',
+            error: 'fa-exclamation-triangle text-warning'}[kind];
+        $('#ed_up_' + part + '_icon').attr('class', 'fa ' + icon);
+        $('#ed_up_' + part).text(text);
+    }
+
+    function updButton(text, enabled) { $('#ed_up_btn').text(text).prop('disabled', !enabled); }
+
+    /* The log and messages come from the update servers: always shown as plain text. */
+    function plain(html) { return $('<div/>').html($.parseHTML(String(html || ''), document, false)).text(); }
+
+    function get(url) { return $.ajax({url: url, dataType: 'json', cache: false, timeout: 30000}); }
+    function post(url) { return $.ajax({url: url, type: 'POST', dataType: 'json', contentType: 'application/json', data: '{}', timeout: 90000}); }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    /* After a restart the web GUI asks for a login again. */
+    async function loginShown() {
+        try { return (await $.ajax({url: '/', dataType: 'text', cache: false, timeout: 5000})).indexOf('usernamefld') !== -1; } catch (e) { return false; }
+    }
+
+    function reopen() {
+        sessionStorage.setItem('ed_updated', '1');   // check again after the login
+        location.href = '/ui/edition/?updated#updates';
+    }
+
+    /*
+     * Waits until OPNsense's updater is finished. It replaces the web GUI on the way, which
+     * then answers with errors or not at all for several minutes: keep asking, like OPNsense does.
+     */
+    async function waitCore(showLog) {
+        let lost = 0;
+        for (;;) {
+            await sleep(2000);
+            let d = null;
+            try { d = await get('/api/core/firmware/upgradestatus'); } catch (e) { /* counted below */ }
+            if (d && (d.status === 'done' || d.status === 'reboot' || d.status === 'running')) {
+                if (lost >= 5) { updRow('core', 'busy', '{{ lang._('Installing. Do not switch the firewall off.') }}'); }
+                lost = 0;
+                if (showLog && d.log) {
+                    const box = $('#ed_up_log').show().text(plain(d.log))[0];
+                    box.scrollTop = box.scrollHeight;
+                }
+                if (d.status !== 'running') { return d.status; }
+                continue;
+            }
+            lost++;
+            if (!showLog && lost > 90) { throw new Error('no answer'); }
+            if (showLog && lost >= 5) {
+                updRow('core', 'busy', '{{ lang._('The web interface itself is being updated. This can take several minutes. Do not switch the firewall off.') }}');
+                if (await loginShown()) { return 'login'; }
+            }
+        }
+    }
+
+    async function checkOwn() {
+        updRow('own', 'busy', '{{ lang._('Checking...') }}');
+        try {
+            upd.own = await post('/api/edition/update/check');
+        } catch (e) {
+            upd.own = {status: 'error', message: '{{ lang._('The check failed.') }}'};
+        }
+        const d = upd.own;
+        updRow('own', d.status === 'update' ? 'available' : (d.status === 'none' ? 'ok' : 'error'),
+            (d.message || '') + (d.status === 'update' && d.notes ? ' ' + d.notes : ''));
+    }
+
+    async function checkCore() {
+        updRow('core', 'busy', '{{ lang._('Checking...') }}');
+        try {
+            await post('/api/core/firmware/check');
+            await waitCore(false);
+            upd.core = await get('/api/core/firmware/status');
+        } catch (e) {
+            upd.core = {status: 'error', status_msg: '{{ lang._('The check failed.') }}'};
+        }
+        const d = upd.core;
+        if (d.status === 'upgrade') {
+            updRow('core', 'available', '{{ lang._('A new major version is available. Read the notes and start it on the Details page.') }}');
+        } else {
+            updRow('core', d.status === 'update' ? 'available' : (d.status === 'none' ? 'ok' : 'error'),
+                d.status === 'none' ? '{{ lang._('Up to date.') }}' : plain(d.status_msg));
+        }
+    }
+
+    async function checkAll() {
+        updButton('{{ lang._('Checking...') }}', false);
+        $('#ed_up_log').hide();
+        await Promise.all([checkOwn(), checkCore()]);
+        const any = upd.own.status === 'update' || upd.core.status === 'update';
+        updButton(any ? '{{ lang._('Update now') }}' : '{{ lang._('Check for updates') }}', true);
+    }
+
+    async function installOwn() {
+        updRow('own', 'busy', '{{ lang._('Installing...') }}');
+        await post('/api/edition/update/install');
+        const end = Date.now() + 10 * 60 * 1000;
+        while (Date.now() < end) {
+            await sleep(1500);
+            let d = {};
+            try { d = await get('/api/edition/update/progress'); } catch (e) { /* the backend restarts at the end */ }
+            if (d.state === 'done') { updRow('own', 'ok', d.message); return true; }
+            if (d.state === 'error') { updRow('own', 'error', d.message); return false; }
+            if (d.state === 'running') { updRow('own', 'busy', d.message); }
+        }
+        updRow('own', 'error', '{{ lang._('The installation did not finish. Check again later.') }}');
+        return false;
+    }
+
+    async function waitReboot() {
+        updRow('core', 'busy', '{{ lang._('The firewall is restarting. This page reloads by itself.') }}');
+        await sleep(45000);
+        for (;;) {
+            try { await $.ajax({url: '/', timeout: 2500, cache: false}); break; } catch (e) { await sleep(2500); }
+        }
+        reopen();
+    }
+
+    async function installAll() {
+        updButton('{{ lang._('Updating...') }}', false);
+        let ownOk = true;
+        let ownDone = false;
+        try {
+            if (upd.own.status === 'update') { ownOk = await installOwn(); ownDone = ownOk; }
+            /* OPNsense updates hold security fixes: install them even if the first part failed. */
+            if (upd.core.status === 'update') {
+                updRow('core', 'busy', '{{ lang._('Installing. Do not switch the firewall off.') }}');
+                await post('/api/core/firmware/update');
+                const end = await waitCore(true);
+                if (end === 'reboot') { await waitReboot(); return; }
+                if (end === 'login') { reopen(); return; }
+                await checkCore();
+            }
+        } catch (e) {
+            updRow('core', 'error', e.message || '{{ lang._('The update could not be started.') }}');
+            updButton('{{ lang._('Check for updates') }}', true);
+            return;
+        }
+        if (ownDone && upd.core.status === 'none') { await sleep(2500); sessionStorage.setItem('ed_updated', '1'); location.reload(); return; }
+        updButton('{{ lang._('Check for updates') }}', true);
+    }
+
+    $('#ed_up_btn').on('click', function () {
+        const own = upd.own && upd.own.status === 'update';
+        const core = upd.core && upd.core.status === 'update';
+        if (!own && !core) { checkAll(); return; }
+        const list = $('<ul/>');
+        if (own) { list.append($('<li/>').text('{{PRODUCT_NAME}} ' + upd.own.latest)); }
+        if (core) { list.append($('<li/>').text('{{ lang._('OPNsense, plugins and system') }}')); }
+        const msg = $('<div/>').append($('<p/>').text('{{ lang._('These updates will be installed:') }}')).append(list)
+            .append($('<p/>').text('{{ lang._('Download a backup of your settings first.') }} ')
+                .append($('<a href="/diag_backup.php" target="_blank" rel="noopener"/>').text('{{ lang._('Backups') }}')));
+        if (core && String(upd.core.status_reboot) === '1') {
+            msg.append($('<p/>').append($('<strong/>').text('{{ lang._('The firewall restarts by itself afterwards. The internet connection stops for a few minutes.') }}')));
+        }
+        BootstrapDialog.show({
+            type: BootstrapDialog.TYPE_PRIMARY,
+            title: '{{ lang._('Install updates') }}',
+            message: msg,
+            buttons: [{
+                label: '{{ lang._('Cancel') }}',
+                action: function (dlg) { dlg.close(); }
+            }, {
+                label: '{{ lang._('Update now') }}',
+                cssClass: 'btn-primary',
+                action: function (dlg) { dlg.close(); installAll(); }
+            }]
+        });
+    });
+
+    if (sessionStorage.getItem('ed_updated')) {
+        sessionStorage.removeItem('ed_updated');
+        checkAll();
+    }
+
     loadStatus();
     loadProgress();
 });
@@ -229,6 +410,24 @@ $(document).ready(function () {
   <ul id="ed_steps" class="ed-steps"></ul>
 </section>
 
+<section id="updates" class="content-box __mb">
+  <h2 style="font-size:18px;margin:0;padding:14px 20px 0">{{ lang._('Updates') }}</h2>
+  <p class="text-muted" style="padding:6px 20px 0;margin:0">{{ lang._('One button for everything. Parts without a new version are skipped.') }}</p>
+  <table class="table ed-check" style="margin:8px 0 0">
+    <tbody>
+      <tr><td style="width:36px"><i id="ed_up_own_icon" class="fa fa-circle-o text-muted" aria-hidden="true"></i></td>
+        <td><strong>{{PRODUCT_NAME}}</strong><br><span id="ed_up_own" class="text-muted">{{ lang._('Not checked yet') }}</span></td></tr>
+      <tr><td style="width:36px"><i id="ed_up_core_icon" class="fa fa-circle-o text-muted" aria-hidden="true"></i></td>
+        <td><strong>{{ lang._('OPNsense, plugins and system') }}</strong><br><span id="ed_up_core" class="text-muted">{{ lang._('Not checked yet') }}</span></td></tr>
+    </tbody>
+  </table>
+  <div style="padding:12px 20px 16px">
+    <button id="ed_up_btn" type="button" class="btn btn-primary">{{ lang._('Check for updates') }}</button>
+    <a href="/ui/core/firmware#updates" class="btn btn-default">{{ lang._('Details') }}</a>
+    <pre id="ed_up_log" style="display:none;max-height:220px;overflow:auto;margin:12px 0 0"></pre>
+  </div>
+</section>
+
 <section id="tasks" class="content-box __mb">
   <h2 style="font-size:18px;margin:0;padding:14px 20px 0">{{ lang._('Quick setup') }}</h2>
   <p class="text-muted" style="padding:6px 20px 0;margin:0">{{ lang._('The most common jobs, one click away. Each opens the right settings page.') }}</p>
@@ -244,7 +443,7 @@ $(document).ready(function () {
     <a class="ed-task" href="/ui/routing/gateway_groups"><i class="fa fa-random" aria-hidden="true"></i><div><strong>{{ lang._('Second internet line') }}</strong><span>{{ lang._('Multi-WAN failover') }}</span></div></a>
     <a class="ed-task" href="/ui/auth/user"><i class="fa fa-users" aria-hidden="true"></i><div><strong>{{ lang._('Users and passwords') }}</strong><span>{{ lang._('Admin accounts and VPN users') }}</span></div></a>
     <a class="ed-task" href="/diag_backup.php"><i class="fa fa-floppy-o" aria-hidden="true"></i><div><strong>{{ lang._('Back up settings') }}</strong><span>{{ lang._('Download or schedule off-box backups') }}</span></div></a>
-    <a class="ed-task" href="/ui/core/firmware#updates"><i class="fa fa-refresh" aria-hidden="true"></i><div><strong>{{ lang._('Check for updates') }}</strong><span>{{ lang._('Security patches from the official servers') }}</span></div></a>
+    <a class="ed-task" href="#updates"><i class="fa fa-refresh" aria-hidden="true"></i><div><strong>{{ lang._('Check for updates') }}</strong><span>{{ lang._('{{PRODUCT_NAME}} and OPNsense together') }}</span></div></a>
   </div>
 </section>
 

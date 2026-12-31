@@ -39,7 +39,7 @@ yourself stay as they are. Every setting stays editable on the regular pages
    *System > Settings > Administration*.
 5. **Keep SSH off.** If you need it: LAN only, keys only. Untick *Permit password login*
    and *Permit root user login*.
-6. **Update**: *System > Firmware > Updates*. Repeat weekly.
+6. **Update**: *MITSGuard > Updates*. Repeat weekly.
 7. **Back up the configuration, encrypted**: *System > Configuration > Backups*, tick
    *Encrypt*. Keep the file and its password off the firewall.
 

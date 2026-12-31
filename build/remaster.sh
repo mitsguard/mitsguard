@@ -246,6 +246,8 @@ customise() {	# root kind(vm|installer)
 	chmod 0755 "$r/usr/local/etc/rc.syshook.d/early/05-edition" "$r/usr/local/etc/rc.syshook.d/start/95-edition-guest" \
 		"$r/usr/local/opnsense/scripts/OPNsense/Edition/"*.php \
 		"$r/usr/local/opnsense/scripts/OPNsense/Edition/"*.sh
+	# Without this key the firewall cannot check updates of the edition.
+	[ -s "$r/usr/local/share/edition/update.pub" ] || die "the update key share/edition/update.pub is missing"
 	# Self-test: every PHP file of the edition plugin must parse.
 	for f in $(cd "$r" && find usr/local/opnsense/scripts/OPNsense/Edition usr/local/opnsense/mvc/app/controllers/OPNsense/Edition -name '*.php'); do
 		chroot "$r" /usr/local/bin/php -l "/$f" >/dev/null || die "PHP syntax error in /$f"

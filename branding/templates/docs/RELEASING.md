@@ -40,7 +40,22 @@ Whoever controls the repository, the domain or the pipeline controls what people
 3. Set `release:` in `.github/workflows/release.yml` to the same FreeBSD version.
 4. Build and test (below).
 
-Between image releases, users get every update directly from the OPNsense servers.
+Between image releases, users get every OPNsense update directly from the OPNsense servers.
+
+### Updates of {{PRODUCT_NAME}}'s own files
+
+*{{PRODUCT_NAME}} > Updates* on the firewall has one button for both parts: first our own
+files (theme, overview page, profiles, boot hooks), then OPNsense. A part without a new
+version is skipped. Our part is a small signed file in `updates/` on the `main` branch:
+
+1. Raise `MG_VERSION` in `build/config.env`.
+2. `bash build/make-update.sh <release-key.pem> "What changed, in one line"`
+3. Test it on a virtual machine, then commit and push `updates/`. Firewalls see it at once.
+
+**The release key** is the only thing that lets code onto installed firewalls. Keep it off
+GitHub, protected by a passphrase, with a second copy offline. The images contain only the
+public half (`share/edition/update.pub`). If the key is lost, installed firewalls can no
+longer be updated this way; if it is stolen, publish an update with a new `update.pub` at once.
 
 ## 4. Test before every release
 

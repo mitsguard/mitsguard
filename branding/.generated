@@ -22,6 +22,7 @@ plugin/os-mitsguard/pkg-descr
 plugin/os-mitsguard/src/etc/rc.syshook.d/early/05-edition
 plugin/os-mitsguard/src/etc/rc.syshook.d/start/95-edition-guest
 plugin/os-mitsguard/src/opnsense/mvc/app/controllers/OPNsense/Edition/Api/OverviewController.php
+plugin/os-mitsguard/src/opnsense/mvc/app/controllers/OPNsense/Edition/Api/UpdateController.php
 plugin/os-mitsguard/src/opnsense/mvc/app/controllers/OPNsense/Edition/IndexController.php
 plugin/os-mitsguard/src/opnsense/mvc/app/models/OPNsense/Edition/ACL/ACL.xml
 plugin/os-mitsguard/src/opnsense/mvc/app/models/OPNsense/Edition/Menu/Menu.xml
@@ -30,8 +31,10 @@ plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/apply_profile.php
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/profiles.json
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/progress.sh
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/status.php
+plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/update.sh
 plugin/os-mitsguard/src/opnsense/service/conf/actions.d/actions_edition.conf
 plugin/os-mitsguard/src/share/edition/brand.conf
+plugin/os-mitsguard/src/share/edition/update.pub
 README.md
 SECURITY.md
 theme/os-theme-mitsguard/Makefile
