@@ -29,6 +29,14 @@ official OPNsense servers**. {{PRODUCT_NAME}}'s own files (interface, theme, pro
 from this repository, signed with our release key. One button on *System > Updates* does both,
 and saves a backup of your settings on your computer first.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Dashboard](website/assets/shot-dashboard.png) | ![Setup guide](website/assets/shot-setup.png) |
+| ![Firewall policies](website/assets/shot-policies.png) | ![Protection levels](website/assets/shot-protection.png) |
+| ![Start screen on the console](docs/images/console-boot.png) | ![Console menu](docs/images/console-menu.png) |
+
 ## Features
 
 | Area | What you get |
@@ -67,6 +75,7 @@ gh attestation verify {{PRODUCT_NAME}}-<ver>.qcow2 --repo {{GITHUB_REPO}}
 
 - Install guide for each platform: [docs/INSTALL.md](docs/INSTALL.md)
 - How to use every page: [user guide](docs/USER-GUIDE.md) ([PDF with pictures](docs/USER-GUIDE.pdf))
+- Screen and keyboard of the firewall, step by step: [console guide](docs/CONSOLE.md)
 - [Hardening checklist](docs/HARDENING.md)
 
 ## How it is built
@@ -109,6 +118,11 @@ docs/              install, user guide, hardening, building and release guides
 
 {{PRODUCT_NAME}} has no telemetry. CrowdSec (on by default) shares attacking IP addresses with
 the CrowdSec network. Full list of outside services: [docs/PRIVACY.md](docs/PRIVACY.md).
+
+## Help and ideas
+
+Questions and ideas: [Discussions]({{GITHUB_URL}}/discussions). Bugs: [Issues]({{GITHUB_URL}}/issues).
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Security
 

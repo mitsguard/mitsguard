@@ -1,3 +1,5 @@
+.github/ISSUE_TEMPLATE/bug_report.yml
+.github/ISSUE_TEMPLATE/config.yml
 branding/BRAND.md
 branding/logo/icon.svg
 branding/logo/logo.svg
@@ -9,8 +11,10 @@ branding/png/icon-32.png
 branding/png/icon-48.png
 branding/png/icon-512.png
 branding/png/icon-64.png
+CONTRIBUTING.md
 docs/BUILDING.md
 docs/COMPLIANCE.md
+docs/CONSOLE.md
 docs/HARDENING.md
 docs/INSTALL.md
 docs/PRIVACY.md

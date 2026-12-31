@@ -66,6 +66,7 @@ own password.
 
 You can also log in on the firewall itself. It asks for your own password there in the
 same way. The password is the same for the screen and the web pages.
+The [console guide](CONSOLE.md) shows every step with pictures.
 
 The guide asks everything first. **Nothing changes until you press Start at the end.**
 You can skip a step, leave, and come back. If you reload the page, only passwords are asked again.
@@ -376,7 +377,7 @@ Create an address group with them, and a schedule 21:00 to 23:59 plus 0:00 to 6:
 | A new policy has no effect | Another policy above it matches first. Drag it higher. |
 | VPN does not connect | Has your firewall a public address (see the Gaming page)? If there is a router in front, forward the VPN port to the firewall there. |
 | Something broke after a change | Change history: go back to the state before. |
-| Password forgotten | On the screen of the firewall, start it in recovery mode from the boot menu, or log in there as `root` and choose *Reset the root password*. |
+| Password forgotten | See [Lost password](CONSOLE.md#lost-password) in the console guide. |
 | Still stuck | Ask at https://github.com/mitsguard/mitsguard/issues. Never post passwords, keys or a backup file there. |
 
 ---

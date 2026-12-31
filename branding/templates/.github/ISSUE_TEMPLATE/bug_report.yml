@@ -1,0 +1,36 @@
+name: Something does not work
+description: Report a problem with {{PRODUCT_NAME}}
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never post passwords, keys, public IP addresses or a backup file.
+        Security problem? Do not use this form. See [SECURITY.md]({{GITHUB_URL}}/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown under System > Updates
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where does it run?
+      options: [Real PC or server, Proxmox or KVM, VMware, VirtualBox, Hyper-V, XCP-ng or XenServer, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened? Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages or logs
+      description: Optional. Remove private details first.

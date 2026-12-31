@@ -19,6 +19,7 @@ On first boot {{PRODUCT_NAME}} assigns the **first** network adapter to **LAN**
 (`192.168.1.1/24`, DHCP server for your devices) and the **second** to **WAN**
 (gets an address from your internet router by DHCP). The console shows the result.
 To change it, log in on the console and choose **1) Assign interfaces**.
+The [console guide](CONSOLE.md) shows this with pictures.
 
 ## Virtual machines (ready-installed disk images)
 
