@@ -36,6 +36,7 @@ plugin/os-mitsguard/src/opnsense/mvc/app/models/OPNsense/Edition/Setup.php
 plugin/os-mitsguard/src/opnsense/mvc/app/models/OPNsense/Edition/Setup.xml
 plugin/os-mitsguard/src/opnsense/mvc/app/views/OPNsense/Edition/app.volt
 plugin/os-mitsguard/src/opnsense/mvc/app/views/OPNsense/Edition/index.volt
+plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/antivirus.sh
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/apply_profile.php
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/firstlogin.sh
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/profiles.json

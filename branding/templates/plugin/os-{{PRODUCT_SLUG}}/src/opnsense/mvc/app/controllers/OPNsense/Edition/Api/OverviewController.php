@@ -38,6 +38,17 @@ class OverviewController extends ApiControllerBase
         return $this->backendJson('edition progress');
     }
 
+    /** POST /api/edition/overview/antivirus : start ClamAV as soon as its virus list is downloaded */
+    public function antivirusAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['result' => 'failed'];
+        }
+        $this->throwReadOnly();
+        (new Backend())->configdRun('edition antivirus', true);
+        return ['result' => 'started'];
+    }
+
     /** POST /api/edition/overview/apply/{profile} : start applying a profile in the background */
     public function applyAction($profile = null)
     {
