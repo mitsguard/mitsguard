@@ -54,30 +54,8 @@
       <small>By <a href="https://maazitsols.com/">Maaz IT Solutions</a> · free and open source · no paid tier, ever</small>
     </div>
     <div>
-      <div class="dash" role="img" aria-label="MITSGuard dashboard showing threats blocked, active protection services and WAN and LAN traffic">
-        <div class="bar"><i></i><i></i><i></i><span>https://mitsguard.home.arpa · Dashboard</span></div>
-        <div class="body">
-          <aside>
-            <b class="on">Dashboard</b><b>Firewall</b><b>Intrusion prevention</b><b>VPN</b><b>Web filter</b><b>Reports</b>
-          </aside>
-          <main>
-            <div class="tiles">
-              <div class="tile"><em>Threats blocked today</em><strong>1,284</strong></div>
-              <div class="tile"><em>Intrusion prevention</em><strong class="ok">Active</strong></div>
-              <div class="tile"><em>Firmware</em><strong class="ok">Up to date</strong></div>
-            </div>
-            <div class="traffic">
-              <div class="row"><span>WAN</span><div class="track"><div class="fill w64"></div></div><span>412 Mbit/s</span></div>
-              <div class="row"><span>LAN</span><div class="track"><div class="fill w48"></div></div><span>306 Mbit/s</span></div>
-              <div class="row"><span>VPN</span><div class="track"><div class="fill w18"></div></div><span>18 users</span></div>
-            </div>
-            <div class="svc">
-              <span>Suricata IPS</span><span>CrowdSec</span><span>WireGuard</span><span>DNS filter</span><span>Web proxy + AV</span><span>ntopng</span><span>BGP/OSPF</span><span>HAProxy</span>
-            </div>
-          </main>
-        </div>
-      </div>
-      <p class="note">Illustration with sample figures.</p>
+<img class="shot" src="assets/shot-dashboard.png" width="1440" height="900" alt="MITSGuard status dashboard with internet connection, traffic, memory and VPN">
+      <p class="note">The status dashboard of MITSGuard.</p>
     </div>
   </div>
 </section>
@@ -139,7 +117,7 @@
       </div>
       <div class="feat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.6 4.5M20 20v-3.5h-3.5"/></svg>
-        <h3>Always patched</h3><p>Security updates arrive from the official upstream servers, one click from the dashboard.</p>
+        <h3>Always patched</h3><p>Security updates arrive from the official upstream servers, with one click. A backup of your settings is saved first.</p>
       </div>
       <div class="feat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11l9.4-4.6M7.3 13l9.4 4.6M19 7.5v9"/></svg>
@@ -159,8 +137,21 @@
       </div>
       <div class="feat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l2 2 4-4"/></svg>
-        <h3>Easy to manage</h3><p>A Quick setup page for everyday jobs and a Features page that explains every tool in plain words.</p>
+        <h3>Easy to manage</h3><p>A setup guide for the first start, clear dashboards, and one menu for policies, network, VPN, users and logs.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="screens">
+  <div class="wrap">
+    <h2>Clear enough for a first firewall</h2>
+    <p class="lead">A setup guide asks a few questions and switches everything on. After that, one menu holds policies, network, VPN, users, logs and updates.</p>
+    <div class="shots">
+      <figure><img class="shot" loading="lazy" src="assets/shot-setup.png" width="1440" height="900" alt="The setup guide with all answers before the start"><figcaption>The setup guide asks first and changes nothing until you press Start.</figcaption></figure>
+      <figure><img class="shot" loading="lazy" src="assets/shot-policies.png" width="1440" height="900" alt="List of firewall policies"><figcaption>Firewall policies in plain words. Drag a row to change the order.</figcaption></figure>
+      <figure><img class="shot" loading="lazy" src="assets/shot-protection.png" width="1440" height="900" alt="Choice of five protection levels"><figcaption>Five protection levels: Home, Gaming, Office, School and Strict.</figcaption></figure>
+      <figure><img class="shot" loading="lazy" src="assets/shot-security.png" width="1440" height="900" alt="Security dashboard"><figcaption>The security dashboard shows what was blocked and what to fix.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -168,9 +159,10 @@
 <section class="band tint" id="profiles">
   <div class="wrap">
     <h2>Protection in one click</h2>
-    <p class="lead">Open the MITSGuard Overview, pick a profile and click Apply. Intrusion prevention, DNS filtering and community blocklists are set up together. The page also scores your setup and links every open item to the setting that fixes it.</p>
+    <p class="lead">Choose a protection level in the setup guide or later under Security Profiles. Intrusion prevention, DNS filtering and community blocklists are set up together. The security dashboard also scores your setup and links every open item to the setting that fixes it.</p>
     <div class="profiles">
       <div class="profile"><h3>Home</h3><p>Blocks malware, botnets, phishing and known attackers, plus ads and trackers for every device. Low risk of breaking anything.</p></div>
+      <div class="profile"><h3>Gaming</h3><p>The protection of Home with lighter checks, so games and voice chat stay fast. Works with the Gaming page for open NAT.</p></div>
       <div class="profile"><h3>Office</h3><p>Everything in Home, plus defence for servers and staff: exploits, scans, web and SQL attacks, scam domains.</p></div>
       <div class="profile"><h3>School</h3><p>Everything in Office, plus content filtering: adult sites, gambling, peer-to-peer, Tor and filter-bypass tools.</p></div>
       <div class="profile"><h3>Strict</h3><p>Maximum protection for sensitive networks: remote-access tools, dynamic DNS and aggressive tracker lists are blocked too.</p></div>
@@ -198,7 +190,7 @@
       <p>Found a vulnerability? Please report it privately. See the <a href="https://github.com/mitsguard/mitsguard/security/policy">security policy</a> or <a href="/.well-known/security.txt">security.txt</a>.</p>
     </div>
     <ul class="checks">
-      <li><div><strong>A unique password on every VM</strong><br><span>Virtual machine images create a random root password on first boot. No shared default password.</span></div></li>
+      <li><div><strong>A unique password on every VM</strong><br><span>Virtual machine images create a random root password on first boot, and you replace it at your first login.</span></div></li>
       <li><div><strong>Admin access from the LAN only</strong><br><span>The web interface uses HTTPS and isn't reachable from the internet. SSH starts switched off.</span></div></li>
       <li><div><strong>Verified upstream images</strong><br><span>Every build checks the upstream release signature and checksum before anything is changed.</span></div></li>
       <li><div><strong>Signed releases</strong><br><span>Each download comes with SHA-256 checksums and signed build provenance you can check.</span></div></li>
@@ -210,7 +202,7 @@
 <section class="band" id="download">
   <div class="wrap">
     <h2>Download</h2>
-    <p class="lead">Pick the file for your platform. Every format contains the same MITSGuard system. The first release is on its way.</p>
+    <p class="lead">Pick the file for your platform. Every format contains the same MITSGuard system. New here? Read the <a href="https://github.com/mitsguard/mitsguard/blob/main/docs/USER-GUIDE.pdf">user guide</a>.</p>
     <div class="scroll">
       <table class="stack">
         <thead><tr><th>Platform</th><th>File</th><th>How to use it</th></tr></thead>

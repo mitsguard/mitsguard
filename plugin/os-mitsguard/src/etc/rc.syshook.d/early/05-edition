@@ -1,17 +1,36 @@
 #!/bin/sh
 #
-# Edition boot hook. Acts only on VM disk images (qcow2/vmdk/vhdx/vhd/ova).
+# Edition boot hook, runs before OPNsense reads its configuration.
 #
-# First boot of a VM image: replaces the well-known factory root password with a
-# unique random one, shown only on the local (hypervisor) console.
-# Later boots: keeps showing it on the console until the administrator changes
-# the root password, then deletes it.
-# ISO/USB installs are not affected: the installer asks for a root password.
+#  - Puts the edition's name and short menu on the boot loader screen.
+#  - Assigns the network ports when the configuration still has the factory
+#    placeholders, so nobody has to answer questions on the console:
+#    first port = LAN, second port = WAN (the same order OPNsense suggests).
+#  - Opens the edition's own pages after login (once; can be changed per user).
+#  - Shows the address of the web GUI above the console login prompt.
+#  - First boot of a VM disk image: replaces the well-known factory root password
+#    with a unique random one, shown only on the local (hypervisor) console, above
+#    the login prompt. Printed any earlier, the rest of the boot scrolls it away.
+#    It stays there, also after a reboot, until the administrator changes the root
+#    password; then it is deleted.
+#    ISO/USB installs are not affected: the installer asks for a root password.
+#
+#   05-edition          at boot
+#   05-edition screen   refresh the text above the login prompt (end of boot)
+#   05-edition check    remove the initial password from the screen if it was changed
+#   05-edition first    exit code 0: root still has the initial or the factory password
+#   05-edition watch    background check whether the initial password was changed
 
 STATE=/usr/local/etc/edition
 MARKER=$STATE/firstboot
 PWFILE=/conf/edition-initial-password
 CONFIG=/conf/config.xml
+# getty(8) prints this file above every console login prompt.
+ISSUE=/etc/issue
+ISSUE_OLD=$STATE/issue.orig
+BOOT=/usr/local/share/edition/boot
+LANDING=$STATE/landing-done
+FIRSTLOGIN=/usr/local/opnsense/scripts/OPNsense/Edition/firstlogin.sh
 PRODUCT_NAME="Firewall"
 [ -f /usr/local/share/edition/brand.conf ] && . /usr/local/share/edition/brand.conf
 
@@ -42,44 +61,209 @@ set_unique_password() {
 	chmod 600 "$PWFILE"
 }
 
-show_or_retire_password() {
-	[ -f "$PWFILE" ] || return 0
-	pw=$(cat "$PWFILE")
-	if ! ED_PW="$pw" /usr/local/bin/php -r '
-		$x = simplexml_load_file("/conf/config.xml") or exit(2);
+# 0: root still has the initial password, 1: it was changed, 2: cannot tell
+still_initial() {
+	ED_PW="$(cat "$PWFILE")" /usr/local/bin/php -r '
+		$x = @simplexml_load_file("/conf/config.xml") or exit(2);
 		foreach ($x->system->user as $u) {
 			if ((string)$u->name === "root") {
 				exit(password_verify(getenv("ED_PW"), (string)$u->password) ? 0 : 1);
 			}
 		}
 		exit(2);
-	'; then
-		rm -P -f "$PWFILE" 2>/dev/null || rm -f "$PWFILE"
-		return 0
-	fi
-	say ""
-	say "=========================================================================="
-	say "  $PRODUCT_NAME: this firewall still uses its initial root password"
-	say ""
-	say "      user:      root"
-	say "      password:  $pw"
-	say ""
-	say "  Log in to the web GUI from the LAN and change it under"
-	say "  System > Access > Users. This notice disappears after the change."
-	say "=========================================================================="
-	say ""
+	'
 }
 
+install_boot_screen() {
+	[ -d "$BOOT" ] && [ -d /boot/lua ] || return 0
+	for f in "$BOOT"/gfx-*.lua "$BOOT/local.lua"; do
+		to=/boot/lua/${f##*/}
+		cmp -s "$f" "$to" && continue
+		# never replace a local.lua written by the administrator
+		if [ "${f##*/}" = local.lua ] && [ -e "$to" ] && ! grep -q "edition boot hook" "$to"; then continue; fi
+		install -S -m 0444 "$f" "$to"
+	done
+	# OPNsense builds /boot/loader.conf from this directory at every boot
+	cmp -s "$BOOT/90-edition" /usr/local/etc/rc.loader.d/90-edition ||
+		install -S -m 0644 "$BOOT/90-edition" /usr/local/etc/rc.loader.d/90-edition
+}
+
+factory_password() {
+	/usr/local/bin/php -r '
+		$x = @simplexml_load_file("/conf/config.xml") or exit(1);
+		foreach ($x->system->user as $u) {
+			if ((string)$u->name === "root") exit(password_verify("opnsense", (string)$u->password) ? 0 : 1);
+		}
+		exit(1);
+	' 2>/dev/null
+}
+
+# Console: ask for an own password at the first login. "optional", so a missing or broken
+# script can never lock anybody out. OPNsense does not manage this file.
+install_first_login() {
+	pam=/etc/pam.d/login
+	[ -f "$pam" ] && [ -x "$FIRSTLOGIN" ] || return 0
+	grep -q "$FIRSTLOGIN" "$pam" && return 0
+	cp -p "$pam" "$pam.edition" &&
+		printf 'session\t\toptional\tpam_exec.so\t\t%s\n' "$FIRSTLOGIN" >> "$pam.edition" &&
+		mv -f "$pam.edition" "$pam"
+}
+
+# "mismatch0" and "mismatch1" are the placeholders in OPNsense's factory configuration
+assign_ports() {
+	[ -f "$CONFIG" ] || cp /usr/local/etc/config.xml "$CONFIG" || return 1
+	grep -q '<if>mismatch[01]</if>' "$CONFIG" || return 0
+	ED_PORTS=$(ifconfig -l ether | tr ' ' '\n' |
+		grep -Ev '^(lo|enc|pflog|pfsync|bridge|lagg|vlan|tap|tun|epair|vxlan|wlan)[0-9]' | tr '\n' ' ')
+	[ -n "$ED_PORTS" ] || return 0
+	export ED_PORTS
+	/usr/local/bin/php -r '
+		$f = "/conf/config.xml";
+		$x = simplexml_load_file($f) or exit(1);
+		$ports = explode(" ", trim(getenv("ED_PORTS")));
+		foreach (["lan" => 0, "wan" => 1] as $name => $i) {
+			if (!isset($x->interfaces->$name) || strpos((string)$x->interfaces->$name->if, "mismatch") !== 0) continue;
+			if (isset($ports[$i])) $x->interfaces->$name->if = $ports[$i];
+			elseif ($name === "wan") unset($x->interfaces->wan);
+		}
+		$tmp = $f . ".edition";
+		$x->asXML($tmp) or exit(1);
+		rename($tmp, $f) or exit(1);
+	' && set -- $ED_PORTS && say "$PRODUCT_NAME: network ports assigned: LAN = $1${2:+, WAN = $2}"
+}
+
+set_landing_page() {
+	[ -f "$LANDING" ] && return 0
+	[ -f "$CONFIG" ] || return 0
+	/usr/local/bin/php -r '
+		$f = "/conf/config.xml";
+		$x = simplexml_load_file($f) or exit(1);
+		foreach ($x->system->user as $u) {
+			if ((string)$u->name === "root" && (string)$u->landing_page === "") {
+				$u->landing_page = "/ui/edition/app";
+			}
+		}
+		$tmp = $f . ".edition";
+		$x->asXML($tmp) or exit(1);
+		rename($tmp, $f) or exit(1);
+	' && mkdir -p "$STATE" && : > "$LANDING"
+}
+
+# The text above the login prompt: where the web GUI is, and the initial password while it is in use.
+show_screen() {
+	[ -f "$ISSUE_OLD" ] || cat "$ISSUE" > "$ISSUE_OLD" 2>/dev/null
+	url=$(/usr/local/bin/php -r '
+		$x = @simplexml_load_file("/conf/config.xml") or exit(1);
+		$ip = (string)$x->interfaces->lan->ipaddr;
+		if (!filter_var($ip, FILTER_VALIDATE_IP)) exit(1);
+		$g = $x->system->webgui;
+		echo ((string)$g->protocol ?: "https") . "://" . $ip . ((string)$g->port !== "" ? ":" . $g->port : "");
+	' 2>/dev/null)
+	factory_password && factory=1 || factory=
+	(
+		umask 077
+		{
+			echo "=========================================================================="
+			echo "  $PRODUCT_NAME is ready."
+			echo
+			if [ -n "$url" ]; then
+				echo "  1. On a computer connected to the LAN port, open:   $url"
+				echo "     Your browser warns about the certificate. That is normal: continue."
+			else
+				echo "  1. Open the web pages of this firewall in a browser."
+			fi
+			echo
+			if [ -f "$PWFILE" ]; then
+				echo "  2. Log in with:"
+				echo
+				echo "         user:      root"
+				echo "         password:  $(cat "$PWFILE")"
+				echo
+				echo "  3. At the first login you choose your own password. Until then, the password"
+				echo "     above stays on this screen, also after a restart."
+			elif [ -n "$factory" ]; then
+				echo "  2. Log in with user root and password opnsense. You then choose your own."
+				if pw usershow installer >/dev/null 2>&1; then
+					echo
+					echo "  To install $PRODUCT_NAME on this computer, log in here:"
+					echo "         user:      installer"
+					echo "         password:  opnsense"
+				fi
+			else
+				echo "  2. Log in with user root and your password."
+			fi
+			echo "=========================================================================="
+			echo
+		} > "$ISSUE.edition"
+	) && mv -f "$ISSUE.edition" "$ISSUE"
+}
+
+retire_password() {
+	rm -P -f "$PWFILE" 2>/dev/null || rm -f "$PWFILE"
+	show_screen
+}
+
+if [ "$1" = screen ]; then
+	show_screen
+	exit 0
+fi
+
+if [ "$1" = first ]; then
+	[ -f "$PWFILE" ] && still_initial && exit 0
+	factory_password
+	exit $?
+fi
+
+if [ "$1" = check ]; then
+	if [ -f "$PWFILE" ]; then
+		still_initial
+		[ $? -eq 1 ] && retire_password
+	else
+		show_screen
+	fi
+	exit 0
+fi
+
+# Runs in the background only while the initial password is in use.
+if [ "$1" = watch ]; then
+	seen=
+	while [ -f "$PWFILE" ]; do
+		now=$(stat -f %m "$CONFIG" 2>/dev/null)
+		if [ "$now" != "$seen" ]; then
+			still_initial
+			case $? in
+			0) seen=$now ;;
+			1) retire_password ;;
+			esac
+		fi
+		sleep 20
+	done
+	exit 0
+fi
+
+install_boot_screen
+install_first_login
+assign_ports || say "$PRODUCT_NAME: the network ports could not be assigned automatically."
+set_landing_page
+
 if [ -f "$MARKER" ]; then
-	if ! set_unique_password; then
+	if set_unique_password; then
+		say "$PRODUCT_NAME: the root password is shown at the login prompt when startup has finished."
+	else
 		say "$PRODUCT_NAME: WARNING - could not set a unique root password."
 		say "$PRODUCT_NAME: change the default password immediately after login."
 	fi
 	rm -f "$MARKER"
-	show_or_retire_password
-	sleep 15
-else
-	show_or_retire_password
 fi
+
+if [ -f "$PWFILE" ]; then
+	still_initial
+	if [ $? -eq 1 ]; then
+		retire_password
+	else
+		/usr/sbin/daemon -f "$0" watch
+	fi
+fi
+show_screen
 
 exit 0

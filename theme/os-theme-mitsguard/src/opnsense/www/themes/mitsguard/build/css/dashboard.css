@@ -1,0 +1,3 @@
+/* MITSGuard: use the stock light theme's file. Without this file OPNsense loads its
+ * general one, which is made for a dark background (white text on white). */
+@import url("/ui/themes/opnsense/build/css/dashboard.css");

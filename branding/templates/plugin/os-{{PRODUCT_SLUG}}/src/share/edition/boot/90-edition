@@ -1,0 +1,5 @@
+# {{PRODUCT_NAME}} boot screen, added by the edition plugin
+loader_brand="{{PRODUCT_SLUG}}"
+loader_logo="{{PRODUCT_SLUG}}"
+loader_menu_title="{{PRODUCT_NAME}}"
+autoboot_delay="2"

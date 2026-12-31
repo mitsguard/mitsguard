@@ -2,7 +2,7 @@ MITSGuard edition plugin for OPNsense:
 
 - Overview page with a security score and a checklist of the most
   important hardening steps, each linked to the page that fixes it.
-- One-click security profiles (Home, Office, School, Strict) that set
+- One-click security profiles (Home, Gaming, Office, School, Strict) that set
   up intrusion prevention, DNS blocklists and CrowdSec together.
 - First-boot hook for VM images: replaces the factory root password
   with a unique random one shown only on the local console.

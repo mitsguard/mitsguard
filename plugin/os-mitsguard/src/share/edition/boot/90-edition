@@ -1,0 +1,5 @@
+# MITSGuard boot screen, added by the edition plugin
+loader_brand="mitsguard"
+loader_logo="mitsguard"
+loader_menu_title="MITSGuard"
+autoboot_delay="2"

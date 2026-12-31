@@ -11,9 +11,9 @@
 :root {
   --brand-dark: {{COLOR_DARK}};
   --brand-dark-2: {{COLOR_DARK_2}};
-  --brand-primary: {{COLOR_PRIMARY}};
-  --brand-primary-dark: {{COLOR_PRIMARY_DARK}};
-  --brand-primary-light: {{COLOR_PRIMARY_LIGHT}};
+  --brand-primary: {{COLOR_UI}};
+  --brand-primary-dark: {{COLOR_UI_DARK}};
+  --brand-link: {{COLOR_UI_LINK}};
   --brand-accent: {{COLOR_ACCENT}};
   --brand-mist: {{COLOR_MIST}};
 }
@@ -66,8 +66,8 @@
 }
 
 /* Links and primary actions */
-a { color: var(--brand-primary); }
-a:hover, a:focus { color: var(--brand-primary-dark); }
+a { color: var(--brand-link); }
+a:hover, a:focus { color: #124A92; }
 
 .btn-primary {
   background-color: var(--brand-primary) !important;
@@ -87,7 +87,7 @@ button:focus-visible,
 .btn:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--brand-accent) !important;
+  outline: 2px solid #257DE0 !important;
   outline-offset: 2px;
 }
 
@@ -104,3 +104,52 @@ body.page-login,
 .label-info {
   background-color: #2C6E9B !important;
 }
+
+/* Pages shown inside the edition's own interface: no second menu, header or footer */
+.ed-embedded header.page-head, .ed-embedded #navigation, .ed-embedded .page-side, .ed-embedded .page-foot,
+.ed-embedded .toggle-sidebar { display: none !important; }
+html.ed-embedded, .ed-embedded body { background: #F7F7F7 !important; }
+.ed-embedded body { padding-top: 0 !important; }
+.ed-embedded .page-content { width: 100% !important; left: 0 !important; margin: 0 !important; padding-top: 0 !important; }
+
+/* Tables: readable headers, the same light grey as the edition's own tables */
+.tabulator .tabulator-header, .tabulator .tabulator-header .tabulator-col {
+  background-color: #F6F7F9 !important; color: #46505C !important; border-color: #DFE3E8 !important;
+}
+.tabulator { border-color: #DFE3E8 !important; }
+
+/* Embedded pages: the same cards, tables, forms and buttons as the edition's own pages */
+.ed-embedded body, .ed-embedded .btn, .ed-embedded input, .ed-embedded select, .ed-embedded textarea,
+.ed-embedded h1, .ed-embedded h2, .ed-embedded h3, .ed-embedded .bootstrap-select .btn { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif !important; }
+html.ed-embedded, .ed-embedded body { background: #F2F4F6 !important; color: #1F242B; font-size: 13px; }
+.ed-embedded .page-content-head { display: none !important; }
+.ed-embedded .page-content-main { padding: 12px 20px 30px !important; margin: 0 !important; }
+.ed-embedded .page-content-main > .container-fluid { padding: 0 !important; }
+.ed-embedded .content-box, .ed-embedded .tab-content.content-box, .ed-embedded .panel, .ed-embedded .widget {
+  background: #FFFFFF !important; border: 1px solid #DFE3E8 !important; border-radius: 5px !important; box-shadow: none !important; }
+.ed-embedded .content-box-head, .ed-embedded .content-box > header { background: none !important; border-bottom: 1px solid #EEF0F3 !important; }
+.ed-embedded .nav-tabs { border-bottom: 1px solid #DFE3E8 !important; background: none !important; margin-bottom: 12px; }
+.ed-embedded .nav-tabs > li > a, .ed-embedded .nav-tabs > li > a:hover { background: none !important; border: 0 !important; border-bottom: 3px solid transparent !important; color: #5D6673 !important; padding: 9px 14px !important; font-weight: 400; }
+.ed-embedded .nav-tabs > li.active > a, .ed-embedded .nav-tabs > li.active > a:hover { border-bottom-color: var(--brand-primary) !important; color: #1F242B !important; font-weight: 600; }
+.ed-embedded .table { margin-bottom: 0; }
+.ed-embedded .table > thead > tr > th { background: #F6F7F9 !important; color: #46505C !important; font-size: 12px; font-weight: 600; border-bottom: 1px solid #DFE3E8 !important; }
+.ed-embedded .table > tbody > tr > td, .ed-embedded .table > tbody > tr > th { border-top: 1px solid #EEF0F3 !important; padding: 8px 12px !important; vertical-align: middle; }
+.ed-embedded .table-striped > tbody > tr:nth-of-type(odd), .ed-embedded .table-striped > tbody > tr:nth-of-type(odd) > td { background: #FFFFFF !important; }
+.ed-embedded .table-hover > tbody > tr:hover > td { background: #F8F9FB !important; }
+.ed-embedded .btn { border-radius: 4px !important; font-size: 13px; box-shadow: none !important; }
+.ed-embedded .btn-default { background: #FFFFFF !important; border: 1px solid #CDD3DA !important; color: #1F242B !important; }
+.ed-embedded .btn-default:hover { border-color: #8D97A5 !important; }
+.ed-embedded .btn-xs { padding: 3px 7px !important; }
+.ed-embedded .form-control, .ed-embedded input[type=text], .ed-embedded input[type=password], .ed-embedded input[type=number], .ed-embedded textarea, .ed-embedded select {
+  border: 1px solid #C5CCD5 !important; border-radius: 4px !important; box-shadow: none !important; background-color: #FFFFFF; color: #1F242B; }
+.ed-embedded .form-control:focus, .ed-embedded input:focus, .ed-embedded textarea:focus { border-color: #257DE0 !important; }
+.ed-embedded .modal-content { border-radius: 6px !important; border: 0 !important; }
+.ed-embedded .modal-header { background: #FFFFFF !important; border-bottom: 1px solid #EEF0F3 !important; border-radius: 6px 6px 0 0; }
+.ed-embedded .modal-header .modal-title, .ed-embedded .modal-header .bootstrap-dialog-title, .ed-embedded .modal-header .close { color: #1F242B !important; }
+.ed-embedded .alert { border-radius: 4px; }
+.ed-embedded .alert-info { background: #E8F1FC !important; border-color: #C4DAF5 !important; color: #1F242B !important; }
+.ed-embedded input[type=checkbox] { accent-color: #0A8A2A; width: 16px; height: 16px; vertical-align: -3px; }
+.ed-embedded .pagination > .active > a, .ed-embedded .pagination > .active > span, .ed-embedded .tabulator-page.active { background: var(--brand-primary) !important; border-color: var(--brand-primary) !important; color: #FFFFFF !important; }
+.ed-embedded .pagination > li > a, .ed-embedded .tabulator-page { color: #46505C; }
+.ed-embedded .text-danger, .ed-embedded .fa-toggle-off, .ed-embedded .fa-toggle-on { color: #5D6673 !important; }
+.ed-embedded .fa-toggle-on { color: #0A8A2A !important; }

@@ -17,7 +17,7 @@ use OPNsense\Core\Backend;
 class OverviewController extends ApiControllerBase
 {
     /** Profile names accepted by apply; must match scripts/OPNsense/Edition/profiles.json */
-    private const PROFILES = ['home', 'office', 'school', 'strict'];
+    private const PROFILES = ['home', 'gaming', 'office', 'school', 'strict'];
 
     private function backendJson(string $command): array
     {
@@ -47,6 +47,7 @@ class OverviewController extends ApiControllerBase
         if (!is_string($profile) || !in_array($profile, self::PROFILES, true)) {
             return ['status' => 'failed', 'message' => 'unknown profile'];
         }
+        $this->throwReadOnly();
         $progress = $this->backendJson('edition progress');
         if (($progress['state'] ?? '') === 'running') {
             return ['status' => 'failed', 'message' => 'a profile is already being applied'];

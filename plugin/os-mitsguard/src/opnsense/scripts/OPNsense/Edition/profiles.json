@@ -9,6 +9,16 @@
     ],
     "dnsbl": ["hgz011", "hgz002"]
   },
+  "gaming": {
+    "name": "Gaming",
+    "summary": "For homes with consoles and gaming PCs: malware, phishing and known attackers are blocked with a smaller rule set and the lightest ad list, so games, launchers and voice chat are least likely to be affected.",
+    "ids_rulesets": [
+      "botcc.rules", "ciarmy.rules", "compromised.rules", "drop.rules", "dshield.rules",
+      "emerging-malware.rules", "emerging-coinminer.rules", "emerging-phishing.rules",
+      "emerging-exploit_kit.rules", "threatview_CS_c2.rules"
+    ],
+    "dnsbl": ["hgz011", "hgz001"]
+  },
   "office": {
     "name": "Office",
     "summary": "Home protection plus defence for servers and staff: exploits, scans, web attacks and scam domains are blocked.",

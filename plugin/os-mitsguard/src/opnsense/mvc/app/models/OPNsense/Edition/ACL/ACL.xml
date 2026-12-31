@@ -1,9 +1,53 @@
 <acl>
+    <page-edition-app>
+        <name>MITSGuard: Menu and dashboards</name>
+        <patterns>
+            <pattern>ui/edition/app</pattern>
+            <pattern>api/core/menu/*</pattern>
+            <pattern>api/core/system/status</pattern>
+            <pattern>api/diagnostics/cpu_usage/*</pattern>
+            <pattern>api/diagnostics/firewall/pf_states</pattern>
+            <pattern>api/diagnostics/interface/get_interface_names</pattern>
+            <pattern>api/diagnostics/system/system_disk</pattern>
+            <pattern>api/diagnostics/system/system_information</pattern>
+            <pattern>api/diagnostics/system/system_resources</pattern>
+            <pattern>api/diagnostics/system/system_time</pattern>
+            <pattern>api/diagnostics/traffic/stream/*</pattern>
+            <pattern>api/interfaces/overview/interfaces_info</pattern>
+            <pattern>api/routing/settings/search_gateway</pattern>
+        </patterns>
+    </page-edition-app>
     <page-edition-overview>
         <name>MITSGuard: Overview and security profiles</name>
         <patterns>
             <pattern>ui/edition/*</pattern>
-            <pattern>api/edition/*</pattern>
+            <pattern>api/edition/overview/*</pattern>
+            <pattern>api/edition/update/*</pattern>
         </patterns>
     </page-edition-overview>
+    <page-edition-setup>
+        <name>MITSGuard: Setup guide (changes network and system settings)</name>
+        <patterns>
+            <pattern>ui/edition/app</pattern>
+            <pattern>api/edition/setup/*</pattern>
+        </patterns>
+    </page-edition-setup>
+    <page-edition-schedule>
+        <name>MITSGuard: Schedules</name>
+        <patterns>
+            <pattern>api/edition/schedule/*</pattern>
+        </patterns>
+    </page-edition-schedule>
+    <page-edition-gaming>
+        <name>MITSGuard: Gaming</name>
+        <patterns>
+            <pattern>api/edition/gaming/*</pattern>
+        </patterns>
+    </page-edition-gaming>
+    <page-edition-settings>
+        <name>MITSGuard: System settings, login rules and restore</name>
+        <patterns>
+            <pattern>api/edition/settings/*</pattern>
+        </patterns>
+    </page-edition-settings>
 </acl>

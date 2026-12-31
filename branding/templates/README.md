@@ -9,22 +9,25 @@ from <a href="{{COMPANY_URL}}">{{COMPANY_NAME}}</a> for the community. Free fore
 
 {{PRODUCT_NAME}} is a ready-to-run edition of [OPNsense](https://opnsense.org/) (FreeBSD) with:
 
-- **One-click security profiles** (Home, Office, School, Strict) that set up intrusion
+- **One-click security profiles** (Home, Gaming, Office, School, Strict) that set up intrusion
   prevention, DNS filtering and community blocklists together.
-- **A security overview page** with a score and a checklist of what to fix, each item
-  linked to the right settings page.
-- **Safer factory defaults:** a unique root password on every VM image, admin access
+- **Its own simple web interface:** dashboards, firewall policies, network, VPN, users, logs and
+  updates in one clear menu. All other OPNsense pages stay available under *Advanced settings*.
+- **A setup guide** that asks everything first and then sets the firewall up with one click.
+- **A security page** with a score and a list of what to fix, each item with a link to its setting.
+- **Safer factory defaults:** a unique first password on every VM image that must be changed at
+  the first login, admin access
   on LAN only over HTTPS, SSH off, CrowdSec on.
-- **A simple management home:** *Quick setup* puts the most common jobs one click away,
-  and *Features* explains every tool in plain words with a direct link to its settings.
+- **A gaming page** for open NAT and low delay on consoles and gaming PCs.
 - **30+ plugins preinstalled** (open source, all off until you set them up): CrowdSec,
   ntopng, web proxy with ClamAV, dynamic routing (FRR), HAProxy, FreeRADIUS, mail filtering,
   Tailscale, SNMP/Zabbix, UPS support, automatic backups, guest tools for every hypervisor.
 - **Images for every platform:** OVA, qcow2, VHDX, VHD, VMDK, ISO and USB.
 
 The system and every plugin update and receive security patches **directly from the
-official OPNsense servers**. {{PRODUCT_NAME}}'s own files (theme, overview page, profiles) update
-from this repository, signed with our release key. One button on *{{PRODUCT_NAME}} > Updates* does both.
+official OPNsense servers**. {{PRODUCT_NAME}}'s own files (interface, theme, profiles) update
+from this repository, signed with our release key. One button on *System > Updates* does both,
+and saves a backup of your settings on your computer first.
 
 ## Features
 
@@ -36,7 +39,7 @@ from this repository, signed with our release key. One button on *{{PRODUCT_NAME
 | Filtering | DNS blocklists (Unbound), web proxy (Squid) with ClamAV scanning and AD single sign-on, mail filtering (Postfix + Rspamd) |
 | Visibility | ntopng, traffic reports, NetFlow, logs, SNMP, Zabbix, LLDP, disk health |
 | Networking | Multi-WAN failover (SD-WAN), dynamic routing (BGP, OSPF, RIP, BFD), HAProxy load balancer, traffic shaping, high availability (CARP), VLANs, mDNS/broadcast relay, IPTV multicast |
-| Management | HTTPS web GUI with Quick setup and Features pages, REST API, Let's Encrypt, automatic backups (SFTP, Nextcloud, Git), Monit watchdog, UPS shutdown (NUT) |
+| Management | HTTPS web interface with setup guide and dashboards, REST API, Let's Encrypt, automatic backups (SFTP, Nextcloud, Git), Monit watchdog, UPS shutdown (NUT) |
 | Platforms | VMware, Proxmox/KVM, Hyper-V, VirtualBox, XCP-ng, Nutanix, bare metal |
 
 ## Downloads
@@ -62,9 +65,9 @@ sha256sum -c SHA256SUMS --ignore-missing
 gh attestation verify {{PRODUCT_NAME}}-<ver>.qcow2 --repo {{GITHUB_REPO}}
 ```
 
-Install guide for each platform: [docs/INSTALL.md](docs/INSTALL.md).
-Then follow the [hardening checklist](docs/HARDENING.md), or just open
-**{{PRODUCT_NAME}} > Overview** in the web GUI.
+- Install guide for each platform: [docs/INSTALL.md](docs/INSTALL.md)
+- How to use every page: [user guide](docs/USER-GUIDE.md) ([PDF with pictures](docs/USER-GUIDE.pdf))
+- [Hardening checklist](docs/HARDENING.md)
 
 ## How it is built
 
@@ -91,12 +94,12 @@ Your own logo files go into `branding\custom\`. See [branding/BRAND.md](branding
 
 ```
 branding/          brand.env (edit me), templates, apply-brand.ps1, logos, icons
-plugin/            edition plugin: overview page, security profiles, first-boot hook
-theme/             web GUI theme
+plugin/            edition plugin: interface back end, protection levels, first-boot hook
+theme/             web interface and theme
 build/             remaster + convert scripts, plugin list, OVA template, settings
 tools/windows-lab/ local build and test lab for Windows (QEMU, no admin)
 website/           {{WEBSITE_DOMAIN}} (static site, hosted on Hostinger)
-docs/              install, hardening, building and release guides
+docs/              install, user guide, hardening, building and release guides
 ```
 
 `plugin/`, `theme/`, `website/`, the logos and the docs are generated from

@@ -1,0 +1,15 @@
+<model>
+    <mount>//OPNsense/Edition/setup</mount>
+    <version>1.0.0</version>
+    <description>Progress of the setup guide: empty, done or skipped per step</description>
+    <items>
+        <password type="OptionField"><OptionValues><done>done</done><skipped>skipped</skipped></OptionValues></password>
+        <system type="OptionField"><OptionValues><done>done</done><skipped>skipped</skipped></OptionValues></system>
+        <internet type="OptionField"><OptionValues><done>done</done><skipped>skipped</skipped></OptionValues></internet>
+        <lan type="OptionField"><OptionValues><done>done</done><skipped>skipped</skipped></OptionValues></lan>
+        <protection type="OptionField"><OptionValues><done>done</done><skipped>skipped</skipped></OptionValues></protection>
+        <policies type="OptionField"><OptionValues><done>done</done><skipped>skipped</skipped></OptionValues></policies>
+        <vpn type="OptionField"><OptionValues><done>done</done><skipped>skipped</skipped></OptionValues></vpn>
+        <backup type="OptionField"><OptionValues><done>done</done><skipped>skipped</skipped></OptionValues></backup>
+    </items>
+</model>

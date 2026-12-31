@@ -59,6 +59,8 @@ os-lldpd
 # Printers, AirPlay, Chromecast across VLANs
 os-mdns-repeater
 os-udpbroadcastrelay
+# Automatic port opening for game consoles (off by default)
+os-upnp
 # Wake devices remotely
 os-wol
 

@@ -111,6 +111,9 @@ harden_config() {	# root kind file(relative to root)
 		$s->webgui->protocol   = "https";      /* admin GUI over HTTPS only ... */
 		$s->webgui->interfaces = "lan";        /* ... and only on LAN */
 		if (isset($s->ssh->enabled)) unset($s->ssh->enabled);   /* SSH stays off */
+		foreach ($s->user as $u) {
+			if ((string)$u->name === "root") $u->landing_page = "/ui/edition/app";   /* our pages open after login */
+		}
 		if (getenv("MG_KIND") === "vm") {
 			/* VM disks keep /var and /tmp on disk: logs, IPS and CrowdSec data persist */
 			unset($s->use_mfs_tmpvar);
@@ -246,6 +249,12 @@ customise() {	# root kind(vm|installer)
 	chmod 0755 "$r/usr/local/etc/rc.syshook.d/early/05-edition" "$r/usr/local/etc/rc.syshook.d/start/95-edition-guest" \
 		"$r/usr/local/opnsense/scripts/OPNsense/Edition/"*.php \
 		"$r/usr/local/opnsense/scripts/OPNsense/Edition/"*.sh
+	# Boot screen. The boot hook installs the same files on the firewall; the image needs them
+	# already for its first start. rc.loader must not run here: it would look at the build host.
+	boot=$r/usr/local/share/edition/boot
+	install -m 0444 "$boot/gfx-$SLUG.lua" "$boot/local.lua" "$r/boot/lua/" || die "could not install the boot screen"
+	install -m 0644 "$boot/90-edition" "$r/usr/local/etc/rc.loader.d/90-edition"
+	cat "$boot/90-edition" >> "$r/boot/loader.conf"
 	# Without this key the firewall cannot check updates of the edition.
 	[ -s "$r/usr/local/share/edition/update.pub" ] || die "the update key share/edition/update.pub is missing"
 	# Self-test: every PHP file of the edition plugin must parse.

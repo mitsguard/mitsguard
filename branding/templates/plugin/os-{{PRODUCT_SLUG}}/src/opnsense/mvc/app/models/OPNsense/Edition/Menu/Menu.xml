@@ -1,5 +1,6 @@
 <menu>
     <Edition VisibleName="{{PRODUCT_NAME}}" order="5" cssClass="fa fa-shield">
+        <App VisibleName="Dashboard and menu" order="5" url="/ui/edition/app" cssClass="fa fa-dashboard fa-fw"/>
         <Overview order="10" url="/ui/edition/" cssClass="fa fa-tachometer fa-fw">
             <Any url="/ui/edition/*" visibility="hidden"/>
         </Overview>

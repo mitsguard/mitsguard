@@ -37,6 +37,7 @@ class UpdateController extends ApiControllerBase
         if (!$this->request->isPost()) {
             return ['status' => 'failed', 'message' => 'POST required'];
         }
+        $this->throwReadOnly();
         $this->getLogger('audit')->notice(sprintf('[Edition] User %s started an edition update', $this->getUserName()));
         (new Backend())->configdRun('edition update install');
         return ['status' => 'ok'];

@@ -228,6 +228,10 @@ try {
         'applied_at' => time(),
         'ids_rulesets' => $wanted,
     ]));
+    /* also when the person left the setup guide while this was running */
+    $setup = new \OPNsense\Edition\Setup();
+    $setup->protection = 'done';
+    save_model($setup);
     finish('done', $profile['name'] . ' profile applied.');
 } catch (\Throwable $e) {
     syslog(LOG_ERR, 'edition apply_profile: ' . $e->getMessage());

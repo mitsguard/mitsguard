@@ -25,7 +25,7 @@ To change it, log in on the console and choose **1) Assign interfaces**.
 Import the disk and boot. On the **first boot** of a VM image:
 
 - the disk grows to fill the virtual disk, and
-- a **unique root password** is created and printed on the VM console.
+- a **unique root password** is created and shown on the VM console, right above the login prompt, when startup has finished.
   It keeps appearing on the console at each boot until you change it.
 
 ### Proxmox VE (`.qcow2`)
@@ -97,10 +97,13 @@ and **set a strong root password** when asked. Remove the ISO and reboot.
 
 1. Connect a computer to the **LAN** port/network. It gets an address by DHCP.
 2. Browse to **https://192.168.1.1** and accept the self-signed certificate once.
-3. Log in as `root` with your password and finish the setup wizard.
-4. Open **{{PRODUCT_NAME}} > Overview**: change anything marked with a warning and
-   apply a **security profile** (Home, Office, School or Strict).
-5. Go to **{{PRODUCT_NAME}} > Updates**, press **Check for updates**, then **Update now**.
+3. Log in as `root`. If the firewall still has its first password, it asks you to choose
+   your own before anything else opens.
+4. The **setup guide** opens. It asks everything first and changes nothing until you press
+   **Start** at the end. You can leave it and come back.
+5. Go to **System > Updates** and press **Update now**.
+
+The [user guide](USER-GUIDE.md) explains every page.
 
 ## Updating from 1.0.0
 
@@ -108,8 +111,9 @@ Version 1.0.0 has no update button. Add it once: log in as `root` on the console
 **8) Shell** and run these two lines. Your settings stay as they are.
 
 ```sh
-fetch -o - {{GITHUB_URL}}/raw/v1.0.1/updates/{{PRODUCT_SLUG}}-1.0.1.tar.gz | tar -xzf - -C /usr/local
+fetch -o - {{GITHUB_URL}}/raw/v1.1.0/updates/{{PRODUCT_SLUG}}-1.1.0.tar.gz | tar -xzf - -C /usr/local
 /usr/local/opnsense/scripts/OPNsense/Edition/update.sh install
 ```
 
-Then reload the web GUI. From now on use **{{PRODUCT_NAME}} > Updates**.
+Then reload the web GUI. From now on use **System > Updates**.
+Restart the firewall once, so the new start screen is active too.

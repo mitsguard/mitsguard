@@ -5,6 +5,9 @@
 # actually runs on, so they do not fail at every boot. Works offline.
 # Reinstall any of them later under System > Firmware > Plugins.
 
+# The network is up now: refresh the text above the console login prompt.
+/usr/local/etc/rc.syshook.d/early/05-edition screen
+
 MARKER=/usr/local/etc/edition/guest-tools-done
 [ -f "$MARKER" ] && exit 0
 
