@@ -1,7 +1,7 @@
 FORMAT=1
-VERSION=1.0.1
+VERSION=1.1.0
 OPNSENSE=26.7
-FILE=mitsguard-1.0.1.tar.gz
-SIZE=29586
-SHA256=3c7db06df9be6d5c461da242c3a56cab5f7f835ab9653435f566d766a5d1f990
-NOTES=One button now updates MITSGuard and OPNsense together.
+FILE=mitsguard-1.1.0.tar.gz
+SIZE=135890
+SHA256=986b324b1998e20678ad6c50a6d181d7db5292b9cbf4efaf32eb9f1b700fa658
+NOTES=New web interface, setup guide, gaming page and forced first password.
