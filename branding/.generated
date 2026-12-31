@@ -43,6 +43,7 @@ plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/progress.sh
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/status.php
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/update.sh
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/upnp.php
+plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/wan_leftovers.php
 plugin/os-mitsguard/src/opnsense/service/conf/actions.d/actions_edition.conf
 plugin/os-mitsguard/src/share/edition/boot/90-edition
 plugin/os-mitsguard/src/share/edition/boot/gfx-mitsguard.lua

@@ -192,7 +192,9 @@ class SetupController extends ApiControllerBase
         }
         $this->throwReadOnly();
         /* the same delayed reload as OPNsense's own wizard: this answer is sent first */
-        (new Backend())->configdRun('service reload delay', true);
+        $backend = new Backend();
+        $backend->configdRun('edition wan.leftovers');
+        $backend->configdRun('service reload delay', true);
         return ['result' => 'started'];
     }
 
