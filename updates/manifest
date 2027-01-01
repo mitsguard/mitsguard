@@ -1,7 +1,7 @@
 FORMAT=1
-VERSION=1.1.0
+VERSION=1.2.0
 OPNSENSE=26.7
-FILE=mitsguard-1.1.0.tar.gz
-SIZE=135890
-SHA256=986b324b1998e20678ad6c50a6d181d7db5292b9cbf4efaf32eb9f1b700fa658
-NOTES=New web interface, setup guide, gaming page and forced first password.
+FILE=mitsguard-1.2.0.tar.gz
+SIZE=168389
+SHA256=2c575b50aa243b1b537ddcacba1cd9a62ecf868f498e6ea0aae21f15eb314f8d
+NOTES=Several protection levels at once, rule tester, block from Traffic, email reports and alerts, certificates, network types, full menu, new layout.
