@@ -46,5 +46,6 @@ The firewall never checks for {{PRODUCT_NAME}} updates by itself.
 Cloudflare. We add no cookies, analytics or trackers. Hostinger and Cloudflare
 process connection data (such as IP addresses) to deliver and protect the site.
 Fonts load from Google Fonts, so Google also sees your visitors' IP addresses.
+The page asks GitHub for the newest version number and download links, so GitHub sees them too.
 
 Questions: {{SECURITY_EMAIL}}

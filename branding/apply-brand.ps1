@@ -190,7 +190,7 @@ foreach ($name in $logoMap.Keys) {
 # Cloudflare and browsers keep files for a week. A ?v= with the file's hash makes them fetch a changed file at once.
 $indexPath = Join-Path $RepoRoot 'website\index.html'
 $html = [IO.File]::ReadAllText($indexPath, $Utf8)
-foreach ($asset in 'site.css', 'dashboard.png') {
+foreach ($asset in 'site.css', 'release.js', 'dashboard.png') {
     $v = (Get-FileHash -LiteralPath (Join-Path $RepoRoot "website\assets\$asset") -Algorithm SHA256).Hash.Substring(0, 8).ToLower()
     $html = $html.Replace("""assets/$asset""", """assets/${asset}?v=$v""")
 }

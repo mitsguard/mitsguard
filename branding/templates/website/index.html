@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<script src="assets/release.js" defer></script>
 </head>
 <body>
 
@@ -148,7 +149,7 @@
   <div class="wrap">
     <h2>A guide for every page</h2>
     <p class="lead">A setup guide in the firewall asks a few questions and switches everything on. These guides explain the rest in plain words, step by step.</p>
-    <div class="profiles">
+    <div class="profiles guides">
       <div class="profile"><h3>User guide</h3><p>Every section of the firewall: what it does, and how to set it up and look after it.</p><a class="more" href="{{GITHUB_URL}}/blob/main/docs/USER-GUIDE.md">Read the user guide</a></div>
       <div class="profile"><h3>User guide as PDF</h3><p>The same guide with pictures, to print or keep offline.</p><a class="more" href="{{GITHUB_URL}}/blob/main/docs/USER-GUIDE.pdf">Open the PDF</a></div>
       <div class="profile"><h3>Install guide</h3><p>Exact steps for Proxmox, VMware, VirtualBox, Hyper-V, KVM and a real PC.</p><a class="more" href="{{GITHUB_URL}}/blob/main/docs/INSTALL.md">Read the install guide</a></div>
@@ -160,7 +161,7 @@
 <section class="band tint" id="profiles">
   <div class="wrap">
     <h2>Protection in one click</h2>
-    <p class="lead">Choose a protection level in the setup guide or later under Security Profiles. Intrusion prevention, DNS filtering and community blocklists are set up together. The security dashboard also scores your setup and links every open item to the setting that fixes it.</p>
+    <p class="lead">Choose one protection level, or several together, in the setup guide or later under Security Profiles. Intrusion prevention, DNS filtering and community blocklists are set up together. The security dashboard also scores your setup and links every open item to the setting that fixes it.</p>
     <div class="profiles">
       <div class="profile"><h3>Home</h3><p>Blocks malware, botnets, phishing and known attackers, plus ads and trackers for every device. Low risk of breaking anything.</p></div>
       <div class="profile"><h3>Gaming</h3><p>The protection of Home with lighter checks, so games and voice chat stay fast. Works with the Gaming page for open NAT.</p></div>
@@ -203,23 +204,27 @@
 <section class="band" id="download">
   <div class="wrap">
     <h2>Download</h2>
+    <p class="release" id="release" aria-live="polite"><a href="{{GITHUB_URL}}/releases/latest">See the latest release</a></p>
     <p class="lead">Pick the file for your platform. Every format contains the same {{PRODUCT_NAME}} system. New here? Read the <a href="{{GITHUB_URL}}/blob/main/docs/USER-GUIDE.pdf">user guide</a>.</p>
     <div class="scroll">
       <table class="stack">
         <thead><tr><th>Platform</th><th>File</th><th>How to use it</th></tr></thead>
         <tbody>
-          <tr><td data-l="Platform">VMware ESXi, Workstation, VirtualBox</td><td data-l="File"><code>.ova</code></td><td data-l="How">Import the appliance. Adapter 1 is LAN, adapter 2 is WAN.</td></tr>
-          <tr><td data-l="Platform">Proxmox VE, KVM, OpenStack, Nutanix</td><td data-l="File"><code>.qcow2</code></td><td data-l="How">Import as the VM's disk, then boot.</td></tr>
-          <tr><td data-l="Platform">Microsoft Hyper-V</td><td data-l="File"><code>.vhdx.xz</code></td><td data-l="How">Unpack, create a Generation 1 VM, attach the disk.</td></tr>
-          <tr><td data-l="Platform">XCP-ng, XenServer</td><td data-l="File"><code>.vhd.xz</code></td><td data-l="How">Unpack and import the disk, or use the ISO.</td></tr>
-          <tr><td data-l="Platform">VMware (manual)</td><td data-l="File"><code>.vmdk</code></td><td data-l="How">Attach to a new FreeBSD 64-bit VM.</td></tr>
-          <tr><td data-l="Platform">Any hypervisor or server</td><td data-l="File"><code>.iso.xz</code></td><td data-l="How">Unpack, boot the ISO and run the installer.</td></tr>
-          <tr><td data-l="Platform">Mini-PC or server</td><td data-l="File"><code>-usb.img.xz</code></td><td data-l="How">Write to a USB stick with balenaEtcher or Rufus, boot, install.</td></tr>
-          <tr><td data-l="Platform">Headless appliance</td><td data-l="File"><code>-serial.img.xz</code></td><td data-l="How">Same as USB, with a serial console (115200 baud).</td></tr>
+          <tr><td data-l="Platform">VMware ESXi, Workstation, VirtualBox</td><td data-l="File"><code data-ext=".ova">.ova</code></td><td data-l="How">Import the appliance. Adapter 1 is LAN, adapter 2 is WAN.</td></tr>
+          <tr><td data-l="Platform">Proxmox VE, KVM, OpenStack, Nutanix</td><td data-l="File"><code data-ext=".qcow2">.qcow2</code></td><td data-l="How">Import as the VM's disk, then boot.</td></tr>
+          <tr><td data-l="Platform">Microsoft Hyper-V</td><td data-l="File"><code data-ext=".vhdx.xz">.vhdx.xz</code></td><td data-l="How">Unpack, create a Generation 1 VM, attach the disk.</td></tr>
+          <tr><td data-l="Platform">XCP-ng, XenServer</td><td data-l="File"><code data-ext=".vhd.xz">.vhd.xz</code></td><td data-l="How">Unpack and import the disk, or use the ISO.</td></tr>
+          <tr><td data-l="Platform">VMware (manual)</td><td data-l="File"><code data-ext=".vmdk">.vmdk</code></td><td data-l="How">Attach to a new FreeBSD 64-bit VM.</td></tr>
+          <tr><td data-l="Platform">Any hypervisor or server</td><td data-l="File"><code data-ext=".iso.xz">.iso.xz</code></td><td data-l="How">Unpack, boot the ISO and run the installer.</td></tr>
+          <tr><td data-l="Platform">Mini-PC or server</td><td data-l="File"><code data-ext="-usb.img.xz">-usb.img.xz</code></td><td data-l="How">Write to a USB stick with balenaEtcher or Rufus, boot, install.</td></tr>
+          <tr><td data-l="Platform">Headless appliance</td><td data-l="File"><code data-ext="-serial.img.xz">-serial.img.xz</code></td><td data-l="How">Same as USB, with a serial console (115200 baud).</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="verify">Check your download: <code>sha256sum -c SHA256SUMS</code> and <code>gh attestation verify &lt;file&gt; --repo {{GITHUB_REPO}}</code></p>
+    <div class="verify"><p>Check your download:</p>
+      <code>sha256sum -c SHA256SUMS</code>
+      <code>gh attestation verify &lt;file&gt; --repo {{GITHUB_REPO}}</code>
+    </div>
     <p><a class="btn solid" href="{{GITHUB_URL}}/releases/latest">All releases on GitHub</a></p>
   </div>
 </section>
