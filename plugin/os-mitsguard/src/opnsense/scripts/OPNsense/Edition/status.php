@@ -163,7 +163,7 @@ feature($features, 'protect', 'Wazuh SIEM agent', 'Sends firewall events to a Wa
 
 feature($features, 'connect', 'WireGuard VPN', 'Fast, modern VPN for staff and between offices.', '/ui/wireguard/general#instances', null, $wgOn);
 feature($features, 'connect', 'OpenVPN', 'Classic remote-access VPN with ready-made client files.', '/ui/openvpn/instances');
-feature($features, 'connect', 'IPsec site-to-site', 'Connect to other offices and to FortiGate, Sophos or cloud firewalls.', '/ui/ipsec/connections');
+feature($features, 'connect', 'IPsec site-to-site', 'Connect to other offices, also when they have a firewall of another brand.', '/ui/ipsec/connections');
 feature($features, 'connect', 'Tailscale zero-trust access', 'Remote access without opening ports, even behind CGNAT.', '/ui/tailscale/settings', $M . 'Tailscale');
 feature($features, 'connect', 'RADIUS server', 'Wi-Fi Enterprise (802.1X) and central logins for switches and VPN.', '/ui/freeradius/general/index', $M . 'Freeradius');
 feature($features, 'connect', 'Guest portal', 'Login page and vouchers for guest Wi-Fi.', '/ui/captiveportal', null, $cpOn);

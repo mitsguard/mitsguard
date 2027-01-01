@@ -50,6 +50,12 @@
             <pattern>api/edition/settings/*</pattern>
         </patterns>
     </page-edition-settings>
+    <page-edition-certificate>
+        <name>MITSGuard: Upload certificates, certificate of the web page</name>
+        <patterns>
+            <pattern>api/edition/certificate/*</pattern>
+        </patterns>
+    </page-edition-certificate>
     <page-edition-tester>
         <name>MITSGuard: Rule tester</name>
         <patterns>

@@ -15,6 +15,7 @@ CONTRIBUTING.md
 docs/BUILDING.md
 docs/COMPLIANCE.md
 docs/CONSOLE.md
+docs/FEATURES.md
 docs/HARDENING.md
 docs/INSTALL.md
 docs/PRIVACY.md
@@ -26,6 +27,7 @@ plugin/os-mitsguard/Makefile
 plugin/os-mitsguard/pkg-descr
 plugin/os-mitsguard/src/etc/rc.syshook.d/early/05-edition
 plugin/os-mitsguard/src/etc/rc.syshook.d/start/95-edition-guest
+plugin/os-mitsguard/src/opnsense/mvc/app/controllers/OPNsense/Edition/Api/CertificateController.php
 plugin/os-mitsguard/src/opnsense/mvc/app/controllers/OPNsense/Edition/Api/GamingController.php
 plugin/os-mitsguard/src/opnsense/mvc/app/controllers/OPNsense/Edition/Api/OverviewController.php
 plugin/os-mitsguard/src/opnsense/mvc/app/controllers/OPNsense/Edition/Api/ReportController.php

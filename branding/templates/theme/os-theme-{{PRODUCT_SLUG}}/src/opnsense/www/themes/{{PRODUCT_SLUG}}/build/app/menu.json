@@ -2,7 +2,8 @@
  {"name":"Dashboard","icon":"dash","items":[
   {"id":"dash","label":"Status","icon":"dash","native":true,"url":"/ui/edition/app"},
   {"id":"security","label":"Security","icon":"shield","native":true,"url":"/ui/edition/app"},
-  {"id":"netmap","label":"Network overview","icon":"net","native":true,"url":"/ui/edition/app","needs":"/api/interfaces/overview/interfaces_info"}]},
+  {"id":"netmap","label":"Network overview","icon":"net","native":true,"url":"/ui/edition/app","needs":"/api/interfaces/overview/interfaces_info"},
+  {"id":"devices","label":"Devices","icon":"host","url":"/ui/hostdiscovery/settings#hosts","also":["/ui/hostdiscovery"]}]},
  {"name":"Network","icon":"net","items":[
   {"id":"interfaces","label":"Interfaces","icon":"net","url":"/ui/interfaces/assignment","native":true},
   {"id":"vlan","label":"VLAN","icon":"group","url":"/ui/interfaces/vlan","native":true},
@@ -12,7 +13,10 @@
   {"id":"dns","label":"DNS","icon":"globe","url":"/ui/unbound/general","native":true},
   {"id":"dhcp","label":"DHCP server","icon":"host","url":"/ui/dnsmasq/settings","native":true},
   {"id":"shaper","label":"Traffic shaping","icon":"chart","url":"/ui/trafficshaper","native":true},
-  {"id":"gaming","label":"Gaming","icon":"game","native":true,"url":"/ui/edition/app","needs":"/api/edition/gaming/get"}]},
+  {"id":"gaming","label":"Gaming","icon":"game","native":true,"url":"/ui/edition/app","needs":"/api/edition/gaming/get"},
+  {"id":"dynroute","label":"Dynamic routing (OSPF, BGP)","icon":"route","url":"/ui/quagga/general/index","also":["/ui/quagga"],"mod":"Quagga"},
+  {"id":"ddns","label":"Dynamic DNS","icon":"globe","url":"/ui/dyndns/","also":["/ui/dyndns"],"mod":"DynDNS"},
+  {"id":"tools","label":"Test tools","icon":"search","url":"/ui/diagnostics/ping","also":["/ui/diagnostics/traceroute", "/ui/diagnostics/portprobe", "/ui/diagnostics/dns_diagnostics", "/ui/diagnostics/interface/arp", "/ui/diagnostics/interface/ndp", "/ui/diagnostics/interface/netstat"]}]},
  {"name":"Policy & Objects","icon":"policy","items":[
   {"id":"policies","label":"Firewall policies","icon":"policy","url":"/ui/firewall/filter","native":true},
   {"id":"dnat","label":"Port forwards","icon":"nat","url":"/ui/firewall/d_nat","native":true},
@@ -29,27 +33,41 @@
   {"id":"dnsfilter","label":"DNS filter","icon":"filter","url":"/ui/unbound/dnsbl/index","native":true},
   {"id":"crowdsec","label":"Known attackers","icon":"user","url":"/ui/crowdsec/general/index","native":true},
   {"id":"webfilter","label":"Web filter","icon":"globe","url":"/ui/proxy","native":true},
-  {"id":"av","label":"Antivirus","icon":"bug","url":"/ui/clamav/general/index","native":true}]},
+  {"id":"av","label":"Antivirus","icon":"bug","url":"/ui/clamav/general/index","native":true},
+  {"id":"proxyrev","label":"Reverse proxy (HAProxy)","icon":"app","url":"/ui/haproxy","also":["/ui/haproxy"],"mod":"HAProxy"},
+  {"id":"mailgw","label":"Mail gateway (Postfix)","icon":"lock","url":"/ui/postfix/general/index","also":["/ui/postfix", "/ui/rspamd"],"mod":"Postfix"}]},
  {"name":"VPN","icon":"vpn","items":[
   {"id":"vpn","label":"Overview","icon":"dash","native":true,"url":"/ui/edition/app","needs":"/api/wireguard/service/show"},
   {"id":"wg","label":"WireGuard","icon":"vpn","url":"/ui/wireguard/general","native":true},
   {"id":"ipsec","label":"IPsec","icon":"vpn","url":"/ui/ipsec/connections","native":true},
   {"id":"ovpn","label":"OpenVPN (SSL VPN)","icon":"vpn","url":"/ui/openvpn/instances","native":true},
   {"id":"tailscale","label":"Tailscale","icon":"vpn","url":"/ui/tailscale/settings","native":true}]},
+ {"name":"Users & Authentication","icon":"user","items":[
+  {"id":"users","label":"Users and groups","icon":"user","url":"/ui/auth/user","native":true},
+  {"id":"authsrv","label":"Login servers (LDAP, RADIUS)","icon":"svc","url":"/system_authservers.php","also":["/diag_authentication.php"]},
+  {"id":"portal","label":"Guest login (portal)","icon":"globe","url":"/ui/captiveportal","also":["/ui/captiveportal"],"mod":"CaptivePortal"},
+  {"id":"radius","label":"RADIUS server","icon":"svc","url":"/ui/freeradius/general/index","also":["/ui/freeradius"],"mod":"Freeradius"}]},
  {"name":"Logs & Reports","icon":"log","items":[
   {"id":"traffic","label":"Traffic","icon":"chart","url":"/ui/diagnostics/traffic","native":true},
+  {"id":"ntopng","label":"Traffic analysis (ntopng)","icon":"chart","url":"/ui/ntopng/general/index","also":["/ui/ntopng"],"mod":"Ntopng"},
   {"id":"mailreport","label":"Reports and alerts","icon":"bell","url":"/ui/edition/#reports","native":true,"needs":"/api/edition/report/get"},
   {"id":"logs","label":"Forward traffic","icon":"log","url":"/ui/diagnostics/firewall/log","native":true},
   {"id":"states","label":"Open connections","icon":"range","url":"/ui/diagnostics/firewall/states","native":true},
   {"id":"secevents","label":"Security events","icon":"shield","url":"/ui/ids#alerts","native":true},
   {"id":"dnslog","label":"DNS report","icon":"globe","url":"/ui/unbound/overview","native":true},
-  {"id":"sysevents","label":"System events","icon":"cog","url":"/ui/diagnostics/log/core/system","native":true}]},
+  {"id":"sysevents","label":"System events","icon":"cog","url":"/ui/diagnostics/log/core/system","native":true},
+  {"id":"capture","label":"Packet capture","icon":"bug","url":"/ui/diagnostics/packet_capture"},
+  {"id":"health","label":"System health","icon":"chart","url":"/ui/diagnostics/systemhealth"},
+  {"id":"logset","label":"Log settings","icon":"cog","url":"/ui/syslog"}]},
  {"name":"System","icon":"cog","items":[
-  {"id":"users","label":"Users and groups","icon":"user","url":"/ui/auth/user","native":true},
   {"id":"settings","label":"Settings","icon":"cog","url":"/system_general.php","native":true,"needs":"/api/edition/settings/get"},
   {"id":"certs","label":"Certificates","icon":"cert","url":"/ui/trust/cert","native":true},
   {"id":"plugins","label":"Plugins","icon":"app","url":"/ui/core/firmware#plugins","native":true},
   {"id":"firmware","label":"Updates","icon":"refresh","url":"/ui/edition/#updates","native":true,"needs":"/api/edition/update/check"},
   {"id":"backup","label":"Backup and restore","icon":"disk","url":"/diag_backup.php","native":true,"needs":"/api/core/backup/backups/this"},
-  {"id":"history","label":"Change history","icon":"clock","url":"/ui/core/backup/history/this","native":true}]}
+  {"id":"history","label":"Change history","icon":"clock","url":"/ui/core/backup/history/this","native":true},
+  {"id":"ha","label":"High availability","icon":"copy","url":"/ui/core/hasync","also":["/ui/core/hasync_status"]},
+  {"id":"cron","label":"Automation","icon":"clock","url":"/ui/cron"},
+  {"id":"monit","label":"Service monitor","icon":"dash","url":"/ui/monit","also":["/ui/monit"]},
+  {"id":"snmp","label":"SNMP","icon":"net","url":"/ui/netsnmp/general/index","also":["/ui/netsnmp"],"mod":"Netsnmp"}]}
 ]

@@ -123,6 +123,9 @@ html.ed-embedded, .ed-embedded body { background: #F7F7F7 !important; }
 .ed-embedded h1, .ed-embedded h2, .ed-embedded h3, .ed-embedded .bootstrap-select .btn { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif !important; }
 html.ed-embedded, .ed-embedded body { background: #F2F4F6 !important; color: #1F242B; font-size: 13px; }
 .ed-embedded .page-content-head { display: none !important; }
+/* OPNsense calculates the height of these lists from its footer, which is not shown here */
+.ed-embedded .treewidget { height: auto !important; max-height: none !important; min-height: 120px; }
+.ed-embedded .page-content, .ed-embedded .page-content-main { background: transparent !important; }
 .ed-embedded .page-content-main { padding: 12px 20px 30px !important; margin: 0 !important; }
 .ed-embedded .page-content-main > .container-fluid { padding: 0 !important; }
 .ed-embedded .content-box, .ed-embedded .tab-content.content-box, .ed-embedded .panel, .ed-embedded .widget {
@@ -153,3 +156,50 @@ html.ed-embedded, .ed-embedded body { background: #F2F4F6 !important; color: #1F
 .ed-embedded .pagination > li > a, .ed-embedded .tabulator-page { color: #46505C; }
 .ed-embedded .text-danger, .ed-embedded .fa-toggle-off, .ed-embedded .fa-toggle-on { color: #5D6673 !important; }
 .ed-embedded .fa-toggle-on { color: #0A8A2A !important; }
+
+/* Embedded pages: the same sizes as the layout system of app.css */
+html.ed-embedded, .ed-embedded body { overflow-x: hidden !important; }
+.ed-embedded body { font-size: 14px !important; line-height: 20px; }
+.ed-embedded .page-content-main { padding: 16px 24px 24px !important; }
+.ed-embedded .page-content-main > .container-fluid > .row { margin-left: 0 !important; margin-right: 0 !important; }
+.ed-embedded .page-content-main > .container-fluid > .row > [class*="col-"], .ed-embedded .page-content-main > .container-fluid > .row > section { padding-left: 0 !important; padding-right: 0 !important; }
+.ed-embedded .btn, .ed-embedded .bootstrap-select > .btn { min-height: 36px; font-size: 14px; line-height: 20px; }
+.ed-embedded .btn-xs, .ed-embedded td .btn-xs { min-height: 28px; font-size: 13px; }
+.ed-embedded .form-control, .ed-embedded input[type=text], .ed-embedded input[type=password], .ed-embedded input[type=number], .ed-embedded select { min-height: 36px; font-size: 14px; max-width: 100%; }
+.ed-embedded textarea { font-size: 14px; max-width: 100%; }
+.ed-embedded .table > tbody > tr > td, .ed-embedded .table > tbody > tr > th, .ed-embedded .table > thead > tr > th { height: 40px; padding: 5px 16px !important; font-size: 14px; }
+.ed-embedded .table > tbody > tr > td { overflow-wrap: break-word; }
+.ed-embedded form .table > colgroup > col:first-child, .ed-embedded td[style*="width:22%"], .ed-embedded td[style*="width: 22%"] { width: 220px !important; }
+.ed-embedded .nav-tabs > li > a, .ed-embedded .nav-tabs > li > a:hover { padding: 8px 16px !important; }
+.ed-embedded .tabulator-row { min-height: 40px; }
+.ed-embedded .tabulator-row .tabulator-cell { padding-top: 9px; padding-bottom: 9px; }
+.ed-embedded .modal-dialog { max-width: calc(100vw - 32px); }
+.ed-embedded .modal-body { overflow-x: auto; }
+.ed-embedded pre, .ed-embedded code { overflow-wrap: anywhere; white-space: pre-wrap; }
+.ed-embedded .table-responsive { border: 0; }
+@media (max-width: 1199px) {
+  .ed-embedded .page-content-main .row { margin-left: 0 !important; margin-right: 0 !important; }
+  .ed-embedded .page-content-main .row > [class*="col-"] { max-width: 100%; }
+  .ed-embedded .content-box:has(> table), .ed-embedded .tab-pane:has(> table), .ed-embedded section:has(> table), .ed-embedded div[class*="col-"]:has(> table) { overflow-x: auto; }
+  .ed-embedded .vertical-center, .ed-embedded .h-100 { max-width: 100%; white-space: normal; flex-wrap: wrap; }
+}
+@media (max-width: 767px) {
+  .ed-embedded #filter-value, .ed-embedded td input, .ed-embedded td select { max-width: 100%; }
+  .ed-embedded .filters-wrap, .ed-embedded .filters-bar { flex-wrap: wrap; }
+  .ed-embedded .filters-wrap > * { flex: 1 1 100%; max-width: 100%; }
+  .ed-embedded .page-content-main { padding: 16px !important; }
+  .ed-embedded .btn, .ed-embedded .bootstrap-select > .btn, .ed-embedded .form-control, .ed-embedded input[type=text], .ed-embedded input[type=password], .ed-embedded input[type=number], .ed-embedded select { min-height: 44px; }
+  .ed-embedded .btn-xs, .ed-embedded td .btn-xs { min-height: 44px; min-width: 44px; }
+  .ed-embedded .form-control, .ed-embedded input, .ed-embedded select, .ed-embedded textarea { font-size: 16px !important; }
+  .ed-embedded .bootstrap-select, .ed-embedded form .form-control, .ed-embedded form input[type=text], .ed-embedded form input[type=password], .ed-embedded form textarea, .ed-embedded .tokenize { width: 100% !important; max-width: 100% !important; }
+  .ed-embedded form .table, .ed-embedded form .table > tbody, .ed-embedded form .table > thead, .ed-embedded form .table > tbody > tr, .ed-embedded form .table > thead > tr { display: block; width: 100% !important; }
+  .ed-embedded form .table > tbody.collapsible[style*="none"], .ed-embedded form .table > tbody > tr[style*="none"] { display: none !important; }
+  .ed-embedded form .table > tbody > tr > td, .ed-embedded form .table > thead > tr > th { display: block; width: 100% !important; height: auto; border-top: 0 !important; padding: 4px 16px !important; }
+  .ed-embedded form .table > tbody > tr { border-top: 1px solid #EEF0F3; padding: 8px 0; }
+  .ed-embedded .nav-tabs { display: flex; overflow-x: auto; flex-wrap: nowrap; }
+  .ed-embedded .nav-tabs > li { flex: none; }
+  .ed-embedded .modal { padding: 0 !important; }
+  .ed-embedded .modal-dialog { margin: 0 !important; width: 100vw !important; max-width: none; min-height: 100vh; }
+  .ed-embedded .modal-content { min-height: 100vh; border-radius: 0 !important; }
+  .ed-embedded .bootgrid-header .actionBar, .ed-embedded .bootgrid-header .search { float: none; width: 100%; }
+}

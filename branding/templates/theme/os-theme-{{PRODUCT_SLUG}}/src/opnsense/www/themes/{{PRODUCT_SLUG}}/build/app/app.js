@@ -55,6 +55,8 @@ const href=i=>i.native?'#/'+i.id:frameUrl(i.url);
 /* the edition's own page for an OPNsense address, if there is one */
 const pageUrl=u=>{const i=allItems().find(x=>x.url===u&&u!=='/ui/edition/app');return i?href(i):frameUrl(u)};
 const allItems=()=>BOOT.menu.flatMap(g=>g.items.map(i=>({...i,group:g.name})));
+/* the menu entry an OPNsense page belongs to, also for its sister pages */
+const framed=u=>{const l=allItems().filter(i=>!i.native);return l.find(i=>i.url===u)||l.find(i=>i.url.split('#')[0]===u.split('#')[0])||l.find(i=>i.also?.some(p=>u.startsWith(p)))};
 const every=(sec,f)=>{const id=run;timers.push(setInterval(()=>{if(id===run&&!document.hidden)f()},sec*1000))};
 const stream=(url,f)=>{const s=new EventSource(url),id=run;sources.push(s);s.onmessage=e=>{if(id!==run)return s.close();try{f(JSON.parse(e.data))}catch{}};return s};
 
@@ -82,14 +84,20 @@ function firstPassword(){
   try{const r=await api('/api/edition/setup/password',{password:f.password.value,confirm:f.confirm.value});if(r.result==='saved'){BOOT.newpw=false;if(r.steps)BOOT.setup=r.steps;document.body.innerHTML='';if(BOOT.setup&&BOOT.setup.backup!=='done'&&location.hash!=='#/setup')location.hash='#/setup';else go();return}for(const[k,t]of Object.entries(r.validations||{'':'The password could not be saved.'}))err(k,plain(t))}
   catch(x){err('',x.message)}b.disabled=false;b.textContent='Save password'}
 }
+/* the menu: compact on tablets until somebody opens it, a drawer on phones */
+const MQ=[matchMedia('(max-width:767px)'),matchMedia('(max-width:1023px)')];
+const menuSize=()=>document.body.classList.toggle('mini',MQ[0].matches?false:MQ[1].matches?!store.get('wide',false):store.get('mini',false));
+const setMini=on=>{MQ[1].matches?store.set('wide',!on):store.set('mini',on);menuSize()};
+MQ.forEach(m=>m.addEventListener('change',()=>{document.body.classList.remove('side-open');menuSize()}));
+addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('side-open')});
 async function go(){
  if(BOOT.newpw&&!BOOT.readonly)return firstPassword();
  const id=++run;timers.forEach(clearInterval);timers=[];sources.forEach(s=>s.close());sources=[];/* a save that is still running goes on in the background */if(!saving)ctl.abort();ctl=new AbortController();$('.panel')?.remove();
  const p=location.hash.slice(2)||'dash';
  if(p.startsWith('p/')){route='p';arg=p.slice(1).replace('~','#')}else[route,arg='']=p.split('/');
- const f=route==='p'&&allItems().find(i=>!i.native&&i.url===arg);
+ const f=route==='p'&&framed(arg);
  nav=f?f.id:PARENT[route]||route;
- document.body.classList.toggle('mini',store.get('mini',false));document.body.classList.remove('side-open');
+ menuSize();document.body.classList.remove('side-open');
  if(!$('main')){document.body.innerHTML=out(shell());notices()}
  $('.side').innerHTML=out(sidebar());closeDrops();
  const m=$('main');
@@ -108,10 +116,11 @@ const errorBox=e=>e.status===404?h`<div class="err">This page needs a plugin tha
 pages.p=a=>h`<div class="frame"><div class="fh" id="fh"><a href="#/advanced">Advanced settings</a></div><iframe title="Settings page" src="${/^\/(?![\/\\])/.test(a)?a:'/ui/core/dashboard'}"></iframe></div>`;
 /* the name of the page above it, and its sister pages as tabs */
 async function frameHead(u){const e=$('#fh'),t=await getTree().catch(()=>[]);if(!e||!e.isConnected)return;const x=t.find(p=>p.url===u)||t.find(p=>p.url.split('#')[0]===u.split('#')[0]);if(!x){e.innerHTML=out(h`<a href="#/advanced">Advanced settings</a>`);return}
- const up=x.path.slice(0,-1).join('|'),l=x.path.length>2?t.filter(p=>p.path.length===x.path.length&&p.path.slice(0,-1).join('|')===up):[],tabs=advLinks(l),here=x.url.split('#')[0];
- e.innerHTML=out(h`<div><a href="#/advanced">Advanced settings</a><i>›</i>${advName(x.path[0])}${x.path.slice(1).map(p=>h`<i>›</i>${p}`)}</div><h1>${x.path.length>2?(/^(Settings|Diagnostics)$/.test(x.path.slice(1,-1).join())?x.path[0]+' '+x.path[1].toLowerCase():x.path.slice(1,-1).join(' ')):x.path.at(-1)}</h1>${tabs.length>1&&h`<nav class="tabs">${tabs.map(([k,n])=>h`<a href="${frameUrl(k)}" class="${(k===x.url||k===here)&&'on'}">${n.split(', ').at(-1)}</a>`)}</nav>`}`)}
+ const up=x.path.slice(0,-1).join('|'),l=x.path.length>2?t.filter(p=>p.path.length===x.path.length&&p.path.slice(0,-1).join('|')===up):[],tabs=advLinks(l),here=x.url.split('#')[0],me=framed(u);
+ const crumb=h`<div>${me?h`${me.group}<i>›</i>${me.label}`:h`<a href="#/advanced">Advanced settings</a><i>›</i>${advName(x.path[0])}${x.path.slice(1).map(p=>h`<i>›</i>${p}`)}`}</div>`;
+ e.innerHTML=out(h`<h1>${me?me.label:x.path.length>2?(/^(Settings|Diagnostics)$/.test(x.path.slice(1,-1).join())?x.path[0]+' '+x.path[1].toLowerCase():x.path.slice(1,-1).join(' ')):x.path.at(-1)}</h1>${crumb}${tabs.length>1&&h`<nav class="tabs">${tabs.map(([k,n])=>h`<a href="${frameUrl(k)}" class="${(k===x.url||k===here)&&'on'}">${n.split(', ').at(-1)}</a>`)}</nav>`}`)}
 after.p=()=>{const f=$('iframe');f.onload=()=>{let u;try{const l=f.contentWindow.location;u=l.pathname+l.search+l.hash;if(l.pathname.startsWith('/ui/edition/app')){f.contentWindow.location.replace('about:blank');location.hash=l.hash||'#/dash';return}}catch{return}
-  if(u==='about:blank'||u==='blank')return;frameHead(u);const n=frameUrl(u);if(n!==location.hash){hist=n;history.replaceState(null,'',n);const i=allItems().find(x=>!x.native&&x.url===u);if(i&&i.id!==nav){nav=i.id;$('.side').innerHTML=out(sidebar())}hist=null}}};
+  if(u==='about:blank'||u==='blank')return;frameHead(u);const n=frameUrl(u);if(n!==location.hash){hist=n;history.replaceState(null,'',n);const i=framed(u);if(i&&i.id!==nav){nav=i.id;$('.side').innerHTML=out(sidebar())}hist=null}}};
 pages.none=()=>h`${ph('Page not found')}<a href="#/dash">Go to the dashboard</a>`;
 
 /* every page of OPNsense that this user may open */
@@ -156,8 +165,9 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{
  const T=q=>e.target.closest?.(q);
- if(T('[data-mini]')){if(innerWidth<=760)document.body.classList.toggle('side-open');else{store.set('mini',!store.get('mini',false));document.body.classList.toggle('mini',store.get('mini',false))}return}
- const g=T('.grp>button');if(g){if(document.body.classList.contains('mini')){store.set('mini',false);document.body.classList.remove('mini');g.parentNode.classList.add('open')}else g.parentNode.classList.toggle('open');g.setAttribute('aria-expanded',g.parentNode.classList.contains('open'));return}
+ if(T('[data-mini]')){if(innerWidth<768)document.body.classList.toggle('side-open');else setMini(!document.body.classList.contains('mini'));return}
+ if(document.body.classList.contains('side-open')&&!T('.side')){document.body.classList.remove('side-open');return}
+ const g=T('.grp>button');if(g){if(document.body.classList.contains('mini')){setMini(false);g.parentNode.classList.add('open')}else g.parentNode.classList.toggle('open');g.setAttribute('aria-expanded',g.parentNode.classList.contains('open'));return}
  if(T('[data-again]')){go();return}
  const d=T('[data-drop]');const was=d&&$('.drop',d.parentNode);closeDrops();if(d&&!was)d.insertAdjacentHTML('afterend',out(h`<div class="drop">${DROPS[d.dataset.drop]()}</div>`));
 });

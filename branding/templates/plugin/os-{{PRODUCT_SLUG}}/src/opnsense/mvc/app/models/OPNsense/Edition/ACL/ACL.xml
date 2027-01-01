@@ -50,6 +50,12 @@
             <pattern>api/edition/settings/*</pattern>
         </patterns>
     </page-edition-settings>
+    <page-edition-certificate>
+        <name>{{PRODUCT_NAME}}: Upload certificates, certificate of the web page</name>
+        <patterns>
+            <pattern>api/edition/certificate/*</pattern>
+        </patterns>
+    </page-edition-certificate>
     <page-edition-tester>
         <name>{{PRODUCT_NAME}}: Rule tester</name>
         <patterns>

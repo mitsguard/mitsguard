@@ -22,6 +22,8 @@ const ago=s=>{if(s<90)return Math.round(s)+' s';if(s<5400)return Math.round(s/60
 const uptime=t=>{const m=/(?:(\d+) days?,? *)?(\d+):(\d+)/.exec(t||'');return m?[m[1]&&m[1]+' days',+m[2]&&+m[2]+' h',+m[3]+' min'].filter(Boolean).slice(0,2).join(' '):t};
 const most=(l,key,n=5)=>{const c={};l.forEach(x=>{const k=key(x);if(k)c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n)};
 const link=(u,t)=>h`<a href="${pageUrl(u)}">${t}</a>`;
+/* while plugins are installed, the firewall can answer with an empty status */
+const edStatus=async()=>{const s=await api('/api/edition/overview/status');if(!s?.profiles||!s.checks)throw new ApiError(200,{errorMessage:'The firewall is busy. Try again in a moment.'});return s};
 const can=u=>allItems().some(i=>i.url===u);
 
 /* ---------- widgets: title, width, refresh seconds (0 = live stream), render(box) ---------- */
@@ -94,7 +96,7 @@ after.dash=()=>{
 /* ---------- security ---------- */
 pages.security=async()=>{
  const soft=p=>p.catch(e=>e.status===403||e.status===404?null:Promise.reject(e));
- const[s,log,ids,dns,cs]=await Promise.all([soft(api('/api/edition/overview/status')),soft(fwlog(5000)),soft(api('/api/ids/service/query_alerts',{rowCount:500,current:1})),soft(api('/api/unbound/overview/totals/8')),soft(api('/api/crowdsec/decisions/search',{rowCount:1,current:1}))]);
+ const[s,log,ids,dns,cs]=await Promise.all([soft(edStatus()),soft(fwlog(5000)),soft(api('/api/ids/service/query_alerts',{rowCount:500,current:1})),soft(api('/api/unbound/overview/totals/8')),soft(api('/api/crowdsec/decisions/search',{rowCount:1,current:1}))]);
  const b=(log||[]).filter(x=>x.action==='block'),al=ids?.rows||[],drop=al.filter(x=>x.alert_action==='blocked'||x.alert_action==='drop'),n=log?await names().catch(()=>({})):{};
  const lan=new Set((await ifaces().catch(()=>[])).filter(i=>!isWan(i)).map(i=>i.device)),out_=b.filter(x=>!lan.has(x.interface));
  /* blocked over time, 24 equal parts of the time that the log covers */
@@ -128,7 +130,7 @@ const showRun=p=>{const e=$('#pv');if(!e)return;e.innerHTML=out(p.steps?.length?
 /* start a level and follow it; resolves with the final state */
 async function applyLevel(id){const r=await api('/api/edition/overview/apply/'+id,{});if(r.status!=='ok')throw new ApiError(200,{errorMessage:r.message});await new Promise(r=>setTimeout(r,1500));return follow()}
 async function follow(){const my=run;for(;;){let p={state:'running'};try{p=await api('/api/edition/overview/progress')}catch(e){if(e.status===403)throw e}if(my!==run)return p;showRun(p);if(p.state!=='running')return p;await new Promise(r=>setTimeout(r,2500))}}
-pages.profiles=async()=>{const s=LVP=await api('/api/edition/overview/status'),c=id=>s.checks.find(x=>x.id===id)?.ok;
+pages.profiles=async()=>{const s=LVP=await edStatus(),c=id=>s.checks.find(x=>x.id===id)?.ok;
  return h`${ph('Protection level','Who uses this network? Choose one level or several. They set intrusion prevention, the DNS filter and blocking of known attackers.')}<div class="grid"><section class="card w8"><header>Level${s.applied&&h` ${tag('info','Now: '+(s.applied.name||s.applied.profile))}`}</header><div class="b">${levels(s.profiles,s.applied?.profile,s.items)}<div class="note">If a site stops working, allow it on the DNS filter page.</div></div><div class="ff"><span style="flex:1"></span>${btn('Switch on','ok','p','data-go '+(BOOT.readonly?'disabled':''))}</div></section>
  ${card('What is on now',rows(null,[['Intrusion prevention',c('ips'),'/ui/ids',s?.checks?.some(x=>x.id==='ips'&&/only detects/.test(JSON.stringify(x)))&&'Only log'],['DNS filter',c('dnsbl'),'/ui/unbound/dnsbl/index'],['Known attackers (CrowdSec)',c('crowdsec'),'/ui/crowdsec/general/index']].map(([n,o,u,w])=>[link(u,n),st(o?'good':w?'warn':'bad',o?'On':w||'Off')])),'w4')}</div>`};
 const pickLevel=(p,items,f)=>{const l=$$('[data-lv]');l.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.classList.toggle('on'));const on=lvNow();$('#lvx').innerHTML=out(included(p,on,items));f?.(on.join('-'))})},lvNow=()=>$$('[data-lv].on').map(b=>b.dataset.lv);

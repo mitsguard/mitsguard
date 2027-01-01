@@ -14,11 +14,12 @@ same as the menu on the left of the firewall's web page.
 7. [Policy & Objects](#7-policy--objects)
 8. [Security Profiles](#8-security-profiles)
 9. [VPN](#9-vpn)
-10. [Logs & Reports](#10-logs--reports)
-11. [System](#11-system)
-12. [Recipes: common jobs](#12-recipes-common-jobs)
-13. [Regular work](#13-regular-work)
-14. [When something does not work](#14-when-something-does-not-work)
+10. [Users & Authentication](#10-users--authentication)
+11. [Logs & Reports](#11-logs--reports)
+12. [System](#12-system)
+13. [Recipes: common jobs](#13-recipes-common-jobs)
+14. [Regular work](#14-regular-work)
+15. [When something does not work](#15-when-something-does-not-work)
 
 ---
 
@@ -115,6 +116,8 @@ back the original.
 
 **Network overview** draws your ports, networks and devices.
 
+**Devices** lists every device the firewall has seen, with its address, maker and when it was last seen.
+
 ## 6. Network
 
 ### Interfaces
@@ -173,6 +176,16 @@ For consoles and gaming PCs. Choose the devices, then:
 
 The box on the right tells you if your provider gives you a public address. Without one, no
 firewall can give you a fully open NAT.
+
+### Dynamic routing (OSPF, BGP)
+For larger networks: routes are exchanged with other routers by OSPF, BGP or RIP. Needs the FRR plugin, which is included.
+
+### Dynamic DNS
+Keeps a name such as `office.example.com` pointed at your internet address when your provider changes it. Needed if you
+connect from outside and have no fixed address. Press **+**, choose your DNS service, and enter its login and the name.
+
+### Test tools
+Ping, trace route, port probe and DNS lookup from the firewall, and the tables of known devices (ARP, NDP).
 
 ## 7. Policy & Objects
 
@@ -263,6 +276,13 @@ this firewall. Tell the people who use the network, and check the law in your co
 ### Antivirus
 Scans web downloads with ClamAV. Needs the web filter and about 1.5 GB of memory.
 
+### Reverse proxy (HAProxy)
+Publishes servers from your network under their own names, with certificates, and spreads the load over several servers.
+
+### Mail gateway (Postfix)
+Receives mail for your own mail server, filters spam and passes it on. Only needed if you run a mail server yourself.
+The spam filter is the Rspamd plugin. Ports stay closed until you create a policy for them.
+
 ## 9. VPN
 
 | VPN | Best for |
@@ -294,7 +314,44 @@ who may connect.
 ### Tailscale
 Needs a Tailscale account. Create an auth key there, paste it and save.
 
-## 10. Logs & Reports
+## 10. Users & Authentication
+
+### Users and groups
+Create one user for each person, and choose what they may do:
+
+| Role | May |
+|---|---|
+| VPN only | Connect from outside. Cannot open the firewall pages. |
+| Look only | See everything, change nothing |
+| Network team | Policies, addresses, network and VPN |
+| Administrator | Everything |
+
+For something in between, create your own group and switch on only the sections it needs.
+After saving a user you can create a **two-factor code** for them. The person scans it with an
+authenticator app. The firewall asks for the code only after you switch on a two-factor login server:
+
+1. *Advanced settings > System > Access, Servers*: add one with the type *Local + Timebased One Time Password*.
+2. Test it with *Advanced settings > System > Access, Tester*. The person types the code and the password together, as one text.
+3. *Advanced settings > System > Settings, Administration*: choose it under *Authentication*. Do this only after
+   the test worked for an administrator, or you lock yourself out.
+
+ *Login rules* sets password rules, the automatic
+logout, and company directories (LDAP, RADIUS).
+
+
+### Login servers (LDAP, RADIUS)
+Connect a Windows domain, LDAP or RADIUS, or add a two-factor server. The *Tester* tab checks a name and password
+before you rely on it.
+
+### RADIUS server
+Lets Wi-Fi access points and switches ask this firewall who may connect. Add the access point under *Clients* with a
+shared secret, then the people under *Users*. These are separate from the users of the firewall.
+
+### Guest login (portal)
+Visitors see a login page before they can use the internet. Create a zone for the guest network and, if you
+like, vouchers with a time limit.
+
+## 11. Logs & Reports
 
 - **Traffic**: speed now, and history for 1 hour, 24 hours or 7 days. Click a device or service to see only that. *Block* next to a device, address or service creates a policy that stops it, and closes its open connections. For a device you choose *Only the internet* or *Everything*. To undo it, delete that policy. The history must be switched on once.
 - **Forward traffic**: each connection, allowed or blocked. *Block* or *Allow* at the end of a line opens a ready policy.
@@ -320,36 +377,36 @@ The firewall can send you email, through your own mail server.
 For devices in the report, switch on the traffic history. For websites, switch on the DNS report. Both contain
 personal data: send reports only to people who may see that.
 
-## 11. System
+### Packet capture, system health, log settings
+- **Packet capture** records traffic to a file, which you open with Wireshark.
+- **System health** shows graphs of processor, memory, traffic and states over time.
+- **Log settings**: how long logs are kept, and sending them to a log server (syslog).
 
-### Users and groups
-Create one user for each person, and choose what they may do:
+### Traffic analysis (ntopng)
+Detailed live view of who uses the connection. It needs the Redis plugin switched on, and uses extra memory.
 
-| Role | May |
-|---|---|
-| VPN only | Connect from outside. Cannot open the firewall pages. |
-| Look only | See everything, change nothing |
-| Network team | Policies, addresses, network and VPN |
-| Administrator | Everything |
-
-For something in between, create your own group and switch on only the sections it needs.
-After saving a user you can create a **two-factor code** for them. The person scans it with an
-authenticator app. The firewall asks for the code only after you switch on a two-factor login server:
-
-1. *Advanced settings > System > Access, Servers*: add one with the type *Local + Timebased One Time Password*.
-2. Test it with *Advanced settings > System > Access, Tester*. The person types the code and the password together, as one text.
-3. *Advanced settings > System > Settings, Administration*: choose it under *Authentication*. Do this only after
-   the test worked for an administrator, or you lock yourself out.
-
- *Login rules* sets password rules, the automatic
-logout, and company directories (LDAP, RADIUS).
+## 12. System
 
 ### Settings
 Name, time zone, DNS servers of the firewall, services (start, stop, restart), restart and switch off.
 
 ### Certificates
-Proof of identity for web pages and VPN. You can create them here or import your own. For free certificates that
-browsers trust, use the ACME plugin.
+Proof of identity for web pages and VPN.
+
+- **Upload**: a `.pfx` or `.p12` file, or the certificate and its private key together (`.pem`, `.crt`, `.key`).
+  Enter the password if the file has one. Certificates of the signing company in between are added too.
+- **Use for web page**: this firewall's own web page uses the certificate. The page restarts.
+  Open it with the name in the certificate, otherwise the browser still warns.
+- **Replace**: upload the new file when a certificate is about to expire. Everything that uses it keeps using it.
+- **Add certificate**: create one yourself, or choose *Ask a signing company* to make a request (CSR). Press
+  *Download request*, send that file to the company, then press *Upload certificate* when you get the certificate back.
+- **Download**, **With key** and delete. A certificate that is in use cannot be deleted.
+- **Authorities**: upload or create the authorities this firewall trusts.
+
+If the web page does not open any more, choose *Set interface IP address* on the console. At the end it offers
+to make a new certificate for the web page.
+
+For free certificates that browsers trust, use the ACME plugin.
 
 ### Plugins
 - **Installed**: *Settings* opens a plugin. The menu at the end turns it off or removes it.
@@ -373,7 +430,13 @@ everything and restarts the firewall. Automatic backups to your server, Nextclou
 ### Change history
 Every change, with time and user. *Show* displays the difference. *Go back to this* undoes all later changes and restarts the firewall.
 
-## 12. Recipes: common jobs
+### High availability, automation, service monitor, SNMP
+- **High availability**: a second firewall gets the same settings and takes over when this one fails.
+- **Automation** runs jobs at fixed times, for example a restart at night.
+- **Service monitor** (Monit) watches services and can start them again.
+- **SNMP** lets a monitoring system read this firewall. It appears when the SNMP plugin is installed.
+
+## 13. Recipes: common jobs
 
 **Guest Wi-Fi that cannot reach the office**
 1. Interfaces, *Add interface*. Choose *Guest*, and type *VLAN* on your LAN port.
@@ -395,7 +458,7 @@ Create an address group with them, and a schedule 21:00 to 23:59 plus 0:00 to 6:
 
 **A new colleague**: Users, *Create user*, choose *VPN only*. Under OpenVPN, download the client file for them.
 
-## 13. Regular work
+## 14. Regular work
 
 | When | What |
 |---|---|
@@ -404,7 +467,7 @@ Create an address group with them, and a schedule 21:00 to 23:59 plus 0:00 to 6:
 | Every month | Store a backup outside the firewall. Remove users and VPN devices nobody uses. |
 | Every year | Change shared VPN passwords. Check port forwards and policies: is each one still needed? |
 
-## 14. When something does not work
+## 15. When something does not work
 
 | Problem | Try |
 |---|---|

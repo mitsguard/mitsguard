@@ -44,6 +44,10 @@ class AppController extends \OPNsense\Base\IndexController
         $menu = [];
         foreach (json_decode((string)file_get_contents(self::ASSETS . 'menu.json'), true) ?: [] as $group) {
             $group['items'] = array_values(array_filter($group['items'], function ($item) use ($acl, $user) {
+                /* pages of a plugin: only while it is installed */
+                if (isset($item['mod']) && !is_dir('/usr/local/opnsense/mvc/app/controllers/OPNsense/' . $item['mod'])) {
+                    return false;
+                }
                 return $acl->isPageAccessible($user, explode('#', $item['needs'] ?? $item['url'])[0]);
             }));
             if (!empty($group['items'])) {

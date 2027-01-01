@@ -127,18 +127,20 @@ const portF=(k,l,d,x)=>F(k,l,d,{t:'pick',max:1,ic:'svc',groups:()=>PORT,free:'Se
 /* ---------- tables ---------- */
 const mem={};
 const PAGE=100;
+/* numbers to the right, switches in the middle; cut-off text shows itself on hover */
+const NR=/^[\d.,]+( ?(%|ms|s|[KMGT]?B|[KMG]?bit\/s))?$/,aligns=(c,l)=>c.cols.map(x=>{const v=l.slice(0,30).map(r=>out(x[1](r)).trim()).filter(Boolean);return!v.length?'':v.every(y=>/^<button[^>]*class="sw[^>]*><\/button>$/.test(y))?'cc':v.every(y=>NR.test(plain(y)))?'nr':''}),tips=e=>$$('td:not(.act)',e).forEach(d=>{if(!d.title&&d.scrollWidth>d.clientWidth+1)d.title=d.textContent.trim()});
 /* c: {rows,cols:[label,fn],sec,act,ph,filters,q,empty} drawn into element e */
 function table(e,c){
  const q=(c.q||'').toLowerCase().split(/\s+/).filter(Boolean),txt=r=>r._t??=(c.text?c.text(r):plain(c.cols.map(x=>out(x[1](r))).join(' '))).toLowerCase();
  let l=c.rows.filter(r=>(!c.flt||c.flt(r))&&q.every(w=>txt(r).includes(w)));
  if(c.sort!=null){const f=c.cols[c.sort][1],s=r=>plain(out(f(r)));l=[...l].sort((a,b)=>s(a).localeCompare(s(b),undefined,{numeric:true})*(c.desc?-1:1))}
- const n=Math.max(1,Math.ceil(l.length/PAGE)),p=c.page=Math.min(c.page||0,n-1);let last;
- e.innerHTML=out(l.length?h`<div class="scroll"><table><thead><tr>${c.drag&&h`<th></th>`}${c.cols.map(([t],i)=>h`<th data-so="${i}">${t}${c.sort===i&&(c.desc?' ↓':' ↑')}</th>`)}${c.act&&h`<th></th>`}</tr></thead><tbody>${l.slice(p*PAGE,p*PAGE+PAGE).map(r=>{const s=c.sec&&c.sort==null&&c.sec(r),head=s&&s!==last&&h`<tr class="sec"><td colspan="30">${s}</td></tr>`;last=s;return h`${head}<tr data-u="${r.uuid}" class="${c.off?.(r)&&'off'}" ${c.drag?.(r)&&new Safe('draggable="true"')}>${c.drag&&h`<td>${c.drag(r)&&h`<span class="gr">${I('grip')}</span>`}</td>`}${c.cols.map(x=>h`<td>${x[1](r)}</td>`)}${c.act&&h`<td class="act">${c.act(r)}</td>`}</tr>`})}</tbody></table></div>
+ const al=aligns(c,l);const n=Math.max(1,Math.ceil(l.length/PAGE)),p=c.page=Math.min(c.page||0,n-1);let last;
+ e.innerHTML=out(l.length?h`<div class="scroll"><table><thead><tr>${c.drag&&h`<th></th>`}${c.cols.map(([t],i)=>h`<th data-so="${i}" class="${al[i]}">${t}${c.sort===i&&(c.desc?' ↓':' ↑')}</th>`)}${c.act&&h`<th></th>`}</tr></thead><tbody>${l.slice(p*PAGE,p*PAGE+PAGE).map(r=>{const s=c.sec&&c.sort==null&&c.sec(r),head=s&&s!==last&&h`<tr class="sec"><td colspan="30">${s}</td></tr>`;last=s;return h`${head}<tr data-u="${r.uuid}" class="${c.off?.(r)&&'off'}" ${c.drag?.(r)&&new Safe('draggable="true"')}>${c.drag&&h`<td>${c.drag(r)&&h`<span class="gr">${I('grip')}</span>`}</td>`}${c.cols.map((x,i)=>h`<td class="${al[i]}">${x[1](r)}</td>`)}${c.act&&h`<td class="act">${c.act(r)}</td>`}</tr>`})}</tbody></table></div>
  <div class="pg"><span>${l.length===1?'1 entry':num(l.length)+' entries'}${l.length!==c.rows.length&&` of ${num(c.rows.length)}`}</span><span class="sp"></span>${n>1&&h`${btn('Previous','','s',p?'data-pg="-1"':'disabled')}<span>Page ${p+1} of ${n}</span>${btn('Next','','s',p<n-1?'data-pg="1"':'disabled')}`}</div>`
  :h`<div class="none">${c.rows.length?'Nothing matches your search.':c.empty||'Nothing here yet.'}</div>`);
- $$('[data-pg]',e).forEach(b=>b.onclick=()=>{c.page+=+b.dataset.pg;table(e,c)});$$('[data-so]',e).forEach(b=>b.onclick=()=>{const i=+b.dataset.so;if(c.sort===i){if(c.desc){c.sort=null;c.desc=false}else c.desc=true}else{c.sort=i;c.desc=false}table(e,c)});c.drawn?.(e);
+ $$('[data-pg]',e).forEach(b=>b.onclick=()=>{c.page+=+b.dataset.pg;table(e,c)});$$('[data-so]',e).forEach(b=>b.onclick=()=>{const i=+b.dataset.so;if(c.sort===i){if(c.desc){c.sort=null;c.desc=false}else c.desc=true}else{c.sort=i;c.desc=false}table(e,c)});tips(e);c.drawn?.(e);
 }
-const tools=(c,extra)=>h`<div class="tb">${c.create&&!BOOT.readonly&&h`<a class="btn p" href="#/${c.one}/new">${I('plus')}${c.create}</a>`}<div class="f">${I('search')}<input data-q placeholder="Search" aria-label="Search"></div>${extra}<span class="sp"></span>${btn('Refresh','refresh','','data-re')}</div>`;
+const tools=(c,extra)=>h`<div class="tb"><div class="f">${I('search')}<input data-q placeholder="Search" aria-label="Search"></div>${extra}<span class="sp"></span>${btn('Refresh','refresh','','data-re')}</div>`;
 const tabs=(on,...l)=>h`<nav class="tabs">${l.map(([r,t])=>h`<a href="#/${r}" class="${r===on&&'on'}">${t}</a>`)}</nav>`;
 const yes=v=>v==='1'||v===1||v===true;
 const actBtns=(r,c)=>BOOT.readonly?'':h`<button type="button" data-ed title="Edit" aria-label="Edit">${I('edit')}</button>${!c.noClone&&h`<button type="button" data-cl title="Copy" aria-label="Copy">${I('copy')}</button>`}<button type="button" data-rm title="Delete" aria-label="Delete">${I('del')}</button>`;
@@ -146,7 +148,7 @@ const actBtns=(r,c)=>BOOT.readonly?'':h`<button type="button" data-ed title="Edi
 function crud(c){
  const n=c.n===undefined?'item':c.n,u=k=>c.api+(c.u?.[k]||(n?k+'_'+n:k)),name=r=>plain(c.name?c.name(r):r.description||r.descr||r.name)||'this entry',search=u('search');c.search=search;
  c.on='on' in c?c.on:null;PARENT[c.one]=c.nav||PARENT[c.id]||c.id;
- pages[c.id]=async()=>h`${ph(c.title,c.sub)}${c.tabs?.()}<div id="top"></div><section class="card">${tools(c,c.filters?.())}<div id="cl"><div class="load" style="padding:18px">Loading</div></div></section>`;
+ pages[c.id]=async()=>h`${ph(c.title,c.sub,c.head?.(),c.create&&!BOOT.readonly&&h`<a class="btn p" href="#/${c.one}/new">${I('plus')}${c.create}</a>`)}${c.tabs?.()}<div id="top"></div><section class="card">${tools(c,c.filters?.())}<div id="cl"><div class="load" style="padding:18px">Loading</div></div></section>`;
  after[c.id]=async()=>{
   const e=$('#cl'),t={cols:c.cols,sec:c.sec,off:c.off,text:c.text,empty:c.empty,drag:c.drag&&!BOOT.readonly?c.drag:null,flt:c.flt,act:c.noAct?null:r=>c.fixed?.(r)?h`<span class="mut">${c.fixedText||'Built in'}</span>`:c.act?.(r)??actBtns(r,c),rows:[]};
   t.drawn=()=>c.drawn?.(e,t);

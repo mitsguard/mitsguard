@@ -113,7 +113,7 @@ PARENT.shrules=PARENT.shrule='shaper';
 
 /* gaming */
 let GD=null;
-pages.gaming=async()=>{const[g,dev,s]=await Promise.all([api('/api/edition/gaming/get'),devices().catch(()=>[]),api('/api/edition/overview/status').catch(()=>null)]);const i=await ifaces().catch(()=>[]);
+pages.gaming=async()=>{const[g,dev,s]=await Promise.all([api('/api/edition/gaming/get'),devices().catch(()=>[]),edStatus().catch(()=>null)]);const i=await ifaces().catch(()=>[]);
  const w=i.find(x=>x.identifier==='wan'),ip=(w?.addr4||'').split('/')[0],priv=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip);
  const known=new Map([...dev.map(d=>[d.ip,{ip:d.ip,mac:d.mac,name:d.hostname||plain(d.manufacturer)||''}]),...g.devices.map(d=>[d.ip,{mac:dev.find(x=>x.ip===d.ip)?.mac||'',...d}])]);GD=known;
  const lv=s?.applied?.profile;

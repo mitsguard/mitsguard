@@ -31,9 +31,9 @@ under *Security Profiles*.
 
 ## Do these on day one
 
-1. **Use a long root password** (16+ characters): *System > Users and groups*.
-2. **Create your own admin account** for daily use: *System > Users and groups*, group `admins`.
-3. **Turn on two-factor login**: create a two-factor code for each user under *System > Users and
+1. **Use a long root password** (16+ characters): *Users & Authentication > Users and groups*.
+2. **Create your own admin account** for daily use: *Users & Authentication > Users and groups*, group `admins`.
+3. **Turn on two-factor login**: create a two-factor code for each user under *Users & Authentication > Users and
    groups*, then follow the steps in the [user guide](USER-GUIDE.md).
 4. **Keep the web interface on LAN** (default) and enable **HTTP Strict Transport Security**:
    *Advanced settings > System > Settings, Administration*.

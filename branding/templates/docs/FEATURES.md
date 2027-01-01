@@ -1,0 +1,5611 @@
+# Functions of MITSGuard
+
+Every menu, page, tab and field, read from a running MITSGuard 1.2.0 firewall with all included plugins.
+Where a function comes from a plugin, its name is given: they are already installed in the MITSGuard images.
+
+Order: menu > page > tab > field. Choices follow after a dash.
+
+## Dashboard
+
+### Status
+
+- Shows: System information, CPU, memory and disk, Interfaces, Network traffic now, Internet connections, VPN, Busiest devices now, Busiest destinations now, Blocked by the firewall
+- Buttons: Add widget, Reset layout
+
+### Security
+
+- Shows: Blocked connections, Protection check, Addresses blocked most, from outside, Services they tried to reach, Devices inside with blocked traffic, Blocked sites, Attacks found by intrusion prevention
+
+### Network overview
+
+How this firewall connects your networks.
+
+
+### Devices
+
+- **Tab: Settings**
+  - Enable (on/off)
+  - Interfaces — your networks
+  - Promiscuous mode (on/off)
+  - Verbose logging (on/off)
+  - Expire/cleanup IPv4
+  - Expire/cleanup IPv6
+  - Ignore networks
+- **Tab: Discovered Hosts**
+  - List: Interface, IP Address, Hostname, MAC Address, Organization, First Seen, Last Seen
+
+## Network
+
+### Interfaces
+
+The networks of this firewall.
+
+- List: Name, Port, Address, How, Status, Speed, MAC address
+- Buttons: Add interface
+- **Form: Add interface**
+  - **Kind of network**
+    - For — Work / Home / Guest / Smart devices / Gaming / Own choice
+  - **General**
+    - Name
+    - Type — Network port / VLAN. A VLAN is a separate network on a cable you already use.
+    - Port. Only ports that are not used yet.
+    - On port. The port your switch or access point is connected to.
+    - VLAN number. 1 to 4094, the same as in your switch.
+    - Interface is on (on/off)
+  - **Address**
+    - How it gets its address — None / Fixed address / Automatic (DHCP) / PPPoE (user name and password). Fixed address for your own networks, automatic for an internet connection.
+    - IP address. With the network size, for example 192.168.50.1/24.
+    - Gateway. Only for internet connections. Leave it empty for your own networks.
+    - IPv6 — Off / Fixed address / Automatic (DHCPv6) / Automatic (SLAAC) / From the internet connection / Follow another interface / Only local
+    - IPv6 address
+  - **Devices in this network**
+    - Give addresses to devices (on/off). DHCP. The range is chosen for you, change it later under DHCP server.
+    - They may reach — Only the internet / Everything / Nothing yet. The policies are created for you.
+  - **Security**
+    - Block private addresses (on/off). On for the internet connection, if your provider gives you a public address. Never for your own networks.
+    - Block addresses that do not exist (on/off). Recommended for the internet connection only.
+  - **More settings**
+    - Own MAC address. Some providers only accept a known device.
+    - MTU
+    - MSS
+    - Name sent to the provider
+
+### VLAN
+
+Several separate networks over one cable. Your switch or access point must know them too.
+
+- List: VLAN, On port, Name in the system, Comment
+- Buttons: Create VLAN only
+- **Form: Create VLAN only**
+  - **VLAN**
+    - On port. The port the switch or access point is connected to.
+    - Number. 1 to 4094, the same as in your switch.
+    - Priority — Best Effort (0, default) / Background (1, lowest) / Excellent Effort (2) / Critical Applications (3) / Video (4) / Voice (5) / Internetwork Control (6) / Network Control (7, highest)
+    - Comment
+
+### Gateways
+
+The way out to the internet or to other networks.
+
+- List: Name, Interface, Address, Version, Status, Delay, Loss, Priority, Main
+- Buttons: Add gateway
+- **Form: Add gateway**
+  - **Gateway**
+    - Name
+    - Interface — your networks
+    - Version — IPv4 / IPv6
+    - Address. Leave it empty for automatic connections.
+    - Priority. The lowest number is used first.
+    - Gateway is on (on/off)
+  - **Check the connection**
+    - Test it all the time (on/off). Needed to switch to a second connection when this one fails.
+    - Address to test. An address on the internet that always answers. Use a different one for each connection.
+    - Comment
+
+### Static routes
+
+Tell the firewall how to reach networks behind another router.
+
+- List: Network, Through, Comment
+- Buttons: Add route
+- **Form: Add route**
+  - **Route**
+    - Network
+    - Through — Choose… / Null6 - ::1
+    - Route is on (on/off)
+    - Comment
+
+### SD-WAN (multi-WAN)
+
+Use two connections together, or keep the second as a reserve.
+
+- List: Name, Use first, Then, Change when, Comment
+- Buttons: Create group
+- **Form: Create group**
+  - **Group**
+    - Name
+    - Use first. Choose two here to share the traffic between them.
+    - Then. Used when all connections above have failed.
+    - Change when — The connection is down / Many packets are lost / The delay is high / Loss or high delay
+    - Comment
+
+### DNS
+
+Turns names into addresses for your network.
+
+- **DNS server**
+  - DNS server (on/off). Your devices ask this firewall. The DNS filter needs it.
+  - Answers on
+  - Check signatures (DNSSEC) (on/off). Refuses faked answers.
+  - Keep a report (on/off). Shows questions and blocked names under DNS report. Uses some memory.
+- **Names of your devices**
+  - Find devices by name (on/off). Devices that get their address from this firewall.
+- **Safe search**
+  - Force safe search on. Hides adult results. Useful for schools and families.
+- **Speed**
+  - Refresh names before they expire (on/off)
+  - Answer with old addresses when the provider fails (on/off)
+- **Tab: Own names**
+  - List: Name, Address, Type, Comment, On
+  - Buttons: Add name
+  - **Form: Add name**
+    - **Name**
+      - Name
+      - Domain
+      - Type — IPv4 address / IPv6 address
+      - Address
+      - Name is on (on/off)
+      - Comment
+- **Tab: DNS servers**
+  - List: Server, Encrypted, Certificate name, Only for domain, On
+  - Buttons: Add DNS server
+  - **Form: Add DNS server**
+    - **DNS server**
+      - Connection — Encrypted (DNS over TLS) / Not encrypted
+      - Address
+      - Port. 853 for encrypted, 53 for the other.
+      - Certificate name. Makes sure that it is the right server.
+      - Only for this domain. Leave it empty for all names.
+      - Server is on (on/off)
+      - Comment
+
+### DHCP server
+
+Gives addresses to your devices.
+
+- List: Network, From, To, Keep an address for, Comment
+- Buttons: Add range
+- **Form: Add range**
+  - **Range**
+    - Network — your networks
+    - From. Must be inside this network.
+    - To
+    - Keep an address for. Seconds. Empty means one day.
+    - Domain
+    - Comment
+- **Tab: Fixed addresses**
+  - List: Name, Address, MAC address, Comment
+  - Buttons: Add fixed address
+  - **Form: Add fixed address**
+    - **Device**
+      - Name. Letters, numbers and dashes.
+      - Address. Inside your network, best outside the DHCP range.
+      - MAC address. Printed on the device, or see Devices.
+      - Comment
+- **Tab: Devices**
+  - List: Address, Name, MAC address, Maker, Network, Until
+
+### Traffic shaping
+
+Limit or share the speed. For games and calls, the Gaming page does this for you.
+
+- List: Name, Speed, For, On
+- Buttons: Add speed limit
+- **Form: Add speed limit**
+  - **Speed limit**
+    - Name
+    - Speed
+    - Unit — kbit/s / Mbit/s / Gbit/s
+    - For — Everyone together / Each device (upload) / Each device (download)
+    - Share it — First come, first served / Fairly, with low delay (recommended)
+    - Limit is on (on/off)
+- **Tab: Who gets them**
+  - List: Name, Interface, From, To, Direction, Uses, On
+  - Buttons: Add rule
+  - **Form: Add rule**
+    - **Rule**
+      - Name
+      - Interface — your networks
+      - Direction — In / Out / Both. Seen from the firewall.
+      - Protocol — Any / TCP / UDP
+      - From
+      - To
+      - To port
+      - Speed limit
+      - Rule is on (on/off)
+
+### Gaming
+
+Plugin: `os-upnp for automatic port opening`
+
+Helps consoles and gaming PCs get an open connection and low delay. Everything here is off until you switch it on.
+
+- **Your consoles and gaming PCs**
+  - Devices. Only these devices get the settings below. Their addresses stay fixed. Not in the list? Switch the device on, or type its address.
+- **Open NAT**
+  - Keep the same port (on/off). Fixes "Strict NAT" in many games. Safe to use.
+  - Open ports by itself (UPnP) (on/off). Games may open ports from the internet to these devices. All other devices are refused.
+- **Low delay**
+  - Keep games fast when others download (on/off). Shares the line fairly, so one big download does not cause lag.
+  - Download speed. Mbit/s. Use about 95% of what a speed test shows.
+  - Upload speed. Mbit/s.
+
+### Dynamic routing (OSPF, BGP)
+
+Plugin: `os-frr`
+
+- **Page: BGP**
+  - **Tab: General**
+    - List: Enabled, Route Redistribution, Route-Map, Description
+    - enable (on/off)
+    - BGP AS Number
+    - BGP AD Distance
+    - Router ID
+    - Graceful Restart (on/off)
+    - Network
+    - Bestpath — as-path confed / as-path multipath-relax / compare-routerid / peer-type multipath-relax / aigp / med missing-as-worst
+    - Network Import-Check (on/off)
+    - Enforce First AS (on/off)
+    - Log Neighbor Changes (on/off)
+    - Maximum Paths
+    - Maximum Paths (IBGP)
+  - **Tab: Neighbors**
+    - List: Enabled, Description, Peer-IP, Remote AS mode, Remote AS, Local AS, Local AS Options, Address Family, BGP MD5 Password, Weight, Local Initiater IP, Update-Source Interface, IPv6 link-local interface, Next-Hop-Self, Next-Hop-Self All, Multi-Hop, Route Reflector Client, Soft reconfiguration inbound, BFD, BFD Strict Mode, Keepalive, Hold Down Time, Connect Timer, Send Defaultroute, Enable AS-Override, Remove Private AS, Allow AS In, Disable Connected Check, Attribute Unchanged, Enable capabilities, Prefix-List In, Prefix-List Out, Route-Map In, Route-Map Out, Peer Group
+  - **Tab: AS Path Lists**
+    - List: Enabled, Description, Number, Action, AS
+  - **Tab: Prefix Lists**
+    - List: Enabled, Description, Name, IP Version, Sequence Number, Action, Network
+  - **Tab: Community Lists**
+    - List: Enabled, Description, Number, Sequence Number, Action, Community
+  - **Tab: Route Maps**
+    - List: Enabled, Description, Name, Action, AS-Path List, Prefix List, Community List, Set
+  - **Tab: Peer Groups**
+    - List: Enabled, Name, Remote AS mode, Remote AS, Address Family, Listen Ranges, Update-Source Interface, Next-Hop-Self, Send Defaultroute, Prefix-List In, Prefix-List Out, Route-Map In, Route-Map Out
+  - **Form: Edit Neighbor**
+    - Enabled (on/off)
+    - Description
+    - Peer-IP
+    - Remote AS mode
+    - Remote AS
+    - Local AS
+    - Local AS Options
+    - Address Family
+    - BGP MD5 Password
+    - Weight
+    - Local Initiater IP
+    - Update-Source Interface
+    - IPv6 link-local interface
+    - Next-Hop-Self (on/off)
+    - Next-Hop-Self All (on/off)
+    - Multi-Hop (on/off)
+    - Route Reflector Client (on/off)
+    - Soft reconfiguration inbound (on/off)
+    - BFD (on/off)
+    - BFD Strict Mode (on/off)
+    - Keepalive
+    - Hold Down Time
+    - Connect Timer
+    - Send Defaultroute (on/off)
+    - Enable AS-Override (on/off)
+    - Remove Private AS
+    - Allow AS In
+    - Disable Connected Check (on/off)
+    - Attribute Unchanged
+    - Enable capabilities
+    - Prefix-List In
+    - Prefix-List Out
+    - Route-Map In
+    - Route-Map Out
+    - Peer Group
+  - **Form: Edit AS Paths**
+    - Enabled (on/off)
+    - Description
+    - Number
+    - Action
+    - AS
+  - **Form: Edit Prefix Lists**
+    - Enabled (on/off)
+    - Description
+    - Name
+    - IP Version
+    - Sequence Number
+    - Action
+    - Network
+  - **Form: Edit Community Lists**
+    - Enabled (on/off)
+    - Description
+    - Number
+    - Sequence Number
+    - Action
+    - Community
+  - **Form: Edit Route Maps**
+    - Enabled (on/off)
+    - Description
+    - Name
+    - Action
+    - ID
+    - AS-Path List
+    - Prefix List
+    - Community List
+    - Set
+  - **Form: Edit Peer Groups**
+    - Enabled (on/off)
+    - Name
+    - Remote AS mode
+    - Remote AS
+    - Address Family
+    - Listen Ranges
+    - Update-Source Interface
+    - Next-Hop-Self (on/off)
+    - Send Defaultroute (on/off)
+    - Prefix-List In
+    - Prefix-List Out
+    - Route-Map In
+    - Route-Map Out
+  - **Form: Edit Route Redistribution**
+    - Enabled (on/off)
+    - Route Redistribution
+    - Route-Map
+    - Description
+- **Page: Diagnostics \> General**
+  - **Tab: IPv4 Routes**
+    - List: Code, Selected, Installed, Network, Administrative Distance, Metric, Interface, Interface name, Via, Time
+  - **Tab: IPv6 Routes**
+    - List: Code, Selected, Installed, Network, Administrative Distance, Metric, Interface, Interface name, Via, Time
+  - **Tab: Running Configuration**
+- **Page: General**
+  - Enable (on/off)
+  - Enabled daemons — bfd / bgp / ospf / ospf6 / rip / static
+  - Manual config (on/off)
+  - Profile — Traditional / Datacenter
+  - Enable CARP Failover (on/off)
+  - Enable SNMP AgentX Support (on/off)
+  - Enable logging (on/off)
+  - Log Level — Critical / Emergencies / Errors / Alerts / Warnings / Notifications / Informational / Debugging
+  - Firewall rules (on/off)
+- **Page: RIP**
+  - enable (on/off)
+  - Version
+  - Passive Interfaces — your networks
+  - Route Redistribution — Border Gateway Protocol (BGP) / Connected routes (directly attached subnet or host) / Kernel routes (not installed via the zebra RIB) / Open Shortest Path First (OSPF) / Statically configured routes
+  - Networks
+  - Default Metric
+- **Page: Diagnostics \> BFD**
+  - **Tab: Summary**
+    - List: SessionId, LocalAddress, PeerAddress, Status
+  - **Tab: Static Route**
+    - List: Protocol, Vrf, Peer, Installed
+  - **Tab: Neighbors**
+  - **Tab: Counters**
+- **Page: Diagnostics \> OSPF**
+  - **Tab: Overview**
+  - **Tab: Routing Table**
+    - List: Type, Network, Cost, Area, Via, Via interface, Via interface name
+  - **Tab: Database**
+  - **Tab: Neighbors**
+    - List: Neighbor ID, Priority, State, Dead Time [ms], Address, Interface, Retransmit Counter, Request Counter, DB Summary Counter
+  - **Tab: Interfaces**
+- **Page: OSPF**
+  - **Tab: General**
+    - List: Enabled, Route Redistribution, Route-Map, Description
+    - Enable (on/off)
+    - CARP demote (on/off)
+    - Router ID
+    - Reference Cost
+    - Log Adjacency Changes (on/off)
+    - Advertise Default Gateway (on/off)
+    - Always Advertise Default Gateway (on/off)
+    - Advertise Default Gateway Metric
+  - **Tab: Areas**
+    - List: Enabled, Area ID, Area Type, Area Ranges, Prefix-List In, Prefix-List Out
+  - **Tab: Interfaces**
+    - List: Enabled, Interface, Passive Interface, Authentication Type, Authentication Key, Authentication Key ID, Area, Cost, Cost (when demoted), Depend on (carp), Hello Interval, Dead Interval, Retransmission Interval, Retransmission Delay, Priority, BFD, Network Type, P2MP options
+  - **Tab: Networks**
+    - List: Enabled, Network Address, Network Mask, Area
+  - **Tab: Neighbors**
+    - List: Enabled, Description, Peer-IP, Poll-Interval, Priority
+  - **Tab: Prefix Lists**
+    - List: Enabled, Name, Sequence Number, Action, Network
+  - **Tab: Route Maps**
+    - List: Enabled, Name, Action, Prefix List, Set
+  - **Form: Edit Area**
+    - Enabled (on/off)
+    - Area ID
+    - Area Type
+    - Area Ranges
+    - Prefix-List In
+    - Prefix-List Out
+  - **Form: Edit Neighbor**
+    - Enabled (on/off)
+    - Description
+    - Peer-IP
+    - Poll-Interval
+    - Priority
+  - **Form: Edit Network**
+    - Enabled (on/off)
+    - Network Address
+    - Network Mask
+    - Area
+  - **Form: Edit Interface**
+    - Enabled (on/off)
+    - Interface
+    - Passive Interface (on/off)
+    - Authentication Type
+    - Authentication Key
+    - Authentication Key ID
+    - Area
+    - Cost
+    - Cost (when demoted)
+    - Depend on (carp)
+    - Hello Interval
+    - Dead Interval
+    - Retransmission Interval
+    - Retransmission Delay
+    - Priority
+    - BFD (on/off)
+    - Network Type
+    - P2MP options
+  - **Form: Edit Prefix Lists**
+    - Enabled (on/off)
+    - Name
+    - Sequence Number
+    - Action
+    - Network
+  - **Form: Edit Route Maps**
+    - Enabled (on/off)
+    - Name
+    - Action
+    - ID
+    - Prefix List
+    - Set
+  - **Form: Edit Route Redistribution**
+    - Enabled (on/off)
+    - Route Redistribution
+    - Route-Map
+    - Description
+- **Page: STATIC**
+  - **Tab: General**
+    - Enable (on/off)
+  - **Tab: Routes**
+    - List: Enabled, Network, Gateway, Interface, BFD
+  - **Form: Edit Routes**
+    - Enabled (on/off)
+    - Network
+    - Gateway
+    - Interface
+    - BFD (on/off)
+- **Page: BFD**
+  - **Tab: General**
+    - Enable (on/off)
+  - **Tab: Neighbors**
+    - List: Enabled, Description, Peer-IP, Multihop, Local Address, Interface, Detect multiplier, Receive interval, Transmit interval
+  - **Form: Edit Neighbor**
+    - Enabled (on/off)
+    - Description
+    - Peer-IP
+    - Multihop (on/off)
+    - Local Address
+    - Interface
+    - Detect multiplier
+    - Receive interval
+    - Transmit interval
+- **Page: Diagnostics \> BGP**
+  - **Tab: IPv4 Routing Table**
+    - List: Valid, Best, Internal, Network, Next Hop, Metric, LocPrf, Weight, Path, Origin
+  - **Tab: IPv6 Routing Table**
+    - List: Valid, Best, Internal, Network, Next Hop, Metric, LocPrf, Weight, Path, Origin
+  - **Tab: Neighbors**
+  - **Tab: Summary**
+- **Page: Diagnostics \> OSPFv3**
+  - **Tab: Overview**
+  - **Tab: Routing**
+    - List: Type, Best, Path type, Network, nextHop, Interface, interface name, Time
+  - **Tab: Database**
+    - List: Database, Area, Interface, interface name, Type, LS ID, Advertising Router, Age, Sequence Number, Payload
+  - **Tab: Interface**
+- **Page: OSPFv3**
+  - **Tab: General**
+    - List: Enabled, Route Redistribution, Route-Map, Description
+    - Enable (on/off)
+    - CARP demote (on/off)
+    - Router ID
+    - Advertise Default Gateway (on/off)
+    - Always Advertise Default Gateway (on/off)
+    - Advertise Default Gateway Metric
+  - **Tab: Areas**
+    - List: Enabled, Area ID, Area Type, Area Ranges, Prefix-List In, Prefix-List Out
+  - **Tab: Interfaces**
+    - List: Enabled, Interface, Area, Passive Interface, Cost, Cost (when demoted), Depend on (carp), Hello Interval, Dead Interval, Retransmission Interval, Retransmission Delay, Priority, BFD, Network Type
+  - **Tab: Prefix Lists**
+    - List: Enabled, Name, Sequence Number, Action, Network
+  - **Tab: Route Maps**
+    - List: Enabled, Name, Action, Prefix List, Set
+  - **Form: Edit Area**
+    - Enabled (on/off)
+    - Area ID
+    - Area Type
+    - Area Ranges
+    - Prefix-List In
+    - Prefix-List Out
+  - **Form: Edit Interface**
+    - Enabled (on/off)
+    - Interface
+    - Area
+    - Passive Interface (on/off)
+    - Cost
+    - Cost (when demoted)
+    - Depend on (carp)
+    - Hello Interval
+    - Dead Interval
+    - Retransmission Interval
+    - Retransmission Delay
+    - Priority
+    - BFD (on/off)
+    - Network Type
+  - **Form: Edit Prefix Lists**
+    - Enabled (on/off)
+    - Name
+    - Sequence Number
+    - Action
+    - Network
+  - **Form: Edit Route Maps**
+    - Enabled (on/off)
+    - Name
+    - Action
+    - ID
+    - Prefix List
+    - Set
+  - **Form: Edit Route Redistribution**
+    - Enabled (on/off)
+    - Route Redistribution
+    - Route-Map
+    - Description
+
+### Dynamic DNS
+
+Plugin: `os-ddclient`
+
+- **Tab: Accounts**
+  - List: Enabled, Service, Hostnames, Username, Interface, Current IP, Updated, Description
+- **Tab: General settings**
+  - Enable (on/off)
+  - Verbose (on/off)
+  - Allow IPv6 (on/off)
+  - Interval
+  - Backend
+- **Form: Edit Account**
+  - Enabled (on/off)
+  - Description
+  - Service
+  - Protocol
+  - Server
+  - resourceId
+  - Username
+  - Password
+  - Wildcard (on/off)
+  - Zone
+  - Hostname(s)
+  - TTL
+  - Check ip method
+  - Interface to monitor
+  - Dynamic ipv6 host
+  - Check ip timeout
+  - Force SSL (on/off)
+
+### Test tools
+
+- **Page: Diagnostics \> Netstat**
+  - **Tab: Bpf**
+  - **Tab: Interfaces**
+  - **Tab: Memory**
+  - **Tab: Netisr**
+  - **Tab: Protocol**
+  - **Tab: Sockets**
+- **Page: Diagnostics \> Ping**
+  - **Tab: Ping**
+    - Hostname or IP
+    - Address Family — IPv4 / IPv6
+    - Source address
+    - Packet size
+    - Do not fragment (on/off)
+    - Interval (seconds)
+    - Description
+  - **Tab: Jobs**
+    - List: Description, Hostname, Source, Send, Received, Min, Max, Avg, loss, Error
+- **Page: Diagnostics \> DNS Lookup**
+  - Hostname or IP
+  - Server
+- **Page: Diagnostics \> ARP Table**
+  - List: IP, MAC, Manufacturer, Interface, Interface name, Hostname
+- **Page: Diagnostics \> Port Probe**
+  - Hostname or IP
+  - Destination Port
+  - Address Family — IPv4 / IPv6
+  - Source address
+  - Source Port
+  - Show Remote Text (on/off)
+- **Page: Diagnostics \> Trace Route**
+  - Hostname or IP
+  - Address Family — IPv4 / IPv6
+  - Protocol — UDP / ICMP
+  - Source address
+- **Page: Diagnostics \> NDP Table**
+  - List: IPv6, MAC, Manufacturer, Interface, Interface name
+
+## Policy & Objects
+
+### Firewall policies
+
+Checked from top to bottom. The first match decides. Drag a row to change the order.
+
+- List: Name, Source, Destination, Service, Schedule, Action, Log, On, Traffic
+- Buttons: Create policy, Built-in rules
+- **Form: Create policy**
+  - **General**
+    - Name. A short name, so you know later what this is for.
+    - Comes in from. The network where the traffic starts. Traffic from your computers starts at LAN.
+    - IP version — IPv4 / IPv6 / IPv4 and IPv6
+  - **Who, where and when**
+    - Source. Who may use this.
+    - Destination. Where they may go.
+    - Protocol — Any / TCP and UDP / TCP / UDP / ICMP (ping) / ESP / AH / GRE / IGMP
+    - Service. For example HTTPS. For several ports, press Create new.
+    - Schedule
+  - **Action**
+    - Action — Accept / Deny / Reject. Deny drops the traffic silently. Reject tells the sender.
+    - Write to the log (on/off). Shows every new connection under Forward traffic.
+    - Policy is on (on/off)
+  - **More settings**
+    - Everyone except the source (on/off)
+    - Everywhere except the destination (on/off)
+    - Source port. Almost never needed.
+    - Internet connection — None / Null6 - ::1. Send this traffic through one connection. Only needed with several.
+    - Stop at this policy (on/off). Off: a later policy may still decide.
+    - Direction — Into the firewall / Out of the firewall / Both
+    - Connection tracking — keep state / sloppy state / modulate state / synproxy state / no state
+    - Set tag
+    - Match tag
+
+### Port forwards
+
+Let people on the internet reach a server or console inside your network.
+
+- List: Name, Comes in on, Allowed from, Protocol, Internet port, Goes to, Inside port, On
+- Buttons: Create port forward
+- **Form: Create port forward**
+  - **Port forward**
+    - Name
+    - Comes in on — your networks
+    - Protocol — TCP / UDP / TCP and UDP
+    - Internet port. The port people on the internet use.
+    - Send to. The device inside your network.
+    - Port on the device. Leave empty when it is the same.
+    - Port forward is on (on/off)
+  - **Security**
+    - Allowed from. Leave this empty for everyone. Choose addresses when only some people need it.
+    - Firewall policy — Allow this traffic automatically / Create a policy I can edit / No, I make one myself. Without a policy the forward does not work.
+    - Write to the log (on/off)
+  - **More settings**
+    - Internet address — Any / This firewall / GUEST address / IOT address / This firewall on LAN / Internet address (WAN)
+    - Reachable from inside too — Firewall default / Yes / No. Your own computers can use the internet address as well.
+    - IP version — IPv4 / IPv6
+
+### Internet sharing (NAT)
+
+Your devices share the internet address of the firewall. The automatic rules are right for almost everyone.
+
+- List: Name, Goes out on, Source, Destination, Seen as, Same port, On
+- Buttons: Create rule
+- **Form: Create rule**
+  - **Rule**
+    - Name
+    - Goes out on — your networks
+    - Source
+    - Destination
+    - Protocol — Any / TCP and UDP / TCP / UDP / ICMP (ping) / ESP / AH / GRE / IGMP
+    - Service
+    - Seen as. The address the internet sees.
+    - Keep the same port (on/off). Needed by some games and phones.
+    - Do not change the address (on/off)
+    - Write to the log (on/off)
+    - Rule is on (on/off)
+
+### Addresses
+
+Names for devices, networks and websites. Use them in policies.
+
+- List: Name, Type, Value, Addresses loaded, Comment, On
+- Buttons: Create address
+- **Form: Create address**
+  - Name. Letters, numbers and underscore. Used in policies.
+  - Type — Device or website name / Network or range / Countries / Group of addresses / List from the internet
+  - Addresses. One per line, for example 192.168.1.34 or printer.example.com.
+  - Networks or ranges. One per line, for example 192.168.50.0/24 or 192.168.1.10-192.168.1.20.
+  - Ports. One per line. A range uses a colon, for example 27015:27030.
+  - Countries
+  - Addresses in this group
+  - Address of the list. The firewall downloads it again regularly.
+  - Download again after. Days.
+  - Comment
+
+### Services
+
+Names for ports. Use them in policies and port forwards.
+
+- List: Name, Type, Ports, Comment, On
+- Buttons: Create service
+- **Form: Create service**
+  - Name. Letters, numbers and underscore. Used in policies.
+  - Type — Ports
+  - Addresses. One per line, for example 192.168.1.34 or printer.example.com.
+  - Networks or ranges. One per line, for example 192.168.50.0/24 or 192.168.1.10-192.168.1.20.
+  - Ports. One per line. A range uses a colon, for example 27015:27030.
+  - Countries
+  - Addresses in this group
+  - Address of the list. The firewall downloads it again regularly.
+  - Download again after. Days.
+  - Comment
+
+### Interface groups
+
+Put several networks together, so one policy works for all of them.
+
+- List: Name, Networks, Comment
+- Buttons: Create group
+- **Form: Create group**
+  - **Group**
+    - Name. Letters and underscore, not ending with a number.
+    - Networks
+    - Comment
+
+### Schedules
+
+Times for policies, for example work hours or bedtime.
+
+- List: Name, Times, Used by, Now, Comment
+- Buttons: Create schedule
+- **Form: Create schedule**
+  - **Schedule**
+    - Name. Letters, numbers, dash and underscore.
+    - Comment
+    - Times — 0:00 / 0:15 / 0:30 / 0:45 / 1:00 / 1:15 / 1:30 / 1:45 / 2:00 / 2:15 / 2:30 / 2:45 / and 85 more
+
+### Virtual IPs
+
+Extra addresses for the firewall, for example more public addresses from your provider.
+
+- List: Address, Interface, Type, Comment
+- Buttons: Add address
+- **Form: Add address**
+  - **Address**
+    - Type — Extra address / Shared by two firewalls (CARP) / Proxy ARP
+    - Interface — your networks
+    - Address. With the network size.
+    - Shared password. The same on both firewalls.
+    - Group number. 1 to 255, the same on both firewalls.
+    - Priority. 0 for the main firewall, 100 for the second.
+    - Comment
+
+### Rule tester
+
+Would a connection be allowed, and which policy decides? Nothing is sent and nothing changes.
+
+- **Connection**
+  - From — Choose a device. The address of a device in your network, or an address on the internet.
+  - To. An address or a website name.
+  - Protocol — TCP / UDP / Ping
+  - Port. HTTPS is 443, HTTP 80, DNS 53, Remote Desktop 3389.
+  - Comes in on — your networks
+
+## Security Profiles
+
+### Protection level
+
+Who uses this network? Choose one level or several. They set intrusion prevention, the DNS filter and blocking of known attackers.
+
+- Shows: Level, What is on now
+
+### Intrusion prevention
+
+Compares traffic with known attacks and malware.
+
+- **Protection**
+  - Intrusion prevention (on/off)
+  - Block attacks (on/off). Off: only write them to the events.
+  - Watch on. WAN is right for most networks.
+- **More settings**
+  - Your networks
+  - Memory use — Default / Low / Medium / High
+  - Keep events for. Weeks.
+  - Also write to the system log (on/off)
+- **Tab: Rule sets**
+  - List: Rule set, File, Updated, On
+  - Buttons: Apply changes
+- **Tab: Events**
+  - List: Time, What happened, From, To, Interface, Result
+
+### DNS filter
+
+Blocks dangerous and unwanted sites by name, for all devices that use this firewall as DNS server.
+
+- List: Name, Blocks, Always allowed, Own blocked names, For, On
+- Buttons: Add filter
+- **Form: Add filter**
+  - **Filter**
+    - Name
+    - Filter is on (on/off)
+  - **What to block**
+    - Lists. Start with malware and one ad list.
+    - Own names to block. One per line. Includes everything below the name.
+  - **Exceptions**
+    - Always allow. One per line. Use this when a site stops working.
+    - Only for these networks. Empty means everyone.
+
+### Known attackers
+
+Plugin: `os-crowdsec`
+
+CrowdSec blocks addresses that attack others, and addresses that attack you.
+
+- List: Address, Reason, Country, Provider, Until
+- **Tab: Settings**
+  - **Protection**
+    - Find attackers (on/off). Reads the logs of this firewall.
+    - Block them (on/off)
+    - Local database (on/off). Needed by the two switches above.
+    - Write blocked connections to the log (on/off)
+  - **CrowdSec account**
+    - Enrolment key. Optional. Connects this firewall with your account at crowdsec.net.
+
+### Web filter
+
+Plugin: `os-squid`
+
+Checks web pages through the web proxy. The DNS filter is easier and enough for most networks.
+
+- **Web proxy**
+  - Web filter (on/off)
+  - For the networks
+  - Works without settings on the devices (on/off). Only for pages without encryption (http). See SSL inspection for the others.
+- **Rules**
+  - Blocked websites. One per line.
+  - Always allowed websites. One per line.
+  - Devices without internet access. Addresses, one per line.
+- **SSL inspection**
+  - Look inside encrypted pages (on/off). Every device must trust a certificate from this firewall first.
+  - Only read the website name (on/off). Does not open the pages. No certificate needed on the devices.
+  - Certificate authority
+  - Never open. Banks and health sites, one per line.
+- **More settings**
+  - Proxy port
+  - Login needed
+
+### Antivirus
+
+Plugin: `os-clamav, os-c-icap`
+
+Scans downloads with ClamAV. Uses about 1.5 GB of memory.
+
+- **Antivirus**
+  - ClamAV (on/off)
+  - Scan web downloads (on/off). Needs the web filter. Encrypted pages are only scanned with SSL inspection.
+- **More settings**
+  - Largest file
+  - Largest amount to scan
+  - Look inside archives (on/off)
+  - Scan PDF files (on/off)
+
+### Reverse proxy (HAProxy)
+
+Plugin: `os-haproxy`
+
+- **Page: HAProxy \> Config Export**
+  - **Tab: Config Export**
+  - **Tab: Config Diff**
+- **Page: HAProxy \> Maintenance \> Server**
+  - **Tab: Servers**
+    - List: Virtual Service, Real Server, Address, Status, Check Status, Weight, Sessions, Bytes in, Bytes out, Active, Downtime, Last Change
+  - **Tab: SSL Certificates**
+    - List: Public Service Name, Update Certificates, Add Certificates, Remove Certificates
+  - **Tab: Cron Jobs**
+    - Enable (on/off)
+    - Enable (on/off)
+    - Enable (on/off)
+- **Page: HAProxy \> Settings \> ACLs**
+  - **Tab: Introduction**
+  - **Tab: Introduction**
+  - **Tab: Real Servers**
+    - List: Enabled, Server ID, Server Name, Type, Mode, Server Address, Server Port, Description
+  - **Tab: Introduction**
+  - **Tab: Backend Pools**
+    - List: Enabled, Backend Pool ID, Backend Pool Name, Description
+  - **Tab: Public Services**
+    - List: Enabled, Public Service ID, Public Service Name, Description
+  - **Tab: Introduction**
+  - **Tab: Health Monitors**
+    - List: Health Monitor ID, Health Monitor Name, Description
+  - **Tab: Conditions**
+    - List: Condition ID, Condition Name, Description
+  - **Tab: Rules**
+    - List: Enabled, Rule ID, Rule Name, Description
+  - **Tab: Introduction**
+  - **Tab: Users**
+    - List: Enabled, User ID, Username, Description
+  - **Tab: Groups**
+    - List: Enabled, Group ID, Group, Description
+  - **Tab: Introduction**
+  - **Tab: Service**
+    - Enable HAProxy (on/off)
+    - Graceful stop (on/off)
+    - Graceful stop timeout
+    - Gradual connection close time
+    - Seamless reload (on/off)
+    - Show introduction pages (on/off)
+  - **Tab: Global Parameters**
+    - Run as root (on/off)
+    - HAProxy threads
+    - Maximum connections
+    - DNS prefer IP family — None / IPv4 / IPv6
+    - Verify SSL Server Certificates — no preference [default] / enforce verify / disable verify
+    - Maximum SSL DH Size
+    - Buffer size
+    - Maximum RAM per LUA process
+    - Spread checks
+    - Enable old bogus PROXY v2 implementation (on/off)
+    - Custom options
+    - Automatic OCSP updates (on/off)
+    - Minimum OCSP Interval
+    - Maximum OCSP Interval
+    - Enabled (on/off)
+    - Minimum SSL Version — None / SSLv3 / TLSv1.0 / TLSv1.1 / TLSv1.2 / TLSv1.3
+    - Maximum SSL Version — None / SSLv3 / TLSv1.0 / TLSv1.1 / TLSv1.2 / TLSv1.3
+    - Cipher List
+    - Cipher Suites
+    - Bind options — prefer-client-ciphers / no-sslv3 / no-tlsv10 / no-tlsv11 / no-tlsv12 / no-tlsv13 / no-tls-tickets / force-sslv3 / force-tlsv10 / force-tlsv11 / force-tlsv12 / force-tlsv13 / and 1 more
+    - Initial window size
+    - Initial window size (outgoing)
+    - Initial window size (incoming)
+    - Max concurrent streams
+    - Max concurrent streams (outgoing)
+    - Max concurrent streams (incoming)
+  - **Tab: Default Parameters**
+    - Maximum Connections (Public Services)
+    - Maximum Connections (Servers)
+    - Client Timeout
+    - Connection Timeout
+    - Check Timeout
+    - Server Timeout
+    - Retries
+    - Session redistribution — None / redispatch on every 3rd retry / redispatch on every 2nd retry / redispatch on every retry / Disable redispatching / redispatch on the last retry [default] / redispatch on the 2nd retry prior to the last retry / redispatch on the 3rd retry prior to the last retry
+    - DNS Resolve Order — last / libc / none
+    - Custom options
+  - **Tab: Logging**
+    - Log Host
+    - Syslog facility — alert / audit / auth2 / auth / cron2 / cron / daemon / ftp / kern / local0 [default] / local1 / local2 / and 12 more
+    - Filter syslog level — None / alert / crit / debug / emerg / err / info [default] / notice / warning
+    - Max. line length
+  - **Tab: Statistics**
+    - Enabled (on/off)
+    - Local stats TCP port
+    - Enable remote access (on/off)
+    - Remote listen addresses
+    - Enable authentication (on/off)
+    - Allowed Users
+    - Allowed Groups
+    - Custom options
+    - Enabled (on/off)
+    - Listen addresses — \*:8404
+    - Path
+  - **Tab: Cache**
+    - Cache enabled (on/off)
+    - Maximum Size of Cache (MB)
+    - Maximum Object Age (sec)
+    - Maximum Object Size (bytes)
+    - Process vary enabled (on/off)
+    - Maximum Number of secondary entries
+  - **Tab: Peers**
+    - Enable peers (on/off)
+    - Peer name (FQDN)
+    - Listen address (IP)
+    - TCP Port
+    - Peer name (FQDN)
+    - Listen address (IP)
+    - TCP Port
+  - **Tab: Introduction**
+  - **Tab: Error Messages**
+    - List: Error Message ID, Error Message Name, Description
+  - **Tab: FastCGI Applications**
+    - List: FastCGI ID, FastCGI Application Name, Description
+  - **Tab: Lua Scripts**
+    - List: Enabled, Lua Script ID, Lua Script Name, Description
+  - **Tab: Map Files**
+    - List: Map File ID, Map File Name, Description
+  - **Tab: CPU Affinity Rules**
+    - List: CPU Rule ID, Enabled, Name, Thread ID, CPU ID
+  - **Tab: Resolvers**
+    - List: Resolver ID, Enabled, Name, Nameservers
+  - **Tab: E-Mail Alerts**
+    - List: Mailer ID, Enabled, Name, Sender, Recipient
+  - **Form: Edit Public Service**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Listen Addresses
+    - Bind option pass-through
+    - Type
+    - Default Backend Pool
+    - Enable SSL offloading (on/off)
+    - Certificates
+    - Default certificate
+    - SSL option pass-through
+    - Enable Advanced settings (on/off)
+    - Minimum SSL Version
+    - Maximum SSL Version
+    - Cipher List
+    - Cipher Suites
+    - Enable HSTS (on/off)
+    - HSTS includeSubDomains (on/off)
+    - HSTS preload (on/off)
+    - HSTS max-age
+    - Bind options
+    - Enable (on/off)
+    - Verification
+    - Certificate Authorities
+    - Certificate Revocation Lists
+    - Enable HTTP/2 (on/off)
+    - HTTP/2 without TLS (on/off)
+    - Advertise Protocols (ALPN)
+    - X-Forwarded-For (deprecated) (on/off)
+    - Prometheus Enabled (on/off)
+    - Prometheus Path
+    - Connection Mode
+    - Enable (on/off)
+    - Allowed Users
+    - Allowed Groups
+    - Maximum Connections
+    - Client Timeout
+    - HTTP Request Timeout
+    - HTTP Keep-Alive Timeout
+    - CPU Affinity Rules
+    - Shards
+    - Don't log null (on/off)
+    - Don't log normal (on/off)
+    - Raise Log Level (on/off)
+    - Detailed Logging (on/off)
+    - Separate Statistics (on/off)
+    - Table type
+    - Stored data types
+    - Expiration time
+    - Table size
+    - Enable sticky counters (on/off)
+    - Sticky counter key
+    - Max. data length
+    - Bytes in rate period
+    - Bytes out rate period
+    - Connection rate period
+    - Glitch rate period
+    - GPC elements
+    - GPC rate period
+    - GPT elements
+    - HTTP request rate period
+    - HTTP error rate period
+    - HTTP fail rate period
+    - Session rate period
+    - Option pass-through
+    - Select Rules
+    - Select Error Messages
+  - **Form: Edit Backend Pool**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Mode
+    - Balancing Algorithm
+    - Random Draws
+    - Proxy Protocol
+    - Servers
+    - FastCGI Application
+    - Resolver
+    - Resolver Options
+    - Prefer IP Family
+    - Source address
+    - Enable Health Checking (on/off)
+    - Health Monitor
+    - Log Status Changes (on/off)
+    - Check Interval
+    - Down Interval
+    - Unhealthy Threshold
+    - Healthy Threshold
+    - E-Mail Alert
+    - Use Proxy Protocol
+    - Enable HTTP/2 (on/off)
+    - HTTP/2 without TLS (on/off)
+    - Advertise Protocols (ALPN)
+    - Forwarded header (RFC7239) (on/off)
+    - Forwarded header parameters
+    - X-Forwarded-For header (on/off)
+    - Persistence type
+    - Cookie handling
+    - Cookie name
+    - Strip quotes (on/off)
+    - Table type
+    - Stored data types
+    - Expiration time
+    - Table size
+    - Max. data length
+    - Bytes in rate period
+    - Bytes out rate period
+    - Cookie name
+    - Cookie length
+    - Connection rate period
+    - Glitch rate period
+    - GPC elements
+    - GPC rate period
+    - GPT elements
+    - HTTP request rate period
+    - HTTP error rate period
+    - HTTP fail rate period
+    - Session rate period
+    - Enable (on/off)
+    - Allowed Users
+    - Allowed Groups
+    - Connection Timeout
+    - Check Timeout
+    - Server Timeout
+    - Retries
+    - Option pass-through
+    - Default for server
+    - Use Frontend port (on/off)
+    - HTTP reuse
+    - Enable Caching (on/off)
+    - Select Rules
+    - Select Error Messages
+  - **Form: Edit Server**
+    - Enabled (on/off)
+    - Name or Prefix
+    - Description
+    - Type
+    - FQDN or IP
+    - Service Name or FQDN
+    - Number of Servers
+    - Resolvers
+    - Resolver Options
+    - Frontend (Socket Origin)
+    - Port
+    - Mode
+    - Multiplexer Protocol
+    - Prefer IP Family
+    - SSL (on/off)
+    - SSL SNI Name
+    - SSL SNI Expression
+    - Verify SSL Certificate (on/off)
+    - SSL Verify CA
+    - SSL Verify CRL
+    - SSL Client Certificate
+    - Max Connections
+    - Weight
+    - Check Interval
+    - Down Interval
+    - Port to check
+    - Source address
+    - Option pass-through
+  - **Form: Edit Health Monitor**
+    - Name
+    - Description
+    - Check type
+    - SSL preferences
+    - SSL SNI
+    - Check interval
+    - Port to check
+    - HTTP method
+    - Request URI
+    - HTTP version
+    - HTTP host
+    - Enabled (on/off)
+    - Expression
+    - Negate condition (on/off)
+    - Value
+    - Enabled (on/off)
+    - Send data
+    - Match response
+    - Negate condition (on/off)
+    - Match pattern
+    - Agent port
+    - MySQL user
+    - MySQL 4.1+ (on/off)
+    - PostgreSQL user
+    - SMTP domain
+    - ESMTP domain
+  - **Form: Edit Rule**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Select conditions
+    - Match Mode
+    - Logic Operator
+    - Type
+    - Use backend pool
+    - Use server
+    - NOTE: The specified server must be present in the Backend Pool where this rule is applied.
+    - Monitoring URI
+    - Option pass-through
+    - Map file
+    - Default backend pool
+    - Map file
+    - Input Sample
+    - Default backend pool
+    - Header Name
+    - Parameter
+    - Compression Direction
+    - Response Algorithm
+    - Request Algorithm
+    - Response Mime Types
+    - Request Mime Types
+    - Response Minimum Size
+    - Request Minimum Size
+    - Compression Offloading (on/off)
+    - Action
+    - Options/Values
+    - Action
+    - Options/Values
+    - Action
+    - Options/Values
+    - Action
+    - Options/Values
+    - Action
+    - Options/Values
+    - GPC number
+    - GPT number
+    - SC number
+    - Mapfile
+    - Map default value
+    - Sample fetch
+  - **Form: Edit Condition**
+    - Name
+    - Description
+    - Condition type
+    - Negate condition (on/off)
+    - Case-sensitive (on/off)
+    - Host Prefix
+    - Host Suffix
+    - Host String
+    - Host Regex
+    - Host Contains
+    - HTTP Method
+    - Path Prefix
+    - Path Suffix
+    - Path Matches
+    - Path Regex
+    - Subdir matches
+    - Path Contains
+    - Header Name
+    - Header Prefix
+    - Header Name
+    - Header Suffix
+    - Header Name
+    - Header Matches
+    - Header Name
+    - Header Regex
+    - Header Name
+    - Header Contains
+    - URL Parameter
+    - Parameter Value
+    - Comparison
+    - Variable
+    - Value
+    - SSL Error ID
+    - CA Common-Name
+    - SSL Hello Type
+    - Source IP
+    - Comparison
+    - Incoming bytes rate
+    - Comparison
+    - Outgoing bytes rate
+    - Comparison
+    - Connections count
+    - Comparison
+    - Concurrent connections
+    - Comparison
+    - Connection rate
+    - Comparison
+    - HTTP error count
+    - Comparison
+    - HTTP error rate
+    - Comparison
+    - HTTP request count
+    - Comparison
+    - HTTP request rate
+    - Comparison
+    - Data received
+    - Comparison
+    - Data sent
+    - Comparison
+    - Source port
+    - Comparison
+    - Session count
+    - Usable Servers
+    - Backend
+    - SNI Matches
+    - SNI Matches
+    - SNI Contains
+    - SNI Prefix
+    - SNI Suffix
+    - SNI Regex
+    - Allowed Users
+    - Allowed Groups
+    - Option pass-through
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - Comparison
+    - Value
+    - GPC number
+    - GPT number
+    - SC number
+    - Table name
+    - Mapfile
+    - Converter
+  - **Form: Edit User**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Password
+  - **Form: Edit Group**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Members
+    - Add userlist (on/off)
+  - **Form: Edit Lua Script**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Preload on startup (on/off)
+    - Filename Scheme
+    - Content
+  - **Form: Edit Error Message**
+    - Name
+    - Description
+    - Error code
+    - Content
+  - **Form: Edit FastCGI Application**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Docroot
+    - Index
+    - Path Info
+    - STDERR Logging (on/off)
+    - Keep Connection Open (on/off)
+    - Connection Management (on/off)
+    - Connection Multiplexing (on/off)
+    - Maximum Concurrent Requests
+    - Select Rules
+  - **Form: Edit Map File**
+    - Name
+    - Description
+    - Type
+    - Content
+    - Download URL
+  - **Form: Edit CPU Affinity Rule**
+    - Enabled (on/off)
+    - Name
+    - Thread ID
+    - CPU ID
+  - **Form: Edit Resolver**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Nameservers
+    - Use resolv.conf (on/off)
+    - Resolve Retries
+    - Resolve Timeout
+    - Retry Timeout
+    - Max DNS answer size
+    - Valid hold time
+    - Obsolete hold time
+    - Refused hold time
+    - NX hold time
+    - Timeout hold time
+    - Other hold time
+  - **Form: Edit E-Mail Alert**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Mail Servers
+    - Mail Sender
+    - Mail Recipient
+    - Alert Log Level
+    - Timeout
+    - Hostname
+- **Page: HAProxy \> Statistics \> Counters**
+  - **Tab: Overview**
+  - **Tab: Status**
+    - List: Proxy, Server, Status, Last Change, Weight, Active, Downtime
+  - **Tab: Counters**
+    - List: Backend/Frontend, Server, Queue, Max, Limit, Session Rate, Sessions, Total, Bytes In, Out, Denied Req, Resp, Errors Req, Conn, Warnings Retr, Redis
+  - **Tab: Stick Tables**
+    - List: Table, Type, Size, Used
+
+### Mail gateway (Postfix)
+
+Plugin: `os-postfix`
+
+- **Page: Postfix \> Address Rewriting**
+  - List: Enabled, Rewrite From, Rewrite To
+  - **Form: Edit Address Rewriting**
+    - Enabled (on/off)
+    - Rewrite From
+    - Rewrite To
+- **Page: Postfix \> Header Checks**
+  - List: Enabled, Expression, Filter
+  - **Form: Edit header\_check rule**
+    - Enabled (on/off)
+    - Expression
+    - Process filter
+- **Page: Postfix \> Senders**
+  - List: Enabled, Address, Action
+  - **Form: Edit Sender**
+    - Enabled (on/off)
+    - Sender Address
+    - Action
+- **Page: Postfix \> Domains**
+  - List: Enabled, Domain, Destination
+  - **Form: Edit Domain**
+    - Enabled (on/off)
+    - Domainname
+    - Destination
+- **Page: Postfix \> Recipients**
+  - List: Enabled, Address, Action
+  - **Form: Edit Recipient**
+    - Enabled (on/off)
+    - Recipient Address
+    - Action
+- **Page: Postfix \> Sender BCC**
+  - List: Enabled, Sender Address, BCC To
+  - **Form: Edit Sender BCC**
+    - Enabled (on/off)
+    - Sender Address
+    - BCC To
+- **Page: Rspamd**
+  - **Tab: General Rspamd Settings**
+    - Enable rspamd (on/off)
+    - Enable Redis Plugin (on/off)
+    - Enable Bayes Autolearn (on/off)
+    - Reject Score
+    - Header Score
+    - Subject Score
+    - Greylist Score
+    - Rewrite Subject
+    - History Rows
+    - Nameserver
+  - **Tab: Multimap Settings**
+    - Blocked File Extensions — exe / dll / scr / com / cmd / js / bat / vbs / ps1 / cpl / lnk / msi / and 2 more
+    - Sender Whitelist
+  - **Tab: Milter Headers**
+    - Enable (on/off)
+    - Enable Authentication Result Headers (on/off)
+    - Enable Extended Spam Headers (on/off)
+    - Enable Spamd Bar (on/off)
+    - Skip Local (on/off)
+    - Skip Authenticated (on/off)
+    - Extended Headers Recipients
+  - **Tab: Graylisting**
+    - Expiration
+    - Timeout
+    - Maximum Data Length
+    - IPv4 Mask
+    - IPv6 Mask
+    - Whitelisted IPs
+  - **Tab: DKIM**
+    - Cache Size
+    - Cache Expire
+    - Time Jitter
+    - Trusted Only (on/off)
+    - Skip Multi (on/off)
+    - Allow Environment From Empty (on/off)
+    - Allow Header From Mismatch (on/off)
+    - Allow Header From Multiple (on/off)
+    - Allow Username Mismatch (on/off)
+    - Auth Only (on/off)
+    - Sign Local (on/off)
+    - Try Fallback (on/off)
+    - Use Domain — Header / Envelope
+    - Use eSLD (on/off)
+  - **Tab: MX Check**
+    - Enabled (on/off)
+    - Expiration
+  - **Tab: Phishing**
+    - Enable Openphish (on/off)
+    - Openphish Map
+    - Enable Openphish Premium (on/off)
+    - Enable Phishtank (on/off)
+    - Phishtank Map URL
+    - Exclusion
+  - **Tab: Rate Limit**
+    - Per Recipient Limit: Mail Count
+    - Per Recipient Limit: Time
+    - Per Recipient Limit: Time Unit — Seconds / Minutes / Hours
+    - Per IP Limit: Mail Count
+    - Per IP Limit: Time
+    - Per IP Limit: Time Unit — Seconds / Minutes / Hours
+    - Per IP and From Limit: Mail Count
+    - Per IP and From Limit: Time
+    - Per IP and From Limit: Time Unit — Seconds / Minutes / Hours
+    - Bounce Limit: Mail Count
+    - Bounce Limit: Time
+    - Bounce Limit: Time Unit — Seconds / Minutes / Hours
+    - Bounce Limit per IP: Mail Count
+    - Bounce Limit per IP: Time
+    - Bounce Limit per IP: Time Unit — Seconds / Minutes / Hours
+    - User Limit: Mail Count
+    - User Limit: Time
+    - User Limit: Time Unit — Seconds / Minutes / Hours
+    - Whitelist Recipients — postmaster / mailer-daemon
+    - Maximum Recipients
+  - **Tab: Spam Trap**
+    - Enabled (on/off)
+    - Fuzzy Learning (on/off)
+    - Bayes Learning (on/off)
+    - Recipients
+  - **Tab: Sender Policy Framework (SPF)**
+    - Cache Size
+    - Cache Expiration
+  - **Tab: General Anti Malware Settings**
+    - Force Reject (on/off)
+    - Only Scan Attachments (on/off)
+    - Maximum Size
+    - Whitelisted Servers
+  - **Tab: SURBL**
+    - Whitelisted Domains
+    - Exceptions
+- **Page: Postfix \> General**
+  - **Tab: General**
+    - Enable (on/off)
+    - System Hostname
+    - System Domain
+    - System Origin
+    - Listen IPs
+    - Listen Port
+    - IP Version — All / IPv4 / IPv6
+    - Bind SMTP Client Address
+    - Bind SMTP Client v6 Address
+    - Trusted Networks — 127.0.0.0/8 / [::ffff:127.0.0.0]/104 / [::1]/128
+    - SMTP Banner
+    - Message Size Limit
+    - Masquerade Domains
+    - Allow TLS Only (on/off)
+    - TLS Server Compatibility — Modern / Intermediate / Old
+    - TLS Client Compatibility — Modern / Intermediate / Old
+    - TLS Wrapper Mode (on/off)
+    - Server Certificate — None / Web GUI TLS certificate
+    - Root CA
+    - SMTP Client Security — none / may / encrypt / dane
+    - Smart Host
+    - Enable SMTP Authentication (on/off)
+    - Authentication Username
+    - Authentication Password
+    - Enforce Recipient Relay Check (on/off)
+    - Advanced HELO Restrictions (on/off)
+    - Advanced Sender Restrictions (on/off)
+    - Reject Unknown Client Hostname (on/off)
+    - Reject Non-FQDN HELO Hostname (on/off)
+    - Reject Invalid HELO Hostname (on/off)
+    - Reject Unknown HELO Hostname (on/off)
+    - Reject Unauthenticated Pipelining (on/off)
+    - Reject Unknown Sender Domain (on/off)
+    - Reject Unknown Recipient Domain (on/off)
+    - Reject Non-FQDN Sender (on/off)
+    - Reject Non-FQDN Recipient (on/off)
+    - Permit SASL Authenticated (on/off)
+    - Permit TLS Client Certificate Authenticated Users (on/off)
+    - Permit Trusted Networks (on/off)
+    - Reject Unauthenticated Destination (on/off)
+    - Reject Unverified Recipient (on/off)
+    - Delay Warning Time
+  - **Tab: Antispam**
+    - Enable Rspamd Integration (on/off)
+    - Milter Default Action — accept / tempfail
+- **Page: Postfix \> Recipient BCC**
+  - List: Enabled, Recipient Address, BCC To
+  - **Form: Edit Recipient BCC**
+    - Enabled (on/off)
+    - Recipient Address
+    - BCC To
+- **Page: Postfix \> Sender Canonical Rewriting**
+  - List: Enabled, Rewrite From, Rewrite To
+  - **Form: Edit sender\_canonical rewriting**
+    - Enabled (on/off)
+    - Rewrite From
+    - Rewrite To
+
+## VPN
+
+### Overview
+
+
+### WireGuard
+
+Fast VPN for phones and laptops. Add one entry for each device.
+
+- List: Device, Address in VPN, Last seen, Where from, Received, Sent, On
+- Buttons: Add device
+- **Form: Add device to WireGuard**
+  - **Device**
+    - Name
+    - Address in VPN. The next free address, chosen for you.
+  - **Access**
+    - All internet traffic goes through the VPN (on/off). On: safer in public Wi-Fi. Off: only your network goes through the VPN.
+    - Networks this device reaches
+- **Tab: Server settings**
+  - **Server**
+    - WireGuard (on/off)
+    - Port
+    - VPN network. Devices get their address from this network. It must be different from your own networks.
+    - Public address or name. What devices connect to. Use a name if your internet address changes.
+  - **For new devices**
+    - DNS server. This firewall, so the DNS filter works on the way too.
+
+### IPsec
+
+Connects your office to another office, also with firewalls of other brands.
+
+- List: Name, Other office, Our network, Their network, Status, Received, Sent, On
+- Buttons: Connect an office
+- **Form: Connect an office with IPsec**
+  - **Other office**
+    - Name
+    - Address or name. The public address of the other firewall.
+    - Who starts — This firewall connects by itself / Connect when somebody needs it / Wait for the other side
+    - Link is on (on/off)
+  - **Networks**
+    - Our network
+    - Their network. Must be different from our network.
+  - **Login**
+    - Shared password. Must be the same on both sides. Use at least 16 characters.
+    - Our name for the other side. Usually our public address.
+    - Their name. Usually their public address.
+  - **Encryption**
+    - Level — Recommended (automatic) / AES-256, SHA-256, DH group 14 / Strongest: AES-256, SHA-512, DH group 16. Must be possible on both sides.
+
+### OpenVPN (SSL VPN)
+
+People log in with their user name and password. Works on almost every network.
+
+- **Server**
+  - OpenVPN (on/off)
+  - Connection — UDP (faster) / TCP (works in more networks)
+  - Port
+  - VPN network. Must be different from your own networks.
+- **Who may log in**
+  - Group — Every user of this firewall / admins. Only people in this group can connect.
+- **What they reach**
+  - Networks
+  - All internet traffic goes through the VPN too (on/off)
+  - DNS server. This firewall, so the DNS filter works on the way too.
+
+### Tailscale
+
+Plugin: `os-tailscale`
+
+VPN that also works when your provider gives you no public address. Needs a Tailscale account.
+
+- **Connection**
+  - Tailscale (on/off)
+  - Login key. Create an auth key in your Tailscale account and paste it here.
+  - Login server. Keep this, unless you run your own.
+- **Sharing**
+  - Share our networks. Your Tailscale devices reach these. Allow them in your Tailscale account too.
+  - Use as internet exit (on/off). Your devices can go online through this firewall.
+  - Use the DNS settings of Tailscale (on/off)
+
+## Users & Authentication
+
+### Users and groups
+
+Everybody who logs in to this firewall or its VPN.
+
+- List: User, Full name, Can use, Two-factor code, Expires, Status
+- Buttons: Create user
+- **Form: Create user**
+  - **User**
+    - User name. Letters, numbers, dot, dash and underscore.
+    - Full name
+    - Email
+    - Password. At least 10 characters.
+    - User is active (on/off)
+    - Expires. Empty means never. Useful for trainees and guests.
+  - **What may this person do?**
+    - Other groups. Only for groups you made yourself.
+- **Tab: Groups and permissions**
+  - List: Group, Members, Can use, Log in only from, Comment
+  - Buttons: Create group
+  - **Form: Create group**
+    - **Group**
+      - Name
+      - Comment
+      - Members
+      - Log in only from. Networks these people may log in from. Empty means anywhere.
+    - **Single pages**
+      - Pages. The switches above fill this list. Add or remove single pages here.
+- **Tab: Login rules**
+  - **Logins**
+    - Log out when not used. Minutes. Empty means 4 hours.
+  - **Passwords**
+    - Password rules (on/off). For everyone who sets a new password.
+    - Shortest length — 8 characters / 10 characters / 12 characters / 14 characters / 16 characters
+    - Must be changed after — Never / 30 days / 90 days / 180 days / 360 days
+    - Letters, numbers and signs needed (on/off)
+
+### Login servers (LDAP, RADIUS)
+
+- **Page: Access \> Tester**
+  - Authentication Server — Local Database
+  - Username
+  - Password
+- **Page: Access \> Servers**
+  - **Form: Server**
+    - Descriptive name
+    - Type — LDAP / LDAP + Timebased One Time Password / Local + Timebased One Time Password / Radius / Voucher
+    - Policy (on/off)
+    - Duration — Disable / 30 days / 90 days / 180 days / 360 days
+    - Length — 4 / 6 / 8 / 10 / 12 / 14 / 16
+    - Complexity (on/off)
+    - Compliance (on/off)
+    - Hostname or IP address
+    - Port value
+    - Transport — TCP - Standard / StartTLS / SSL - Encrypted
+    - Protocol version — 2 / 3
+    - Bind credentials
+    - Search scope — One Level / Entire Subtree
+    - Base DN
+    - Authentication containers
+    - Extended Query
+    - Initial Template — OpenLDAP / Microsoft AD / Novell eDirectory
+    - User naming attribute
+    - Read properties (on/off)
+    - Shared Secret
+    - Services offered — Authentication and Accounting / Authentication
+    - Authentication port value
+    - Accounting port value
+    - Authentication Timeout
+    - Called Station ID
+    - Synchronize groups (on/off)
+    - Group member attribute
+    - Default groups — admins
+    - Constraint groups (on/off)
+    - Limit groups (Scope) — admins
+    - Automatic user creation (on/off)
+    - Match case insensitive (on/off)
+    - Token length — 6 / 8
+    - Time window
+    - Grace period
+    - Reverse token order (on/off)
+    - Protocol — PAP / MSCHAPv2
+    - NAS IP address
+    - Use simple passwords (less secure) (on/off)
+    - Username length
+    - Password length
+
+### Guest login (portal)
+
+- **Page: Captive Portal \> Sessions**
+  - List: Session, Zoneid, Username, MAC address, IP Address, Bytes (in), Bytes (out), Connected since, Last accessed
+- **Page: Captive Portal \> Vouchers**
+  - List: Voucher, Valid from, Valid to, Expires at, State
+  - **Form: Generate vouchers**
+    - Validity — 4 hours / 8 hours / 1 day / 2 days / 3 days / 4 days / 5 days / 6 days / 1 week / 2 weeks / Custom (minutes)
+    - Expires in — never / 6 hours / 12 hours / 1 day / 2 days / 3 days / 4 days / 5 days / 6 days / 1 week / 2 weeks / 3 weeks / and 4 more
+    - Number of vouchers — 1 / 5 / 10 / 25 / 50 / 100 / 250 / Custom
+    - Groupname
+- **Page: Captive Portal \> Administration**
+  - **Tab: Zones**
+    - List: Enabled, Zone number, Interfaces, Disable firewall rules, Client roaming, Authenticate using, Always send accounting requests, Enforce local group, Idle timeout (minutes), Hard timeout (minutes), Concurrent user logins, SSL certificate, Hostname, Cross-origin access, Allowed origins, Allowed addresses, Allowed MAC addresses, Extended pre auth data, Custom template, Description
+  - **Tab: Templates**
+    - List: Fileid, Name
+  - **Form: Edit zone**
+    - Enabled (on/off)
+    - Zone number
+    - Interfaces
+    - Disable firewall rules (on/off)
+    - Client roaming (on/off)
+    - Authenticate using
+    - Always send accounting requests (on/off)
+    - Enforce local group
+    - Idle timeout (minutes)
+    - Hard timeout (minutes)
+    - Concurrent user logins (on/off)
+    - SSL certificate
+    - Hostname
+    - Cross-origin access
+    - Allowed origins
+    - Allowed addresses
+    - Allowed MAC addresses
+    - Extended pre auth data (on/off)
+    - Custom template
+    - Description
+
+### RADIUS server
+
+Plugin: `os-freeradius`
+
+- **Page: FreeRADIUS \> DHCP**
+  - **Tab: DHCP**
+    - List: Enabled, Gateway IP, DNS, Netmask
+  - **Form: Edit DHCP**
+    - Enable (on/off)
+    - DNS Server
+    - Netmask
+    - Gateway IP
+- **Page: FreeRADIUS \> LDAP**
+  - Inner-Tunnel LDAP (on/off)
+  - Protocol Type — LDAP / LDAPS
+  - Server
+  - Server Port
+  - Certificate — None / Web GUI TLS certificate
+  - Start TLS (on/off)
+  - Bind User
+  - Bind Password
+  - Base DN
+  - User Filter
+  - Group Filter
+  - Group Membership Mode — memberOf attribute (POSIX / flat groups) / member filter (Active Directory / Samba 4 nested groups)
+- **Page: FreeRADIUS \> Proxy**
+  - **Tab: Home Servers**
+    - List: Enabled, Name, Type
+  - **Tab: Home Servers Pool**
+    - List: Enabled, Name, Type, Virtual Server
+  - **Tab: Realms**
+    - List: Enabled, Name, Authentication Pool
+  - **Form: Edit Homeservers**
+    - Enabled (on/off)
+    - Name
+    - Type
+    - Address Type
+    - IP Address
+    - IP Address v6
+    - Virtual Server
+    - Port
+    - Protocol
+    - Secret
+    - Source IP Address
+    - Response Window
+    - No Response Fail (on/off)
+    - Zombie Period
+    - Revive Interval
+    - Status Check
+    - Check Interval
+    - Num answers to alive
+    - Max Outstanding
+    - Limit Max Connections
+    - Limit Max Requests
+    - Limit lifetime
+    - Limit Idle Timeout
+  - **Form: Edit Homeserverpools**
+    - Enabled (on/off)
+    - Name
+    - Type
+    - Virtual Server
+    - Home Servers
+    - Fallback
+  - **Form: Edit Realms**
+    - Enabled (on/off)
+    - Name
+    - Authentication Pool
+    - Accounting Pool
+    - No Strip (on/off)
+- **Page: FreeRADIUS \> EAP**
+  - Default EAP Type — MD5 / PWD / MSCHAPv2 / PEAP / TLS / TTLS
+  - Default EAP Type inside TTLS — MD5 / GTC / MSCHAPv2 / TLS
+  - Elliptic Curve — prime256v1 / secp384r1
+  - Use own certificates (on/off)
+  - Root Certificate
+  - Server Certificate — None / Web GUI TLS certificate
+  - Enable EAP-PWD (on/off)
+  - EAP-PWD server id
+  - CRL
+  - Check TLS Common-Name (on/off)
+  - TLS Minimum Version — 1.0 / 1.1 / 1.2 / 1.3
+  - TLS Maximum Version — 1.0 / 1.1 / 1.2 / 1.3
+- **Page: FreeRADIUS \> LDAP Group**
+  - **Tab: LDAP Group**
+    - List: Enabled, Groupname, VLAN ID
+  - **Form: Edit LDAP Group**
+    - Enabled (on/off)
+    - LDAP Group Name
+    - VLAN ID
+- **Page: FreeRADIUS \> Users**
+  - **Tab: Users**
+    - List: Enabled, Username, Password, Description, IP Address, Subnet, VLAN ID
+  - **Tab: AVPair**
+    - List: Enabled, Name, Operator, Value
+  - **Form: Edit User**
+    - Enabled (on/off)
+    - Username
+    - Password
+    - Password Encryption
+    - Description
+    - IP Address
+    - Subnetmask
+    - Routes
+    - IPv6 Address
+    - VLAN ID
+    - Login-Time
+    - Simultaneous-Use
+    - EXOS VLAN Untagged
+    - EXOS VLAN Tagged list
+    - EXOS policy
+    - WISPr Bandwith Min UP
+    - WISPr Bandwith Max UP
+    - WISPr Bandwith Min DOWN
+    - WISPr Bandwith Max DOWN
+    - ChilliSpot Bandwith Max UP
+    - ChilliSpot Bandwith Max DOWN
+    - Mikrotik VLAN ID
+    - Mikrotik VLAN Type
+    - Max Daily Session
+    - Service Type
+    - AVPair
+    - Tunnel-Password
+  - **Form: Edit AVPair**
+    - Enabled (on/off)
+    - Name
+    - Operator
+    - Value
+- **Page: FreeRADIUS \> Clients**
+  - **Tab: Clients**
+    - List: Enabled, Name, Shared secret, IP Address or Network
+  - **Form: Edit Client**
+    - Enabled (on/off)
+    - Name
+    - Secret
+    - IP Address or Network with CIDR
+    - Require Message-Authenticator (on/off)
+- **Page: FreeRADIUS \> General**
+  - Enable (on/off)
+  - Enable VLAN assignment (on/off)
+  - Enable VLAN fallback assignment (on/off)
+  - Apply VLAN fallback to all requests (on/off)
+  - Fallback VLAN ID
+  - Fallback VLAN tunnel password
+  - Enable LDAP (on/off)
+  - Enable EXOS attributes (on/off)
+  - Enable WISPr attributes (on/off)
+  - Enable ChilliSpot attributes (on/off)
+  - Enable Mikrotik attributes (on/off)
+  - Enable SQLite (on/off)
+  - Enable Daily Session Limit (on/off)
+  - Log to File or Syslog — files / syslog
+  - Log Authentication Request (on/off)
+  - Log Authentication Bad Password (on/off)
+  - Log Authentication Good Password (on/off)
+  - DHCP Enable (on/off)
+  - DHCP Listen IP
+  - Enable Remote MySQL (on/off)
+  - MySQL Server
+  - MySQL Port
+  - MySQL User
+  - MySQL Password
+  - MySQL Database
+  - Default Fallback Proxy (on/off)
+- **Page: FreeRADIUS \> DHCP Leases**
+  - **Tab: DHCP**
+    - List: Enabled, MAC, IP
+  - **Form: Edit Lease**
+    - Enable (on/off)
+    - MAC Address
+    - IP Address
+
+## Logs & Reports
+
+### Traffic
+
+Click a name to see only that address or service. Use Block to stop it.
+
+- Shows: Speed now, Devices, Destinations, Services
+
+### Traffic analysis (ntopng)
+
+Plugin: `os-ntopng`
+
+- **Tab: General**
+  - Enable ntopng (on/off)
+  - Interfaces — your networks
+  - HTTP Port
+  - HTTPS Port
+  - Certificate — None / Web GUI TLS certificate
+  - DNS Mode — Decode DNS responses and resolve only local numeric IPs / Decode DNS responses and resolve all numeric IPs / Decode DNS responses and do not resolve numeric IPs / Do not decode DNS responses and do not resolve numeric IPs / None
+
+### Reports and alerts
+
+The firewall sends you a report with a PDF, and tells you when something is wrong.
+
+- **Reports**
+  - Every day (on/off). The last 24 hours.
+  - Every Monday (on/off). The last 7 days.
+  - At — 00:00 / 01:00 / 02:00 / 03:00 / 04:00 / 05:00 / 06:00 / 07:00 / 08:00 / 09:00 / 10:00 / 11:00 / and 12 more
+- **Tell me when**
+  - An internet connection stops or comes back (on/off). The mail is sent as soon as one connection works. To notice problems behind your router too, switch on the test under Gateways.
+  - A VPN tunnel to another site stops (on/off). WireGuard with keepalive, and IPsec. Not phones and laptops.
+  - The disk is almost full (on/off). From 90%.
+  - A protection stops, or the firewall restarts (on/off). DNS, DHCP and intrusion prevention.
+  - Somebody logs in from a new address (on/off). Also after 5 wrong passwords in 5 minutes.
+- **Mail server**
+  - Server
+  - Encryption — STARTTLS / TLS / None
+  - Port. 587 for STARTTLS, 465 for TLS.
+  - User name. Leave it empty if your server does not need a login.
+  - Password
+  - From. The address the mail comes from. Usually the same as the user name.
+  - To. Several addresses with a comma between them.
+
+### Forward traffic
+
+Connections the firewall allowed or blocked. New lines appear by themselves.
+
+- List: Time, Result, Interface, From, To, Service, Policy
+- Buttons: Pause, Save as file
+
+### Open connections
+
+Everything that is connected through the firewall now.
+
+- List: From, To, Service, Policy, Traffic, Open for, State
+
+### Security events
+
+What intrusion prevention has found. The newest is on top.
+
+- List: Time, What happened, From, To, Interface, Result
+
+### DNS report
+
+Since the last start of the DNS server.
+
+- List: Time, Device, Name, Type, Result
+
+### System events
+
+What the firewall itself did.
+
+- List: Time, Importance, Part, Message
+
+### Packet capture
+
+- **Tab: Capture**
+  - Interface — lo0 [Loopback] / enc0 / pfsync0 / pflog0 / vlan01 [IOT]
+  - Promiscuous (on/off)
+  - Address Family — Any / IPv4 only / IPv6 only / Arp
+  - Invert Protocol (on/off)
+  - Protocol — any / TCP / UDP / ICMP / ESP / AH / GRE / IGMP / PIM / OSPF / 3PC / A/N / and 120 more
+  - Host Address
+  - Invert Port (on/off)
+  - Port
+  - Packet Length
+  - Count
+  - Description
+- **Tab: Jobs**
+  - List: Description
+
+### System health
+
+- **Tab: Health**
+- **Tab: Settings**
+  - Enabled (on/off)
+
+### Log settings
+
+- **Tab: Local**
+  - Enable local logging (on/off)
+  - Maximum preserved files
+  - Maximum file size (MB)
+- **Tab: Remote**
+  - List: Enabled, Transport, Applications, Levels, Facilities, Hostname, Port, Certificate, RFC5424, Suppress duplicate messages, Description
+- **Tab: Statistics**
+  - List: SourceName, SourceId, SourceInstance, State, Type, Number, Description
+- **Form: Edit destination**
+  - Enabled (on/off)
+  - Transport
+  - Applications
+  - Levels
+  - Facilities
+  - Hostname
+  - Port
+  - Certificate
+  - RFC5424 (on/off)
+  - Suppress duplicate messages (on/off)
+  - Description
+
+## System
+
+### Settings
+
+- **This firewall**
+  - Name. Letters, numbers and dashes.
+  - Domain. Keep home.arpa if you do not have your own.
+  - Time zone — Etc/UTC / Africa/Abidjan / Africa/Accra / Africa/Addis Ababa / Africa/Algiers / Africa/Asmara / Africa/Bamako / Africa/Bangui / Africa/Banjul / Africa/Bissau / Africa/Blantyre / Africa/Brazzaville / and 408 more
+- **DNS servers of the firewall itself**
+  - Servers. One per line. Empty: the firewall uses its own DNS server.
+  - Also use the servers of the provider (on/off)
+- **Tab: Services**
+  - List: Service, Status
+- **Tab: Restart and switch off**
+  - Shows: Restart, Switch off
+
+### Certificates
+
+Proof of identity for web pages, servers and VPN.
+
+- List: Name, For, Made by, Until, Status, Used
+- Buttons: Upload, Add certificate
+- **Form: Add certificate**
+  - **Certificate**
+    - What to do — Create a new one / Ask a signing company (request, CSR) / Paste one as text
+    - Name
+    - Made by — self-signed. Choose an authority, or let it sign itself.
+    - For — A server / A person or device / Both
+    - Key — RSA 2048 (recommended) / RSA 4096 / Elliptic curve P-256 / Elliptic curve P-384
+    - Valid for. Days.
+    - Name in the certificate. For a web page: exactly the name people open.
+    - Country — Afghanistan / Albania / Algeria / Andorra / Angola / Anguilla / Antarctica / Antigua & Barbuda / Argentina / Armenia / Aruba / Australia / and 237 more
+    - Company
+    - Email
+    - Other names. One per line.
+    - Certificate. Paste the text that starts with BEGIN CERTIFICATE.
+    - Private key. Paste the text that starts with BEGIN PRIVATE KEY.
+- **Tab: Authorities**
+  - List: Name, For, Made by, Until, Status, Used
+  - Buttons: Upload, Add authority
+  - **Form: Add authority**
+    - **Certificate**
+      - What to do — Create a new one / Paste one as text
+      - Name
+      - Key — RSA 2048 (recommended) / RSA 4096 / Elliptic curve P-256 / Elliptic curve P-384
+      - Valid for. Days.
+      - Name in the certificate. For a web page: exactly the name people open.
+      - Country — Afghanistan / Albania / Algeria / Andorra / Angola / Anguilla / Antarctica / Antigua & Barbuda / Argentina / Armenia / Aruba / Australia / and 237 more
+      - Company
+      - Email
+      - Certificate. Paste the text that starts with BEGIN CERTIFICATE.
+      - Private key. Only needed to make new certificates.
+
+### Plugins
+
+Extra functions. The ones that come with MITSGuard are already installed: just set them up when you need them.
+
+- **Tab: More plugins**
+
+### Updates
+
+One click checks for updates, saves a backup on your computer, and installs them.
+
+- Shows: Safety copies
+
+### Backup and restore
+
+A backup is one file with all settings. Keep it safe: it contains passwords and keys.
+
+- Shows: Save a backup, Restore from a file, Send backups away automatically, Older states on this firewall
+
+### Change history
+
+Every change is saved. You can look at it or go back.
+
+- List: When, Who, What
+
+### High availability
+
+- **Page: High Availability \> Status**
+  - List: Service, Description, Status
+- **Page: High Availability \> Settings**
+  - Disable preempt (on/off)
+  - Disconnect dialup interfaces (on/off)
+  - Synchronize all states via — your networks
+  - Sync compatibility — OPNsense 24.1 or below / OPNsense 24.7 - 26.1 / OPNsense 26.7 or above
+  - Synchronize Peer IP
+  - Defer pfsync (on/off)
+  - Synchronize Config
+  - Verify peer (on/off)
+  - Remote System Username
+  - Remote System Password
+  - Services — Aliases / Authentication Servers / Captive Portal / Certificates and Authorities / Cron / ddclient / DHCRelay / Dnsmasq DNS/DHCP / Firewall Categories / Firewall Groups / Firewall Log Templates / Firewall Rules / and 32 more
+
+### Automation
+
+- **Tab: Jobs**
+- **Form: Edit job**
+  - Enabled (on/off)
+  - Description
+  - Command
+  - Minutes
+  - Hours
+  - Day of the month
+  - Months
+  - Days of the week
+  - Parameters
+
+### Service monitor
+
+- **Page: Monit \> Settings**
+  - **Tab: General Settings**
+    - Enable Monit (on/off)
+    - Polling Interval
+    - Start Delay
+    - Mail Server Address
+    - Mail Server Port
+    - Mail Server Username
+    - Mail Server Password
+    - Mail Server SSL Connection (on/off)
+    - SSL Version — AUTO / TLSV1 / TLSV11 / TLSV12 / TLSV13
+    - Verify SSL certificates (on/off)
+    - Log File
+    - State File
+    - Eventqueue Path
+    - Eventqueue Slots
+    - Enable HTTPD (on/off)
+    - Monit HTTPD Username
+    - Monit HTTPD Password
+    - Monit HTTPD Port
+    - Monit HTTPD Access List
+    - M/Monit URL
+    - M/Monit Timeout
+    - M/Monit Register Credentials (on/off)
+  - **Tab: Alert Settings**
+    - List: Enabled, Recipient, Not on, Events, Description, Edit \| Delete
+  - **Tab: Service Settings**
+    - List: Enabled, Name, Description
+  - **Tab: Service Tests Settings**
+    - List: Name, Condition, Action, Edit \| Delete
+  - **Form: Edit Alert NOTE: For a detailed description see monit(1) section "ALERT MESSAGES".**
+    - Enable alert (on/off)
+    - Recipient
+    - Not on (on/off)
+    - Events
+    - Mail format
+    - Reminder
+    - Description
+  - **Form: Edit Service**
+    - Enable service checks (on/off)
+    - Name
+    - Type
+    - PID File
+    - Match
+    - Path
+    - Program Timeout
+    - Start Timeout
+    - Address
+    - Interface
+    - Start
+    - Stop
+    - Tests
+    - Depends
+    - Poll Time
+    - Invert Poll Time (on/off)
+    - Description
+  - **Form: Edit Test NOTE: For a detailed description see monit(1) section "SERVICE TESTS".**
+    - Name
+    - Condition
+    - Action
+    - Path
+- **Page: Monit \> Status**
+
+### SNMP
+
+Plugin: `os-net-snmp`
+
+- **Tab: General**
+  - Enable SNMP Service (on/off)
+  - SNMP Community
+  - SNMP Location
+  - SNMP Contact
+  - Add AgentX Support (on/off)
+  - Add Observium Support (on/off)
+  - Layer 3 Visibility (on/off)
+  - Display Version in OID (on/off)
+  - Listen IPs
+- **Tab: SNMPv3 Users**
+  - List: Enabled, Username, Password, Encryption Key
+- **Form: Edit User**
+  - Enabled (on/off)
+  - Username
+  - Password
+  - Encryption Key
+  - Allow Write Access (on/off)
+
+## Advanced settings
+
+All other pages of the OPNsense base system, in the same look.
+
+### Firewall
+
+- **Aliases**
+  - **Tab: Aliases**
+    - List: Enabled, Name, Type, Description, Content, Expire, Loaded#, Last updated, Unmatched, Matched, In block pkt, In block bytes, In pass pkt, In pass bytes, Out block pkt, Out block bytes, Out pass pkt, Out pass bytes
+  - **Tab: GeoIP settings**
+    - Last updated
+    - Total number of ranges
+    - Url
+  - **Tab: Actions**
+  - **Form: Edit Alias**
+    - Enabled (on/off)
+    - Name
+    - Type
+    - Categories
+    - Refresh Frequency
+    - Content
+    - Africa — Angola / Burkina Faso / Burundi / Benin / Botswana / Congo (Dem. Rep.) / Central African Rep. / Congo (Rep.) / Côte d'Ivoire / Cameroon / Djibouti / Algeria / and 38 more
+    - America — Antigua & Barbuda / Anguilla / Argentina / Aruba / Barbados / St Barthelemy / Bolivia / Caribbean NL / Brazil / Bahamas / Belize / Canada / and 41 more
+    - Antarctica — Antarctica
+    - Arctic — Svalbard & Jan Mayen
+    - Asia — United Arab Emirates / Afghanistan / Armenia / Azerbaijan / Bangladesh / Bahrain / Brunei / Bhutan / China / Cyprus / Georgia / Hong Kong / and 37 more
+    - Atlantic — Bermuda / Cape Verde / Falkland Islands / Faroe Islands / South Georgia & the South Sandwich Islands / Iceland / St Helena
+    - Australia — Australia
+    - Europe — Kosovo / Andorra / Albania / Austria / Åland Islands / Bosnia & Herzegovina / Belgium / Bulgaria / Belarus / Switzerland / Czech Republic / Germany / and 38 more
+    - Indian — Cocos (Keeling) Islands / Christmas Island / British Indian Ocean Territory / Comoros / Madagascar / Mauritius / Maldives / Réunion / Seychelles / French S. Terr. / Mayotte
+    - Pacific — Samoa (American) / Cook Islands / Fiji / Micronesia / Guam / Kiribati / Marshall Islands / Northern Mariana Islands / New Caledonia / Norfolk Island / Nauru / Niue / and 13 more
+    - Path expression
+    - Authorization
+    - Interface
+    - Statistics (on/off)
+    - Expire
+    - Description
+- **Categories**
+  - **Tab: Categories**
+  - **Form: Edit category**
+    - Color
+    - Name
+    - Automatic (on/off)
+- **Diagnostics \> Aliases**
+  - List: IP Address, packets in (block), bytes in (block), packets in (pass), bytes in (pass), packets out (block), bytes out (block), packets out (pass), bytes out (pass)
+- **Diagnostics \> Sessions**
+  - List: Dir, Proto, Source, Gateway, Destination, State, Age (sec), Expires (sec), Pkts, Bytes, Avg, Rule
+- **Diagnostics \> States**
+  - **Tab: States**
+    - List: state id, Int, Dir, Proto, Source, Nat, Destination, Gateway, State, Rule
+  - **Tab: Actions**
+- **Diagnostics \> Statistics**
+  - **Tab: info**
+  - **Tab: memory**
+  - **Tab: timeouts**
+  - **Tab: interfaces**
+  - **Tab: rules**
+- **Groups**
+  - List: Name, Members, Sequence, (no) GUI groups, Description
+  - **Form: Edit Group**
+    - Name
+    - Members
+    - Sequence
+    - (no) GUI groups (on/off)
+    - Description
+- **Log Files \> Live View**
+  - List: Digest, Interface, Time, Protocol, Source, Source Hostname, Destination, Destination Hostname, Action, Label, Status
+- **Log Files \> Overview**
+  - **Tab: Actions**
+  - **Tab: Interfaces**
+  - **Tab: Protocols**
+  - **Tab: Source IPs**
+  - **Tab: Destination IPs**
+  - **Tab: Source Ports**
+  - **Tab: Destination Ports**
+- **NAT \> Destination NAT**
+  - List: No RDR (NOT), Sort order, Version, Protocol, Source, Port, Destination, Redirect Target IP, Redirect Target Port, Description, Sequence, No XMLRPC Sync, Set Tag, Match Tag, Firewall rule
+  - **Form: Edit Rule**
+    - Disabled (on/off)
+    - Sequence
+    - Categories
+    - Description
+    - Interface
+    - Version
+    - Protocol
+    - Invert Source (on/off)
+    - Source Address — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Source Port — Single port or range / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Invert Destination (on/off)
+    - Destination Address — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Destination Port — Single port or range / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Redirect Target IP — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Redirect Target Port — Single port / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Pool Options
+    - No RDR (NOT) (on/off)
+    - Log (on/off)
+    - No XMLRPC Sync (on/off)
+    - NAT Reflection
+    - Set Tag
+    - Match Tag
+    - Firewall rule
+    - Username
+    - Time
+    - Description
+    - Username
+    - Time
+    - Description
+    - Note
+- **NAT \> NPTv6**
+  - List: Sort order, Internal IPv6 Prefix, External IPv6 Prefix, Associated interface, Description, Sequence
+  - **Form: Edit Rule**
+    - Enabled (on/off)
+    - Sequence
+    - Categories
+    - Description
+    - Interface
+    - Internal IPv6 Prefix
+    - External IPv6 Prefix
+    - Associated interface
+    - Log (on/off)
+    - Username
+    - Time
+    - Description
+    - Username
+    - Time
+    - Description
+    - Note
+- **NAT \> One-to-One NAT**
+  - List: Sort order, Type, External network, Source, Destination, Description, Sequence, NAT reflection
+  - **Form: Edit Rule**
+    - Enabled (on/off)
+    - Sequence
+    - Categories
+    - Description
+    - Interface
+    - Type
+    - External network
+    - Invert Source (on/off)
+    - Source — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Invert Destination (on/off)
+    - Destination — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Log (on/off)
+    - NAT reflection
+    - Username
+    - Time
+    - Description
+    - Username
+    - Time
+    - Description
+    - Note
+- **NAT \> Source NAT**
+  - List: Do not NAT, Sort order, Version, Protocol, Source, Port, Destination, Translate Source IP, Translate Source Port, Description, Sequence, No XMLRPC Sync, Pool Options, Source Hash Key, Static-port, Endpoint Independent, Set local tag, Match local tag
+  - Mode — Automatic Source NAT rule generation / Hybrid Source NAT rule generation / Manual Source NAT rule generation / Disable Source NAT rule generation
+  - **Form: Edit Rule**
+    - Enable (on/off)
+    - Sequence
+    - Categories
+    - No XMLRPC Sync (on/off)
+    - Description
+    - Interface
+    - Version
+    - Protocol
+    - Invert Source (on/off)
+    - Source Address — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Source port — Single port or range / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Invert Destination (on/off)
+    - Destination Address — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Destination port — Single port or range / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Translate Source IP — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Translate Source Port — Single port or range / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Pool Options
+    - Source Hash Key
+    - Static-port (on/off)
+    - Endpoint Independent (on/off)
+    - Do not NAT (on/off)
+    - Log (on/off)
+    - Set local tag
+    - Match local tag
+    - Username
+    - Time
+    - Description
+    - Username
+    - Time
+    - Description
+    - Note
+- **Rules**
+  - List: Sort order, Sequence, Icons, Rule, Origin, Version, Protocol, Source, Port, Destination, Gateway, Description, No XMLRPC Sync, Allow options, ICMP type, ICMPv6 type, TCP flags, TCP flags [out of], TCP flags any, Schedule, Divert-to, State type, State policy, NO pfsync, TCP established, UDP first, UDP single, UDP multiple, Adaptive Timeouts [start], Adaptive Timeouts [end], Max states, Max source nodes, Max source states, Max source connections, Max new connections [c], Max new connections [s], Overload table, Max packet rate [packets], Max packet rate [seconds], Traffic shaper, Traffic shaper [reverse], Disable reply-to, Reply-to, Match priority, Set priority, Set priority [low-delay], Match TOS / DSCP, Set local tag, Match local tag
+  - **Form: Edit rule**
+    - Enabled (on/off)
+    - Sort order
+    - Sequence
+    - Categories
+    - No XMLRPC Sync (on/off)
+    - Description
+    - Invert interface (rule) (on/off)
+    - Interface (rule)
+    - Invert interface (origin) (on/off)
+    - Interface (origin)
+    - Quick (on/off)
+    - Action
+    - Allow options (on/off)
+    - Direction
+    - Version
+    - Protocol
+    - ICMP type
+    - ICMPv6 type
+    - Invert Source (on/off)
+    - Source — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Source Port — Single port or range / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Invert Destination (on/off)
+    - Destination — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Destination Port — Single port or range / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Log (on/off)
+    - TCP flags
+    - TCP flags [out of]
+    - TCP flags any (on/off)
+    - Schedule
+    - Divert-to
+    - State type
+    - State policy
+    - NO pfsync (on/off)
+    - TCP established
+    - UDP first
+    - UDP single
+    - UDP multiple
+    - Adaptive Timeouts [start]
+    - Adaptive Timeouts [end]
+    - Max states
+    - Max source nodes
+    - Max source states
+    - Max source connections
+    - Max new connections [c]
+    - Max new connections [s]
+    - Overload table
+    - Max packet rate [packets]
+    - Max packet rate [seconds]
+    - Traffic shaper
+    - Traffic shaper [reverse]
+    - Gateway
+    - Disable reply-to (on/off)
+    - Reply-to
+    - Match priority
+    - Set priority
+    - Set priority [low-delay]
+    - Match TOS / DSCP
+    - Set local tag
+    - Match local tag
+    - Username
+    - Time
+    - Description
+    - Username
+    - Time
+    - Description
+    - Note
+- **Rules \> GUEST**
+  - List: Sort order, Sequence, Icons, Rule, Origin, Version, Protocol, Source, Port, Destination, Gateway, Description, No XMLRPC Sync, Allow options, ICMP type, ICMPv6 type, TCP flags, TCP flags [out of], TCP flags any, Schedule, Divert-to, State type, State policy, NO pfsync, TCP established, UDP first, UDP single, UDP multiple, Adaptive Timeouts [start], Adaptive Timeouts [end], Max states, Max source nodes, Max source states, Max source connections, Max new connections [c], Max new connections [s], Overload table, Max packet rate [packets], Max packet rate [seconds], Traffic shaper, Traffic shaper [reverse], Disable reply-to, Reply-to, Match priority, Set priority, Set priority [low-delay], Match TOS / DSCP, Set local tag, Match local tag
+  - **Form: Edit rule**
+    - Enabled (on/off)
+    - Sort order
+    - Sequence
+    - Categories
+    - No XMLRPC Sync (on/off)
+    - Description
+    - Invert interface (rule) (on/off)
+    - Interface (rule)
+    - Invert interface (origin) (on/off)
+    - Interface (origin)
+    - Quick (on/off)
+    - Action
+    - Allow options (on/off)
+    - Direction
+    - Version
+    - Protocol
+    - ICMP type
+    - ICMPv6 type
+    - Invert Source (on/off)
+    - Source — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Source Port — Single port or range / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Invert Destination (on/off)
+    - Destination — Single host or Network / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_wazuh\_agent\_drop / any / This Firewall / GUEST address / and 8 more
+    - Destination Port — Single port or range / any / AFS3-FILESERVER (7000) / AOL (5190) / AUTH (113) / AVT-PROFILE-1 (5004) / CVSUP (5999) / DOMAIN (53) / DOMAIN-S (853) / FTP (21) / HBCI (3000) / HTTP (80) / and 40 more
+    - Log (on/off)
+    - TCP flags
+    - TCP flags [out of]
+    - TCP flags any (on/off)
+    - Schedule
+    - Divert-to
+    - State type
+    - State policy
+    - NO pfsync (on/off)
+    - TCP established
+    - UDP first
+    - UDP single
+    - UDP multiple
+    - Adaptive Timeouts [start]
+    - Adaptive Timeouts [end]
+    - Max states
+    - Max source nodes
+    - Max source states
+    - Max source connections
+    - Max new connections [c]
+    - Max new connections [s]
+    - Overload table
+    - Max packet rate [packets]
+    - Max packet rate [seconds]
+    - Traffic shaper
+    - Traffic shaper [reverse]
+    - Gateway
+    - Disable reply-to (on/off)
+    - Reply-to
+    - Match priority
+    - Set priority
+    - Set priority [low-delay]
+    - Match TOS / DSCP
+    - Set local tag
+    - Match local tag
+    - Username
+    - Time
+    - Description
+    - Username
+    - Time
+    - Description
+    - Note
+- **Settings \> Advanced**
+  - Reflection for destination NAT (on/off)
+  - Reflection for 1:1 (on/off)
+  - Automatic source NAT for Reflection (on/off)
+  - Update Frequency — Monthly / Weekly / Daily
+  - Skip rules (on/off)
+  - Sticky connections (on/off)
+  - Shared forwarding (on/off)
+  - Disable force gateway (on/off)
+  - Schedule States (on/off)
+  - Default block (on/off)
+  - Default pass (on/off)
+  - Source NAT (on/off)
+  - Bogon networks (on/off)
+  - Private networks (on/off)
+  - Keep counters (on/off)
+  - Debug — Do not generate debug messages (none) / Generate debug messages only for serious errors (urgent) / Generate debug messages for various errors (misc) / Generate debug messages for common conditions (loud)
+  - Firewall Optimization — normal / high-latency / aggressive / conservative
+  - Bind states to interface (on/off)
+  - Disable Firewall (on/off)
+  - Firewall Adaptive Timeouts
+  - Firewall Maximum States
+  - Firewall Maximum Fragments
+  - Firewall Maximum Table Entries
+  - Static route filtering (on/off)
+  - Disable reply-to (on/off)
+  - Disable anti-lockout (on/off)
+  - Disable RFC4890 requirement rules (on/off)
+  - Disable port 0 block (on/off)
+  - Disable sshlockout (on/off)
+  - Disable rate limit rule (on/off)
+  - Aliases Resolve Interval
+  - Check certificate of aliases URLs (on/off)
+  - Enable syncookies — never (default) / always / adaptive
+- **Settings \> Normalization**
+  - Disable interface scrub (on/off)
+  - IP Do-Not-Fragment (on/off)
+  - IP Random id (on/off)
+- **Settings \> Schedules**
+  - **Form: Schedule**
+    - Name
+    - Description
+    - Month — January\_27 / February\_27 / March\_27 / April\_27 / May\_27 / June\_27 / July\_27 / August\_27 / September\_27 / October\_27 / November\_27 / December\_27
+    - Time — 0 / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / and 12 more
+    - Time Range Description
+- **Shaper \> Pipes**
+  - **Tab: Pipes**
+    - List: Enabled, Bandwidth, Bandwidth Metric, Queue, Mask, Buckets, Scheduler type, Enable CoDel, (FQ-)CoDel target, (FQ-)CoDel interval, (FQ-)CoDel ECN, FQ-CoDel quantum, FQ-CoDel limit, FQ-CoDel flows, Enable PIE, Delay, Description
+  - **Tab: Queues**
+    - List: Enabled, Pipe, Weight, Mask, Buckets, Enable CoDel, (FQ-)CoDel target, (FQ-)CoDel interval, (FQ-)CoDel ECN, Enable PIE, Description
+  - **Tab: Rules**
+    - List: Enabled, Sequence, Interface, Interface 2, Protocol, Max Packet Length, Source, Src-port, Destination, Dst-port, DSCP, Direction, Target, Description
+  - **Form: Edit pipe**
+    - Enabled (on/off)
+    - Bandwidth
+    - Bandwidth Metric
+    - Queue
+    - Mask
+    - Buckets
+    - Scheduler type
+    - Enable CoDel (on/off)
+    - (FQ-)CoDel target
+    - (FQ-)CoDel interval
+    - (FQ-)CoDel ECN (on/off)
+    - FQ-CoDel quantum
+    - FQ-CoDel limit
+    - FQ-CoDel flows
+    - Enable PIE (on/off)
+    - Delay
+    - Description
+  - **Form: Edit queue**
+    - Enabled (on/off)
+    - Pipe
+    - Weight
+    - Mask
+    - Buckets
+    - Enable CoDel (on/off)
+    - (FQ-)CoDel target
+    - (FQ-)CoDel interval
+    - (FQ-)CoDel ECN (on/off)
+    - Enable PIE (on/off)
+    - Description
+  - **Form: Edit rule**
+    - Enabled (on/off)
+    - Sequence
+    - Interface
+    - Interface 2
+    - Protocol
+    - Max Packet Length
+    - Source
+    - Invert source (on/off)
+    - Src-port
+    - Destination
+    - Invert destination (on/off)
+    - Dst-port
+    - DSCP
+    - Direction
+    - Target
+    - Description
+- **Shaper \> Status**
+  - **Tab: Current Activity**
+
+### Interfaces
+
+- **Assignments**
+  - List: Status, Identifier, Enabled, Lock, Description, Type, Device, Promiscuous mode, MAC address (spoof), MTU, MSS, Media (speed and duplex), Overwrite global settings, Hardware CRC, Hardware TSO, Hardware LRO, VLAN Hardware Filtering, Block private networks, Block bogon networks, IPv4, IPv4 address, Alias IPv4 address, Alias IPv4 subnet mask, Reject Leases From, Hostname, Honour MTU, Use VLAN priority, Send Options, Request Options, IPv6, IPv6 address, Prefix delegation size, Request prefix only, Information Only, Request DNS configuration, Send prefix hint, Send rapid commit, Optional prefix ID, Optional interface ID, Optional prefix IAID, 6RD prefix, 6RD Border Relay, 6RD IPv4 Prefix length, 6RD IPv4 Prefix address, Parent interface, Assign prefix ID, Reserved prefix range, Manual configuration, Dynamic gateway policy, IPv4 gateway rules, IPv6 gateway rules
+  - **Form: Edit Assignment**
+    - Identifier
+    - Enabled (on/off)
+    - Lock (on/off)
+    - Description
+    - Device
+    - Promiscuous mode (on/off)
+    - MAC address (spoof)
+    - MTU
+    - MSS
+    - Media (speed and duplex)
+    - Overwrite global settings (on/off)
+    - Hardware CRC (on/off)
+    - Hardware TSO (on/off)
+    - Hardware LRO (on/off)
+    - VLAN Hardware Filtering
+    - Block private networks (on/off)
+    - Block bogon networks (on/off)
+    - IPv4 Configuration Type
+    - IPv4 address
+    - Alias IPv4 address
+    - Alias IPv4 subnet mask
+    - Reject Leases From
+    - Hostname
+    - Honour MTU (on/off)
+    - Use VLAN priority
+    - Send Options
+    - Request Options
+    - IPv6 Configuration Type
+    - IPv6 address
+    - Use VLAN priority
+    - Prefix delegation size
+    - Request prefix only (on/off)
+    - Information Only (on/off)
+    - Request DNS configuration (on/off)
+    - Send prefix hint (on/off)
+    - Send rapid commit (on/off)
+    - Optional prefix ID
+    - Optional interface ID
+    - Optional prefix IAID
+    - Send Options
+    - Request Options
+    - 6RD prefix
+    - 6RD Border Relay
+    - 6RD IPv4 Prefix length
+    - 6RD IPv4 Prefix address
+    - Parent interface
+    - Assign prefix ID
+    - Reserved prefix range
+    - Optional interface ID
+    - Optional prefix IAID
+    - Manual configuration (on/off)
+    - Dynamic gateway policy (on/off)
+    - IPv4 gateway rules
+    - IPv6 gateway rules
+- **Devices \> Bridge**
+  - List: Device, Member interfaces, Description, Enable link-local address, Enable, Protocol, STP interfaces, Valid time, Forward time, Hold count, Cache size, Cache entry expire time (s), Span port, Edge ports, Auto Edge ports, PTP ports, Auto PTP ports, Sticky ports, Private ports
+  - **Form: Edit Bridge**
+    - Device
+    - Member interfaces
+    - Description
+    - Enable link-local address (on/off)
+    - Enable (on/off)
+    - Protocol
+    - STP interfaces
+    - Valid time
+    - Forward time
+    - Hold count
+    - Cache size
+    - Cache entry expire time (s)
+    - Span port
+    - Edge ports
+    - Auto Edge ports
+    - PTP ports
+    - Auto PTP ports
+    - Sticky ports
+    - Private ports
+- **Devices \> GIF**
+  - List: Device, Local address, Remote address, Tunnel local address, Tunnel remote address, Tunnel netmask / prefix, Disable Ingress filtering, Disable IPv6 MTU clamping, ECN friendly behavior, Description
+  - **Form: Edit Gif**
+    - Device
+    - Local address — your networks
+    - Remote address
+    - Tunnel local address
+    - Tunnel remote address
+    - Tunnel netmask / prefix
+    - Disable Ingress filtering (on/off)
+    - Disable IPv6 MTU clamping (on/off)
+    - ECN friendly behavior (on/off)
+    - Description
+- **Devices \> GRE**
+  - List: Device, Local address, Remote address, Tunnel local address, Tunnel remote address, Tunnel netmask / prefix, Description
+  - **Form: Edit GRE**
+    - Device
+    - Local address — your networks
+    - Remote address
+    - Tunnel local address
+    - Tunnel remote address
+    - Tunnel netmask / prefix
+    - Description
+- **Devices \> LAGG**
+  - List: Device, Parent, Proto, Primary interface, Fast timeout, Use flowid, Hash Layers, Use strict, MTU, Description
+  - **Form: Edit Lagg**
+    - Device
+    - Parent
+    - Proto
+    - Primary interface
+    - Fast timeout (on/off)
+    - Use flowid
+    - Hash Layers
+    - Use strict
+    - MTU
+    - Description
+- **Devices \> Loopback**
+  - List: Device ID, Description
+  - **Form: Edit Loopback**
+    - Device ID
+    - Description
+- **Devices \> Point-to-Point**
+  - **Form: Point-to-point connection**
+    - Link Type — PPP / PPPoE / PPTP / L2TP
+    - Link interface(s) — /dev/cuau0 / opt1 / opt2 / lan / wan / vlan01
+    - Description
+    - Service Provider — Afghanistan / Albania / Algeria / Angola / Argentina / Armenia / Australia / Austria / Azerbaijan / Bahamas / Bahrain / Bangladesh / and 135 more
+    - Country: — Afghanistan / Albania / Algeria / Angola / Argentina / Armenia / Australia / Austria / Azerbaijan / Bahamas / Bahrain / Bangladesh / and 135 more
+    - Provider:
+    - Plan:
+    - Username
+    - Password
+    - Phone Number
+    - Access Point Name (APN)
+    - Service name
+    - Host-Uniq
+    - Local IP — 0 / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / and 21 more
+    - Remote IP — 0 / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / and 21 more
+    - APN number (optional)
+    - SIM PIN
+    - SIM PIN wait
+    - Init String
+    - Connection Timeout
+    - Dial On Demand (on/off)
+    - Idle Timeout
+    - Compression (on/off)
+    - TCPmssFix (on/off)
+    - ShortSeq (on/off)
+    - ACFComp (on/off)
+    - ProtoComp (on/off)
+    - Link Parameters
+    - Bandwidth
+    - MTU
+    - MRU
+    - MRRU
+- **Devices \> TAP**
+  - List: Device ID, Device Name, Description
+  - **Form: Edit TAP**
+    - Device ID
+    - Description
+- **Devices \> VLAN**
+  - List: Device, Parent, VLAN tag, VLAN priority, Description
+  - **Form: Edit Vlan**
+    - Device
+    - Parent
+    - VLAN tag
+    - VLAN priority
+    - Edit Vlan
+    - Description
+- **Devices \> VXLAN**
+  - List: Device ID, VNI, Source address, Source port, Remote address, Remote port, Multicast group, Device
+  - **Form: Edit VxLan**
+    - Device ID
+    - VNI
+    - Source address
+    - Source port
+    - Remote address
+    - Remote port
+    - Multicast group
+    - Device
+- **Neighbors**
+  - List: Origin, Ether Address, IP address, Description
+  - **Form: Edit Neighbor**
+    - Ether Address
+    - IP address
+    - Description
+- **Overview**
+  - List: Status, Interface, Device, VLAN, IPv4 Link Type, IPv4 Addresses, IPv6 Link Type, IPv6 Addresses, Gateway, Routes
+- **Settings**
+  - Disable hardware checksum offload (on/off)
+  - Disable hardware TCP segmentation offload (on/off)
+  - Disable hardware large receive offload (on/off)
+  - VLAN Hardware Filtering — Enable VLAN Hardware Filtering / Disable VLAN Hardware Filtering / Leave default
+  - Turn off IPv6 (on/off)
+  - Debug logging (on/off)
+  - Prevent release (on/off)
+  - Router advertisement timeout
+  - System DHCP Unique Identifier
+- **Virtual IPs \> Settings**
+  - List: Network / Address, VHID Group, Interface, Mode, Gateway, Peer (ipv4), Peer (ipv6), Disable Expansion, Deny service binding, No XMLRPC Sync, Description
+  - **Form: Edit Virtual IP**
+    - Mode
+    - Interface
+    - Network / Address
+    - Gateway
+    - Peer (ipv4)
+    - Peer (ipv6)
+    - Disable Expansion (on/off)
+    - Deny service binding (on/off)
+    - Password
+    - VHID Group
+    - Advbase
+    - Advskew
+    - No XMLRPC Sync (on/off)
+    - Description
+- **Virtual IPs \> Status**
+  - **Tab: Addresses**
+    - List: Interface, VHID, Address, Status
+  - **Tab: pfSync nodes**
+    - List: Hostid, This node
+- **Wireless \> Devices**
+  - List: Parent interface, Description, Use these common settings, Minimum standard, 802.11g OFDM Protection Mode, Transmit power, Channel, Transmit antenna, Receive antenna, Regulatory domain, Country, Location, Mode, SSID, Pure 802.11g mode, Pure 802.11n mode, Allow intra-BSS communication, Enable WME, Enable Hide SSID, WPA, WEP key, WPA EAP Identity, WPA Pre-Shared Key/EAP Password, WPA Mode, WPA Key Management Mode, EAP Method, EAP Phase 2 Authentication, EAP TLS CA Certificate, EAP TLS Client Certificate, Access Point Authentication, WPA Pairwise, Key Rotation, Master Key Regeneration, Strict Key Regeneration, Enable IEEE802.1X Authentication, 802.1X Server IP Address, 802.1X Server Port, 802.1X Server Shared Secret, 802.1X Server IP Address (2), 802.1X Server Port (2), 802.1X Server Shared Secret (2), 802.1X Roaming Preauth
+  - **Form: Edit Wireless**
+    - Parent interface
+    - Description
+    - Use these common settings (on/off)
+    - Minimum standard
+    - 802.11g OFDM Protection Mode
+    - Transmit power
+    - Channel
+    - Transmit antenna
+    - Receive antenna
+    - Regulatory domain
+    - Country
+    - Location
+    - Mode
+    - SSID
+    - Pure 802.11g mode (on/off)
+    - Pure 802.11n mode (on/off)
+    - Allow intra-BSS communication (on/off)
+    - Enable WME (on/off)
+    - Enable Hide SSID (on/off)
+    - WEP (on/off)
+    - WEP key
+    - WPA (on/off)
+    - WPA EAP Identity
+    - WPA Pre-Shared Key/EAP Password
+    - WPA Mode
+    - WPA Key Management Mode
+    - EAP Method
+    - EAP Phase 2 Authentication
+    - EAP TLS CA Certificate
+    - EAP TLS Client Certificate
+    - Access Point Authentication
+    - WPA Pairwise
+    - Key Rotation
+    - Master Key Regeneration
+    - Strict Key Regeneration (on/off)
+    - Enable IEEE802.1X Authentication (on/off)
+    - 802.1X Server IP Address
+    - 802.1X Server Port
+    - 802.1X Server Shared Secret
+    - 802.1X Server IP Address (2)
+    - 802.1X Server Port (2)
+    - 802.1X Server Shared Secret (2)
+    - 802.1X Roaming Preauth (on/off)
+- **[GUEST]**
+  - Enable (on/off)
+  - Lock (on/off)
+  - Description
+  - Block private networks (on/off)
+  - Block bogon networks (on/off)
+  - IPv4 Configuration Type — None / Static IPv4 / DHCP
+  - IPv6 Configuration Type — None / Static IPv6 / DHCPv6 / Link-local / SLAAC / 6rd Tunnel / 6to4 Tunnel / Identity association / Track Interface (legacy)
+  - MAC address
+  - Promiscuous mode (on/off)
+  - MTU
+  - MSS
+  - Dynamic gateway policy (on/off)
+  - Overwrite global settings (on/off)
+  - Hardware CRC (on/off)
+  - Hardware TSO (on/off)
+  - Hardware LRO (on/off)
+  - VLAN Hardware Filtering — Enable VLAN Hardware Filtering / Disable VLAN Hardware Filtering / Leave default
+  - IPv4 address — 32 / 31 / 30 / 29 / 28 / 27 / 26 / 25 / 24 / 23 / 22 / 21 / and 20 more
+  - IPv4 gateway rules — Disabled
+  - Configuration Mode
+  - Alias IPv4 address — 32 / 31 / 30 / 29 / 28 / 27 / 26 / 25 / 24 / 23 / 22 / 21 / and 20 more
+  - Reject Leases From
+  - Hostname
+  - Override MTU (on/off)
+  - Use VLAN priority — Disabled / Background (1, lowest) / Best Effort (0, default) / Excellent Effort (2) / Critical Applications (3) / Video (4) / Voice (5) / Internetwork Control (6) / Network Control (7, highest)
+  - Protocol Timing
+  - Lease Requirements
+  - Option Modifiers
+  - Configuration File Override
+  - IPv6 address — 128 / 127 / 126 / 125 / 124 / 123 / 122 / 121 / 120 / 119 / 118 / 117 / and 116 more
+  - IPv6 gateway rules — Disabled
+  - Use VLAN priority — Disabled / Background (1, lowest) / Best Effort (0, default) / Excellent Effort (2) / Critical Applications (3) / Video (4) / Voice (5) / Internetwork Control (6) / Network Control (7, highest)
+  - Configuration Mode
+  - Prefix delegation size — 64 / 63 / 62 / 61 / 60 / 59 / 58 / 57 / 56 / 55 / 54 / 53 / and 6 more
+  - Request prefix only (on/off)
+  - Request DNS configuration (on/off)
+  - Send prefix hint (on/off)
+  - Send rapid commit (on/off)
+  - Optional prefix ID
+  - Optional interface ID
+  - Optional prefix IAID
+  - Interface Statement (on/off)
+  - Identity Association (on/off)
+  - Prefix Interface
+  - Authentication
+  - Keyinfo
+  - Configuration File Override
+  - 6RD prefix
+  - 6RD Border Relay
+  - 6RD IPv4 Prefix length — 0 bits / 1 bits / 2 bits / 3 bits / 4 bits / 5 bits / 6 bits / 7 bits / 8 bits / 9 bits / 10 bits / 11 bits / and 21 more
+  - 6RD IPv4 Prefix address
+  - Parent interface — WAN
+  - Assign prefix ID
+  - Reserved prefix range
+  - Optional interface ID
+  - Optional prefix IAID
+  - Parent interface — WAN
+  - Assign prefix ID
+  - Reserved prefix range
+  - Optional interface ID
+  - Optional prefix IAID
+  - Manual configuration (on/off)
+- **[IOT]**
+  - Enable (on/off)
+  - Lock (on/off)
+  - Description
+  - Block private networks (on/off)
+  - Block bogon networks (on/off)
+  - IPv4 Configuration Type — None / Static IPv4 / DHCP
+  - IPv6 Configuration Type — None / Static IPv6 / DHCPv6 / Link-local / SLAAC / 6rd Tunnel / 6to4 Tunnel / Identity association / Track Interface (legacy)
+  - MAC address
+  - Promiscuous mode (on/off)
+  - MTU
+  - MSS
+  - Dynamic gateway policy (on/off)
+  - IPv4 address — 32 / 31 / 30 / 29 / 28 / 27 / 26 / 25 / 24 / 23 / 22 / 21 / and 20 more
+  - IPv4 gateway rules — Disabled
+  - Configuration Mode
+  - Alias IPv4 address — 32 / 31 / 30 / 29 / 28 / 27 / 26 / 25 / 24 / 23 / 22 / 21 / and 20 more
+  - Reject Leases From
+  - Hostname
+  - Override MTU (on/off)
+  - Use VLAN priority — Disabled / Background (1, lowest) / Best Effort (0, default) / Excellent Effort (2) / Critical Applications (3) / Video (4) / Voice (5) / Internetwork Control (6) / Network Control (7, highest)
+  - Protocol Timing
+  - Lease Requirements
+  - Option Modifiers
+  - Configuration File Override
+  - IPv6 address — 128 / 127 / 126 / 125 / 124 / 123 / 122 / 121 / 120 / 119 / 118 / 117 / and 116 more
+  - IPv6 gateway rules — Disabled
+  - Use VLAN priority — Disabled / Background (1, lowest) / Best Effort (0, default) / Excellent Effort (2) / Critical Applications (3) / Video (4) / Voice (5) / Internetwork Control (6) / Network Control (7, highest)
+  - Configuration Mode
+  - Prefix delegation size — 64 / 63 / 62 / 61 / 60 / 59 / 58 / 57 / 56 / 55 / 54 / 53 / and 6 more
+  - Request prefix only (on/off)
+  - Request DNS configuration (on/off)
+  - Send prefix hint (on/off)
+  - Send rapid commit (on/off)
+  - Optional prefix ID
+  - Optional interface ID
+  - Optional prefix IAID
+  - Interface Statement (on/off)
+  - Identity Association (on/off)
+  - Prefix Interface
+  - Authentication
+  - Keyinfo
+  - Configuration File Override
+  - 6RD prefix
+  - 6RD Border Relay
+  - 6RD IPv4 Prefix length — 0 bits / 1 bits / 2 bits / 3 bits / 4 bits / 5 bits / 6 bits / 7 bits / 8 bits / 9 bits / 10 bits / 11 bits / and 21 more
+  - 6RD IPv4 Prefix address
+  - Parent interface — WAN
+  - Assign prefix ID
+  - Reserved prefix range
+  - Optional interface ID
+  - Optional prefix IAID
+  - Parent interface — WAN
+  - Assign prefix ID
+  - Reserved prefix range
+  - Optional interface ID
+  - Optional prefix IAID
+  - Manual configuration (on/off)
+- **[LAN]**
+  - Enable (on/off)
+  - Lock (on/off)
+  - Description
+  - Block private networks (on/off)
+  - Block bogon networks (on/off)
+  - IPv4 Configuration Type — None / Static IPv4 / DHCP
+  - IPv6 Configuration Type — None / Static IPv6 / DHCPv6 / Link-local / SLAAC / 6rd Tunnel / 6to4 Tunnel / Identity association / Track Interface (legacy)
+  - MAC address
+  - Promiscuous mode (on/off)
+  - MTU
+  - MSS
+  - Dynamic gateway policy (on/off)
+  - Overwrite global settings (on/off)
+  - Hardware CRC (on/off)
+  - Hardware TSO (on/off)
+  - Hardware LRO (on/off)
+  - VLAN Hardware Filtering — Enable VLAN Hardware Filtering / Disable VLAN Hardware Filtering / Leave default
+  - IPv4 address — 32 / 31 / 30 / 29 / 28 / 27 / 26 / 25 / 24 / 23 / 22 / 21 / and 20 more
+  - IPv4 gateway rules — Disabled
+  - Configuration Mode
+  - Alias IPv4 address — 32 / 31 / 30 / 29 / 28 / 27 / 26 / 25 / 24 / 23 / 22 / 21 / and 20 more
+  - Reject Leases From
+  - Hostname
+  - Override MTU (on/off)
+  - Use VLAN priority — Disabled / Background (1, lowest) / Best Effort (0, default) / Excellent Effort (2) / Critical Applications (3) / Video (4) / Voice (5) / Internetwork Control (6) / Network Control (7, highest)
+  - Protocol Timing
+  - Lease Requirements
+  - Option Modifiers
+  - Configuration File Override
+  - IPv6 address — 128 / 127 / 126 / 125 / 124 / 123 / 122 / 121 / 120 / 119 / 118 / 117 / and 116 more
+  - IPv6 gateway rules — Disabled
+  - Use VLAN priority — Disabled / Background (1, lowest) / Best Effort (0, default) / Excellent Effort (2) / Critical Applications (3) / Video (4) / Voice (5) / Internetwork Control (6) / Network Control (7, highest)
+  - Configuration Mode
+  - Prefix delegation size — 64 / 63 / 62 / 61 / 60 / 59 / 58 / 57 / 56 / 55 / 54 / 53 / and 6 more
+  - Request prefix only (on/off)
+  - Request DNS configuration (on/off)
+  - Send prefix hint (on/off)
+  - Send rapid commit (on/off)
+  - Optional prefix ID
+  - Optional interface ID
+  - Optional prefix IAID
+  - Interface Statement (on/off)
+  - Identity Association (on/off)
+  - Prefix Interface
+  - Authentication
+  - Keyinfo
+  - Configuration File Override
+  - 6RD prefix
+  - 6RD Border Relay
+  - 6RD IPv4 Prefix length — 0 bits / 1 bits / 2 bits / 3 bits / 4 bits / 5 bits / 6 bits / 7 bits / 8 bits / 9 bits / 10 bits / 11 bits / and 21 more
+  - 6RD IPv4 Prefix address
+  - Parent interface — WAN
+  - Assign prefix ID
+  - Reserved prefix range
+  - Optional interface ID
+  - Optional prefix IAID
+  - Parent interface — WAN
+  - Assign prefix ID
+  - Reserved prefix range
+  - Optional interface ID
+  - Optional prefix IAID
+  - Manual configuration (on/off)
+- **[WAN]**
+  - Enable (on/off)
+  - Lock (on/off)
+  - Description
+  - Block private networks (on/off)
+  - Block bogon networks (on/off)
+  - IPv4 Configuration Type — None / Static IPv4 / DHCP
+  - IPv6 Configuration Type — None / Static IPv6 / DHCPv6 / Link-local / SLAAC / 6rd Tunnel / 6to4 Tunnel / Identity association / Track Interface (legacy)
+  - MAC address
+  - Promiscuous mode (on/off)
+  - MTU
+  - MSS
+  - Dynamic gateway policy (on/off)
+  - Overwrite global settings (on/off)
+  - Hardware CRC (on/off)
+  - Hardware TSO (on/off)
+  - Hardware LRO (on/off)
+  - VLAN Hardware Filtering — Enable VLAN Hardware Filtering / Disable VLAN Hardware Filtering / Leave default
+  - IPv4 address — 32 / 31 / 30 / 29 / 28 / 27 / 26 / 25 / 24 / 23 / 22 / 21 / and 20 more
+  - IPv4 gateway rules — Disabled
+  - Configuration Mode
+  - Alias IPv4 address — 32 / 31 / 30 / 29 / 28 / 27 / 26 / 25 / 24 / 23 / 22 / 21 / and 20 more
+  - Reject Leases From
+  - Hostname
+  - Override MTU (on/off)
+  - Use VLAN priority — Disabled / Background (1, lowest) / Best Effort (0, default) / Excellent Effort (2) / Critical Applications (3) / Video (4) / Voice (5) / Internetwork Control (6) / Network Control (7, highest)
+  - Protocol Timing
+  - Lease Requirements
+  - Option Modifiers
+  - Configuration File Override
+  - IPv6 address — 128 / 127 / 126 / 125 / 124 / 123 / 122 / 121 / 120 / 119 / 118 / 117 / and 116 more
+  - IPv6 gateway rules — Disabled
+  - Use VLAN priority — Disabled / Background (1, lowest) / Best Effort (0, default) / Excellent Effort (2) / Critical Applications (3) / Video (4) / Voice (5) / Internetwork Control (6) / Network Control (7, highest)
+  - Configuration Mode
+  - Prefix delegation size — 64 / 63 / 62 / 61 / 60 / 59 / 58 / 57 / 56 / 55 / 54 / 53 / and 6 more
+  - Request prefix only (on/off)
+  - Request DNS configuration (on/off)
+  - Send prefix hint (on/off)
+  - Send rapid commit (on/off)
+  - Optional prefix ID
+  - Optional interface ID
+  - Optional prefix IAID
+  - Interface Statement (on/off)
+  - Identity Association (on/off)
+  - Prefix Interface
+  - Authentication
+  - Keyinfo
+  - Configuration File Override
+  - 6RD prefix
+  - 6RD Border Relay
+  - 6RD IPv4 Prefix length — 0 bits / 1 bits / 2 bits / 3 bits / 4 bits / 5 bits / 6 bits / 7 bits / 8 bits / 9 bits / 10 bits / 11 bits / and 21 more
+  - 6RD IPv4 Prefix address
+  - Parent interface — WAN
+  - Assign prefix ID
+  - Reserved prefix range
+  - Optional interface ID
+  - Optional prefix IAID
+  - Parent interface — WAN
+  - Assign prefix ID
+  - Reserved prefix range
+  - Optional interface ID
+  - Optional prefix IAID
+  - Manual configuration (on/off)
+
+### Lobby
+
+- **Dashboard**
+- **License**
+- **Password**
+  - Old password
+  - New password
+  - Confirmation
+  - Language — System defaults / English / Chinese (Simplified) / Chinese (Traditional) / Czech / French / German / Greek / Italian / Japanese / Korean / Norwegian / and 9 more
+
+### Reporting
+
+- **Insight**
+  - **Tab: Info**
+  - **Tab: Totals**
+  - **Tab: Details**
+    - 2027-01-012026-12-312026-12-302026-12-292026-12-282026-12-272026-12-262026-12-252026-12-242026-12-232026-12-222026-12-212026-12-202026-12-192026-12-182026-12-172026-12-162026-12-152026-12-142026-12-132026-12-122026-12-112026-12-102026-12-092026-12-082026-12-072026-12-062026-12-052026-12-042026-12-032026-12-022026-12-012026-11-302026-11-292026-11-282026-11-272026-11-262026-11-252026-11-242026-11-232026-11-222026-11-212026-11-202026-11-192026-11-182026-11-172026-11-162026-11-152026-11-142026-11-132026-11-122026-11-112026-11-102026-11-092026-11-082026-11-072026-11-062026-11-052026-11-042026-11-032026-11-022026-11-012027-01-01 2027-01-012026-12-312026-12-302026-12-292026-12-282026-12-272026-12-262026-12-252026-12-242026-12-232026-12-222026-12-212026-12-202026-12-192026-12-182026-12-172026-12-162026-12-152026-12-142026-12-132026-12-122026-12-112026-12-102026-12-092026-12-082026-12-072026-12-062026-12-052026-12-042026-12-032026-12-022026-12-012026-11-302026-11-292026-11-282026-11-272026-11-262026-11-252026-11-242026-11-232026-11-222026-11-212026-11-202026-11-192026-11-182026-11-172026-11-162026-11-152026-11-142026-11-132026-11-122026-11-112026-11-102026-11-092026-11-082026-11-072026-11-062026-11-052026-11-042026-11-032026-11-022026-11-01 — 2027-01-01 / 2026-12-31 / 2026-12-30 / 2026-12-29 / 2026-12-28 / 2026-12-27 / 2026-12-26 / 2026-12-25 / 2026-12-24 / 2026-12-23 / 2026-12-22 / 2026-12-21 / and 50 more
+  - **Tab: Export**
+    - Collection — FlowInterfaceTotals / FlowDstPortTotals / FlowSourceAddrDetails / FlowSourceAddrTotals
+    - Resolution (seconds) — 30 / 300 / 3600 / 86400
+    - From date — 2027-01-01 / 2026-12-31 / 2026-12-30 / 2026-12-29 / 2026-12-28 / 2026-12-27 / 2026-12-26 / 2026-12-25 / 2026-12-24 / 2026-12-23 / 2026-12-22 / 2026-12-21 / and 50 more
+    - To date — 2027-01-01 / 2026-12-31 / 2026-12-30 / 2026-12-29 / 2026-12-28 / 2026-12-27 / 2026-12-26 / 2026-12-25 / 2026-12-24 / 2026-12-23 / 2026-12-22 / 2026-12-21 / and 50 more
+- **NetFlow**
+  - **Tab: Capture**
+    - Listening interfaces — your networks
+    - NAT interfaces — your networks
+    - Capture local (on/off)
+    - Version — v5 / v9
+    - Destinations
+    - Active Timeout
+    - Inactive Timeout
+  - **Tab: Cache**
+- **Traffic**
+  - **Tab: Graph**
+  - **Tab: Top talkers**
+- **Unbound DNS**
+  - **Tab: Overview**
+  - **Tab: Details**
+    - List: status, Time, Client, Family, Type, Domain, Action, Source, Return Code, Resolve time, TTL, DNSSEC Status, Blocklist, Policy
+  - **Tab: Settings**
+    - Enabled (on/off)
+
+### Services
+
+- **ACME Client \> Accounts** (plugin `os-acme-client`)
+  - **Tab: Introduction**
+  - **Tab: Accounts**
+    - List: Enabled, Name, E-Mail, CA, Status, Registration Date
+  - **Form: Edit Account**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - E-Mail Address
+    - ACME CA
+    - Custom CA URL
+    - Key Identifier
+    - HMAC Key
+- **ACME Client \> Automations** (plugin `os-acme-client`)
+  - **Tab: Introduction**
+  - **Tab: Automations**
+    - List: Enabled, Name, Command, Description
+  - **Form: Edit Automation**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Run Command
+    - SFTP Host
+    - SFTP Port
+    - Host Key
+    - Username
+    - Identity Type
+    - Remote Path
+    - Preserve Modification Time (on/off)
+    - Permission (Public Keys)
+    - Permission (Private Keys)
+    - Group
+    - Naming "cert.pem"
+    - Naming "key.pem"
+    - Naming "ca.pem"
+    - Naming "fullchain.pem"
+    - SSH Host
+    - SSH Port
+    - Host Key
+    - Username
+    - Identity Type
+    - Command
+    - System Command
+    - Synology Hostname
+    - Synology Port
+    - Scheme
+    - Username
+    - Password
+    - Device ID
+    - Device Name
+    - OTP Code
+    - Create certificates (on/off)
+    - FRITZ!Box URL
+    - Username
+    - Password
+    - Username
+    - Password
+    - Host
+    - Proxmox VE user
+    - Proxmox VE server
+    - Proxmox VE server port
+    - Proxmox VE node name
+    - Proxmox VE realm
+    - Proxmox VE token name
+    - Proxmox VE token key
+    - Proxmox BS user
+    - Proxmox BS server
+    - Proxmox BS server port
+    - Proxmox BS realm
+    - Proxmox BS token name
+    - Proxmox BS token key
+    - TrueNAS API key (DEPRECATED)
+    - TrueNAS hostname
+    - TrueNAS scheme
+    - TrueNAS API key
+    - TrueNAS hostname
+    - TrueNAS protocol
+    - TrueNAS API key
+    - TrueNAS hostname
+    - TrueNAS protocol
+    - TrueNAS port
+    - TrueNAS Update FTP
+    - TrueNAS Update ix-Apps
+    - Ruckus Host
+    - Ruckus User
+    - Ruckus Password
+    - Wi-Fi controller keystore file
+    - Vault URL
+    - Vault Prefix
+    - Vault Token
+    - Use KV v2 (on/off)
+    - Switch Host
+    - Switch Admin User
+    - Password
+    - Skip Certificate Validation (on/off)
+    - Restart Switch (on/off)
+    - JetKVM Host
+    - Username
+    - SSH Port
+    - Reboot After Upload (on/off)
+- **ACME Client \> Certificates** (plugin `os-acme-client`)
+  - **Tab: Introduction**
+  - **Tab: Certificates**
+    - List: Enabled, Common Name, Multi-Domain (SAN), Description, Issue/Renewal Date, Last ACME Status, Last ACME Run
+  - **Form: Edit Certificate**
+    - Enabled (on/off)
+    - Common Name
+    - Description
+    - Alt Names
+    - ACME Account
+    - Challenge Type
+    - Auto Renewal (on/off)
+    - Renewal Interval
+    - Key Length
+    - NOTE: OCSP is not supported by all CAs.
+    - OCSP Must Staple (on/off)
+    - Certificate Profile
+    - Automations
+    - DNS Alias Mode
+    - Domain Alias
+    - Challenge Alias
+- **ACME Client \> Challenge Types** (plugin `os-acme-client`)
+  - **Tab: Introduction**
+  - **Tab: Challenge Types**
+    - List: Enabled, Name, Challenge Type, Description
+  - **Form: Edit Challenge Type**
+    - Enabled (on/off)
+    - Name
+    - Description
+    - Challenge Type
+    - HTTP Service
+    - IP Auto-Discovery (on/off)
+    - Interface
+    - IP Addresses
+    - Enable Auto-Configuration (on/off)
+    - HAProxy Frontends
+    - TLS-ALPN Service
+    - IP Auto-Discovery (on/off)
+    - Interface
+    - IP Addresses
+    - DNS Service
+    - DNS Sleep Time
+    - API Key
+    - API Secret
+    - Key
+    - Key
+    - Secret
+    - User
+    - Password
+    - Context
+    - AWS ID
+    - AWS Secret
+    - Subscription ID
+    - Tenant ID
+    - APP ID
+    - Client Secret
+    - Use System Assigned Managed Identity (on/off)
+    - Username
+    - Password
+    - TTL
+    - SLD
+    - TLD
+    - API Key
+    - E-Mail
+    - Key
+    - CF Account ID
+    - CF API Token
+    - CF Zone ID (Optional)
+    - Auth ID
+    - Sub Auth ID
+    - Auth Password
+    - Key
+    - Secret
+    - User
+    - Password
+    - API Token
+    - API Key
+    - Disable SSL Verification (on/off)
+    - API Key
+    - User
+    - Password
+    - API Key
+    - Password
+    - Subdomain
+    - OAuth Token
+    - User
+    - Password
+    - API Token
+    - Partner ID
+    - Password
+    - Token
+    - Secret
+    - ID
+    - Key
+    - API Key
+    - API Token
+    - Customer
+    - User
+    - Password
+    - Client ID
+    - Secret
+    - User
+    - Password
+    - Token
+    - ApiKey
+    - ZoneEdit ID
+    - ZoneEdit Token
+    - Personal Access Token
+    - API key (deprecated)
+    - NOTE: First you must create a service account key using the GCP Console and enable the Cloud Resource Manager API. Afterwards paste the full JSON key in the textbox below.
+    - JSON Key
+    - Please manually install the plugin "os-google-cloud-sdk" to enable support for Google Cloud DNS.
+    - Key
+    - Secret
+    - Access Token
+    - Zone
+    - Server URL
+    - API key
+    - Token
+    - User
+    - Password
+    - Key
+    - Credentials
+    - Server
+    - User
+    - Password
+    - Shared Secret
+    - Prefix
+    - Secret
+    - IPv64.net API Token
+    - User
+    - Password
+    - API URL
+    - Disable SSL Verification (on/off)
+    - API key id
+    - JD Cloud region
+    - API key secret
+    - Username
+    - Password
+    - Username
+    - Password
+    - Server
+    - Key
+    - Provider
+    - User
+    - Token
+    - API-Key
+    - Key
+    - Key
+    - API Endpoint
+    - User
+    - Password
+    - E-Mail
+    - Key
+    - Key
+    - Secret
+    - User
+    - Password
+    - Server
+    - Master ID
+    - Password
+    - API Token
+    - Key
+    - Secret
+    - User
+    - API Key
+    - Source IP
+    - User
+    - API Token
+    - Key
+    - Customer number
+    - API Key
+    - API Password
+    - API Token
+    - API Key
+    - Server (FQDN)
+    - Secret Key
+    - Zone
+    - API key
+    - Account Username
+    - Account Password
+    - OPNSense Server (FQDN)
+    - OPNSense Server Port
+    - User API key
+    - User API token
+    - Disable TLS Verification (on/off)
+    - Please manually install the plugin "os-bind" to enable support for it.
+    - OCID of the user calling the API
+    - OCID of your tenancy
+    - Your OCI region
+    - API Signing key in PEM format
+    - Application Key
+    - Application Secret
+    - Consumer Key
+    - Endpoint
+    - URL
+    - Server ID
+    - Token
+    - API key (deprecated)
+    - API Version
+    - Token lifetime
+    - Account ID
+    - Project name
+    - Service username
+    - Password
+    - API Key
+    - RID Mapping
+    - Username
+    - Password
+    - API Key
+    - API Secret
+    - Root Domain (Optional)
+    - Timeweb Cloud API Token
+    - Username
+    - API Key
+    - Global key (on/off)
+    - User
+    - Password
+    - API Key
+    - User
+    - API Key
+    - Account Name
+    - API Key
+    - Key
+    - API Token
+    - User
+    - Password
+    - Plesk API URI
+    - API Key
+    - API Key
+    - User
+    - Password
+    - User
+    - Password
+    - Subdomain
+    - ACME DNS URL
+    - Endpoint
+    - User
+    - Password
+    - API Key
+    - User
+    - Password
+    - API Token
+    - API Key
+    - API Key
+    - User
+    - Password
+    - API Key
+    - API User
+    - API Password
+    - API Token
+    - API Username
+    - API Password
+    - API Token
+    - API Token
+    - API User
+    - API Password
+    - TOTP Secret
+    - KAS Login
+    - KAS Authdata
+    - KAS Authtype
+    - DNSMint API key
+    - deSEC token
+    - deSEC domain
+    - Login
+    - Password
+    - API Token
+    - Zone Username
+    - API Key
+    - Key
+    - API Key
+    - Secret API Key
+    - HTTP Token
+    - cPanel Username
+    - cPanel API Token
+    - cPanel Hostname
+    - User
+    - Password
+    - User
+    - Password
+    - ClientId
+    - ClientSecret
+    - Identifier
+    - Secret key
+    - WAPI Login (Account Email)
+    - WAPI Password
+    - User
+    - Password
+    - Key
+    - Secret
+    - User
+    - Password
+    - Tenant ID
+    - Identity Service API
+    - Key
+    - Secret
+    - API Key
+    - Secret Key
+    - API Key
+    - Password
+    - API Key
+    - E-Mail
+    - Username
+    - API Key
+    - Username
+    - Token
+    - API Token
+    - API URL
+    - TTL
+    - API Key
+    - API Key
+    - API Token
+    - Server URL
+    - API Token
+- **ACME Client \> Log Files \> System Log** (plugin `os-acme-client`)
+  - **Tab: System Log**
+    - List: Date, Process, Line
+  - **Tab: ACME Log**
+    - List: Date, Process, Line
+- **ACME Client \> Settings \> General** (plugin `os-acme-client`)
+  - **Tab: Introduction**
+  - **Tab: Settings**
+    - Enable Plugin (on/off)
+    - Auto Renewal (on/off)
+    - HAProxy Integration (on/off)
+    - Log Level — normal / extended / debug / debug 2 / debug 3
+    - Show introduction pages (on/off)
+    - Local HTTP Port
+    - Local TLS ALPN Port
+    - Automation Timeout
+- **C-ICAP \> Configuration** (plugin `os-c-icap`)
+  - **Tab: General**
+    - Enable c-icap service (on/off)
+    - Timeout
+    - Max keepalive requests
+    - Max keepalive timeout
+    - Start servers
+    - Max servers
+    - Min spare threads
+    - Max spare threads
+    - Threads per child
+    - Max requests per child
+    - Listen address
+    - Server admin
+    - Servername
+    - Enable access logging (on/off)
+    - Use c-icap with local squid (on/off)
+  - **Tab: Antivirus**
+    - Enable ClamAV (on/off)
+    - Scan for filetypes — Text files / Binary files / Executables / Archives / GIF animations / JPEG pictures / Microsoft office files
+    - Send percentage data
+    - Start send percentage data
+    - Allow 204 responses (on/off)
+    - Pass on error (on/off)
+    - Max object size
+- **ClamAV \> Configuration** (plugin `os-clamav`)
+  - **Tab: General**
+    - Enable clamd service (on/off)
+    - Enable freshclam service (on/off)
+    - Enable TCP port (on/off)
+    - Maximum number of threads running
+    - Maximum number of queued items
+    - Idle timeout
+    - Max directory recursion
+    - Follow directory symlinks (on/off)
+    - Follow regular file symlinks (on/off)
+    - Disable cache (on/off)
+    - Scan portable executable (on/off)
+    - Scan executable and linking format (on/off)
+    - Detect broken executables (on/off)
+    - Scan OLE2 (on/off)
+    - OLE2 block macros (on/off)
+    - Scan PDF files (on/off)
+    - Scan SWF (on/off)
+    - Scan XMLDOCS (on/off)
+    - Scan HWP3 (on/off)
+    - Decode mail files (on/off)
+    - Scan HTML (on/off)
+    - Scan archives (on/off)
+    - Block encrypted archive (on/off)
+    - Max scan size
+    - Max file size
+    - Max recursion
+    - Max files
+    - ClamAV log verbose (on/off)
+    - Freshclam log verbose (on/off)
+    - Freshclam database mirror
+    - Freshclam connect timeout
+    - Add Malware Expert Signatures (on/off)
+    - Add BLURL Signatures (on/off)
+    - Add JURLBLA Signatures (on/off)
+    - Add BOFHLand Signatures (on/off)
+  - **Tab: Signatures**
+    - List: Enabled, Name, URL
+  - **Tab: Versions**
+    - ClamAV engine version
+    - main
+    - daily
+    - bytecode
+    - Total number of signatures
+  - **Form: Edit Signature URLs**
+    - Enabled (on/off)
+    - Name
+    - URL
+- **CrowdSec \> Alerts** (plugin `os-crowdsec`)
+  - List: Value, Reason, Country, AS, Decisions, Created
+- **CrowdSec \> Appsecconfigs** (plugin `os-crowdsec`)
+  - List: Name, Status, Version, Path, Description
+- **CrowdSec \> Appsecrules** (plugin `os-crowdsec`)
+  - List: Name, Status, Version, Path, Description
+- **CrowdSec \> Bouncers** (plugin `os-crowdsec`)
+  - List: Name, Type, Version, Created, Valid, IP Address, Last Seen, OS
+- **CrowdSec \> Collections** (plugin `os-crowdsec`)
+  - List: Name, Status, Version, Path, Description
+- **CrowdSec \> Decisions** (plugin `os-crowdsec`)
+  - List: Source, Scope:Value, Reason, Action, Country, AS, Events, Expiration, Alert ID
+- **CrowdSec \> Machines** (plugin `os-crowdsec`)
+  - List: Name, Version, Validated?, IP Address, Created, Last Seen, OS
+- **CrowdSec \> Parsers** (plugin `os-crowdsec`)
+  - List: Name, Status, Version, Path, Description
+- **CrowdSec \> Postoverflows** (plugin `os-crowdsec`)
+  - List: Name, Status, Version, Path, Description
+- **CrowdSec \> Scenarios** (plugin `os-crowdsec`)
+  - List: Name, Status, Version, Path, Description
+- **CrowdSec \> Settings** (plugin `os-crowdsec`)
+  - **Tab: Introduction**
+  - **Tab: Settings**
+    - Enable Log Processor (IDS) (on/off)
+    - Enable LAPI (on/off)
+    - Enable Remediation Component (IPS) (on/off)
+    - Enrollment key from https://app.crowdsec.net
+    - Manual LAPI configuration (on/off)
+    - LAPI listen address
+    - LAPI listen port
+    - Create blocklist rules (on/off)
+    - Enable log for rules (on/off)
+    - Tag for matched packets
+    - Verbose log for firewall bouncer (on/off)
+- **DHCRelay \> Configuration**
+  - List: Name, Server, Enabled, Status, Interface, Destination, Agent Information, Circuit id, Remote id, Depend on (CARP)
+  - **Form: Edit DHCP relay**
+    - Enabled (on/off)
+    - Interface
+    - Destination
+    - Agent Information (on/off)
+    - Circuit id
+    - Remote id
+    - Depend on (CARP)
+  - **Form: Edit DHCP destination**
+    - Name
+    - Server
+- **Dnsmasq DNS & DHCP \> General**
+  - **Tab: General**
+    - Enable (on/off)
+    - Interface — your networks
+    - Strict interface binding (on/off)
+    - Listen port
+    - DNSSEC (on/off)
+    - No hosts lookup (on/off)
+    - Expand hosts (on/off)
+    - Log the results of DNS queries (on/off)
+    - Maximum concurrent queries
+    - Cache size
+    - Local DNS entry TTL
+    - No ident (on/off)
+    - Query DNS servers sequentially (on/off)
+    - Require domain (on/off)
+    - Do not forward to system defined DNS servers (on/off)
+    - Do not forward private reverse lookups (on/off)
+    - Add MAC — None / standard / base64 / text
+    - Add subnet (on/off)
+    - Strip subnet (on/off)
+    - Interface [no DHCP] — your networks
+    - DHCP FQDN (on/off)
+    - DHCP default domain
+    - DHCP local domain (on/off)
+    - DHCP max leases
+    - DHCP authoritative (on/off)
+    - DHCP reply delay
+    - DHCP register firewall rules (on/off)
+    - Router advertisements (on/off)
+    - ICMP ping (on/off)
+    - Disable HA sync (on/off)
+    - Log DHCP options and tags (on/off)
+    - Quiet log messages (on/off)
+    - Register ISC DHCP4 leases (on/off)
+    - DHCP domain override
+    - Register DHCP static mappings (on/off)
+    - Prefer DHCP (on/off)
+  - **Tab: Domains**
+    - List: Sequence, Domain, IP address, Port, Source IP, Firewall alias, Description
+  - **Tab: Hosts**
+    - List: Host, Domain, Local, IP addresses, Alias records, CNAME records, Client identifier, Hardware addresses, Lease time, Tag [set], Ignore, Description, Comments
+  - **Tab: DHCP ranges**
+    - List: Interface, Tag [set], Start address, End address, Subnet mask, Constructor, Prefix length (ipv6), RA mode, RA priority, RA MTU, RA interval, RA router lifetime, Mode, Lease time, Domain type, Domain, Disable HA sync, Description
+  - **Tab: DHCP options**
+    - List: Interface, Tag, Tag [set], Type, Option, Option6, Value, Force, Description
+  - **Tab: DHCP boot**
+    - List: Interface, Tag, Filename, Servername, Server address, Description
+  - **Tab: DHCP tags**
+    - List: Tag
+  - **Form: Edit Host Override**
+    - Host
+    - Domain
+    - Local (on/off)
+    - IP addresses
+    - Alias records
+    - CNAME records
+    - Client identifier
+    - Hardware addresses
+    - Lease time
+    - Tag [set]
+    - Ignore (on/off)
+    - Description
+    - Comments
+  - **Form: Edit Domain Override**
+    - Sequence
+    - Domain
+    - IP address
+    - Port
+    - Source IP
+    - Firewall alias
+    - Description
+  - **Form: Edit DHCP tag**
+    - Tag
+  - **Form: Edit DHCP range**
+    - Interface
+    - Tag [set]
+    - Start address
+    - End address
+    - Subnet mask
+    - Constructor
+    - Prefix length (ipv6)
+    - RA mode
+    - RA priority
+    - RA MTU
+    - RA interval
+    - RA router lifetime
+    - Mode
+    - Lease time
+    - Domain type
+    - Domain
+    - Disable HA sync (on/off)
+    - Description
+  - **Form: Edit DHCP option**
+    - Interface
+    - Type
+    - Option
+    - Option6
+    - Tag
+    - Tag [set]
+    - Value
+    - Force (on/off)
+    - Description
+  - **Form: Edit DHCP boot**
+    - Interface
+    - Tag
+    - Filename
+    - Servername
+    - Server address
+    - Description
+- **Dnsmasq DNS & DHCP \> Leases**
+  - List: Interface, IP Address, MAC Address, IAID, DUID, Expire, Hostname, Lease Type
+- **IGMP Proxy** (plugin `os-igmp-proxy`)
+  - **Form: IGMP interface**
+    - Interface — your networks
+    - Description
+    - Type — Upstream Interface / Downstream Interface
+    - Threshold
+    - Network(s) — 128 / 127 / 126 / 125 / 124 / 123 / 122 / 121 / 120 / 119 / 118 / 117 / and 116 more
+- **Intrusion Detection \> Administration**
+  - **Tab: Settings**
+    - Enabled (on/off)
+    - Capture mode
+    - Promiscuous mode (on/off)
+    - Interfaces
+    - Listeners
+    - Pattern matcher
+    - Detect Profile
+    - ToClient
+    - ToServer
+    - Home networks
+    - Default packet size
+    - Enable syslog alerts (on/off)
+    - Enable eve syslog output (on/off)
+    - Syslog verbosity
+    - Rotate log
+    - Save logs
+    - Log package payload (on/off)
+    - Enable eve HTTP logging (on/off)
+    - Eve HTTP extended logging (on/off)
+    - Eve HTTP dump all headers
+    - Enable eve TLS logging (on/off)
+    - Eve TLS extended logging (on/off)
+    - Eve TLS log session resumption (on/off)
+    - Eve TLS custom logging
+    - Enable eve QUIC logging (on/off)
+  - **Tab: Download**
+    - List: Filename, Description, Last updated, Enabled, Edit
+  - **Tab: Rules**
+    - List: sid, Action, Source, ClassType, Message, Info / Enabled
+  - **Tab: User defined**
+    - List: Enabled, Action, Description
+  - **Tab: Alerts**
+    - List: Timestamp, SID, Action, Interface, Source, Port, Destination, Alert, Info
+  - **Form: Rule details**
+    - Signature Id
+    - Revision
+    - Message
+    - \_\_template\_\_label\_\_
+    - Action
+  - **Form: Ruleset details**
+    - Enabled (on/off)
+    - Filename
+    - Source
+  - **Form: Rule details**
+    - Enabled (on/off)
+    - Source IP
+    - Destination IP
+    - SSL/Fingerprint
+    - Action
+    - Bypass (on/off)
+    - Description
+- **Intrusion Detection \> Policy**
+  - **Tab: Policies**
+    - List: Enabled, Priority, Rulesets, Action, New action, Description
+  - **Tab: Rule adjustments**
+    - List: Enabled, SID, Action, Message, Source
+  - **Form: Rule details**
+    - Enabled (on/off)
+    - Priority
+    - Rulesets
+    - Action
+    - Rules
+    - New action
+    - Description
+  - **Form: Rule details**
+    - Enabled (on/off)
+    - SID
+    - Action
+- **Kea DHCP \> Control Agent**
+  - Enabled (on/off)
+  - Bind address
+  - Bind port
+- **Kea DHCP \> DDNS Agent**
+  - Enabled (on/off)
+  - Manual config (on/off)
+  - Bind address
+  - Bind port
+- **Kea DHCP \> Kea DHCPv4**
+  - **Tab: Settings**
+    - Enabled (on/off)
+    - Manual config (on/off)
+    - Interfaces
+    - Socket retries
+    - Socket retry wait time
+    - Valid lifetime
+    - Decline Probation Period
+    - Firewall rules (on/off)
+    - Socket Type
+    - Compatibility Options
+    - Affinity lifetime
+    - Reclamation delay
+    - Reclamation initiation
+    - Maximum Reclamation time
+    - Maximum reclamation leases
+    - Cleanup circles
+    - Enabled (on/off)
+    - This server name
+    - Max Unacked clients
+  - **Tab: Subnets**
+    - List: Interface, Match Code, Match Encoding, Match Data, Subnet ID, Subnet, Description, Allocator, Pools, Valid lifetime, Match client-id, ICMP ping, Auto collect option data, Routers (gateway), DNS servers, Domain name, NTP servers, Static routes, Classless static routes, Domain search, Time servers, TFTP server, TFTP bootfile name, IPv6-only Preferred (Option 108), DNR option content, Options, Next server, Server hostname, Boot filename, DNS forward zone, DNS reverse zone, DNS qualifying suffix, DNS server address, DNS server port, TSIG key name, TSIG secret, TSIG algorithm, Override no update, Override client update, Update on renew, Conflict resolution mode
+  - **Tab: Reservations**
+    - List: Subnet, IP address, MAC address, Client ID, Hostname, Description, Routers (gateway), Static routes, Classless static routes, DNS servers, Domain name, Domain search, NTP servers, Time servers, TFTP server, TFTP bootfile name, Options, Next server, Server hostname, Boot filename
+  - **Tab: Options**
+    - List: Description, Match Code, Match Encoding, Match Data, Set Code, Set Encoding, Set Data, Force
+  - **Tab: HA Peers**
+    - List: Name, Role, Url
+  - **Form: Edit Subnet**
+    - Interface
+    - Match Code
+    - Match Encoding
+    - Match Data
+    - Subnet ID
+    - Subnet
+    - Description
+    - Allocator
+    - Pools
+    - Valid lifetime
+    - Match client-id (on/off)
+    - ICMP ping (on/off)
+    - Auto collect option data (on/off)
+    - Routers (gateway)
+    - DNS servers
+    - Domain name
+    - NTP servers
+    - Static routes
+    - Classless static routes
+    - Domain search
+    - Time servers
+    - TFTP server
+    - TFTP bootfile name
+    - IPv6-only Preferred (Option 108)
+    - DNR option content
+    - Options
+    - Next server
+    - Server hostname
+    - Boot filename
+    - DNS forward zone
+    - DNS reverse zone
+    - DNS qualifying suffix
+    - DNS server address
+    - DNS server port
+    - TSIG key name
+    - TSIG secret
+    - TSIG algorithm
+    - Override no update (on/off)
+    - Override client update (on/off)
+    - Update on renew (on/off)
+    - Conflict resolution mode
+  - **Form: Edit Reservation**
+    - Subnet
+    - IP address
+    - MAC address
+    - Client ID
+    - Hostname
+    - Description
+    - Routers (gateway)
+    - Static routes
+    - Classless static routes
+    - DNS servers
+    - Domain name
+    - Domain search
+    - NTP servers
+    - Time servers
+    - TFTP server
+    - TFTP bootfile name
+    - Options
+    - Next server
+    - Server hostname
+    - Boot filename
+  - **Form: Edit Option**
+    - Description
+    - Match Code
+    - Match Encoding
+    - Match Data
+    - Set Code
+    - Set Encoding
+    - Set Data
+    - Force (on/off)
+  - **Form: Edit Peer**
+    - Name
+    - Role
+    - Url
+- **Kea DHCP \> Kea DHCPv6**
+  - **Tab: Settings**
+    - Enabled (on/off)
+    - Manual config (on/off)
+    - Interfaces — your networks
+    - Socket retries
+    - Socket retry wait time
+    - Valid lifetime
+    - Decline Probation Period
+    - MAC sources — duid / ipv6-link-local / client-link-addr-option / remote-id / docsis-cmts / docsis-modem
+    - Firewall rules (on/off)
+    - Affinity lifetime
+    - Reclamation delay
+    - Reclamation initiation
+    - Maximum Reclamation time
+    - Maximum reclamation leases
+    - Cleanup circles
+    - Enabled (on/off)
+    - This server name
+    - Max Unacked clients
+  - **Tab: Subnets**
+    - List: Subnet ID, Interface, Dynamic Prefix, Subnet, Allocator, PD Allocator, Pools, Valid lifetime, Description, Auto collect option data, DNS servers, Domain search, DNR option content, Options, DNS forward zone, DNS reverse zone, DNS qualifying suffix, DNS server address, DNS server port, TSIG key name, TSIG key secret, TSIG key algorithm, Override no update, Override client update, Update on renew, Conflict resolution mode
+  - **Tab: PD Pools**
+    - List: Subnet, Prefix, Prefix length, Delegated Length, Description
+  - **Tab: Reservations**
+    - List: Subnet, IP address, Prefix, DUID, MAC address, Hostname, Domain search, Options, Description
+  - **Tab: Options**
+    - List: Description, Match Code, Match Encoding, Match Data, Set Code, Set Encoding, Set Data, Force
+  - **Tab: HA Peers**
+    - List: Name, Role, Url
+  - **Form: Edit Subnet**
+    - Subnet ID
+    - Interface
+    - Dynamic Prefix (on/off)
+    - Subnet
+    - Allocator
+    - PD Allocator
+    - Pools
+    - Valid lifetime
+    - Description
+    - Auto collect option data (on/off)
+    - DNS servers
+    - Domain search
+    - DNR option content
+    - Options
+    - DNS forward zone
+    - DNS reverse zone
+    - DNS qualifying suffix
+    - DNS server address
+    - DNS server port
+    - TSIG key name
+    - TSIG key secret
+    - TSIG key algorithm
+    - Override no update (on/off)
+    - Override client update (on/off)
+    - Update on renew (on/off)
+    - Conflict resolution mode
+  - **Form: Edit PD Pool**
+    - Subnet
+    - Prefix
+    - Prefix length
+    - Delegated Length
+    - Description
+  - **Form: Edit Reservation**
+    - Subnet
+    - IP address
+    - Prefix
+    - DUID
+    - MAC address
+    - Hostname
+    - Domain search
+    - Options
+    - Description
+  - **Form: Edit Option**
+    - Description
+    - Match Code
+    - Match Encoding
+    - Match Data
+    - Set Code
+    - Set Encoding
+    - Set Data
+    - Force (on/off)
+  - **Form: Edit Peer**
+    - Name
+    - Role
+    - Url
+- **Kea DHCP \> Leases DHCPv4**
+  - List: Interface, IP Address, MAC Address, Client ID, Lifetime, Expire, Hostname, State, Lease Type
+- **Kea DHCP \> Leases DHCPv6**
+  - List: Interface, IP Address, Length, Type, DUID, IAID, MAC Address, Lifetime, Expire, Hostname, State, Lease Type
+- **LLDPd** (plugin `os-lldpd`)
+  - **Tab: General**
+    - Enable LLDP Daemon (on/off)
+    - Enable CDP (on/off)
+    - Enable FDP (on/off)
+    - Enable EDP (on/off)
+    - Enable SONMP (on/off)
+    - Enable AgentX SNMP Integration (on/off)
+    - Interface Configuration
+  - **Tab: Neighbors**
+- **Network Time \> GPS**
+  - GPS — Generic / Default / Garmin / MediaTek / SiRF / U-Blox / SureGPS / Custom
+  - Serial port — none / cuau0
+  - NMEA sentences — All / RMC / GGA / GLL / ZDA or ZDG
+  - Fudge time 1 (seconds)
+  - Fudge time 2 (seconds)
+  - Stratum
+  - Flags (on/off)
+  - Clock ID
+  - GPS Initialization
+- **Network Time \> General**
+  - Time servers (on/off)
+  - Client mode (on/off)
+  - Interfaces — your networks
+  - Orphan mode
+  - Maxclock
+  - NTP graphs (on/off)
+  - Syslog logging (on/off)
+  - Statistics logging (on/off)
+  - Access restrictions (on/off)
+  - Leap seconds
+  - Advanced
+- **Network Time \> PPS**
+  - Serial port — none / cuau0
+  - Fudge time (seconds)
+  - Stratum
+  - Flags (on/off)
+  - Clock ID
+- **Network Time \> Status**
+  - List: Status, Server, Ref ID, Stratum, Type, When, Poll, Reach, Delay, Offset, Jitter
+- **Nut \> Configuration** (plugin `os-nut`)
+  - **Tab: General Nut Settings**
+    - Enable Nut (on/off)
+    - Service Mode — standalone / netclient
+    - Name
+    - Listen Address — ::1
+  - **Tab: Nut Account Settings**
+    - Admin Password
+    - Monitor Password
+  - **Tab: USBHID-Driver**
+    - Enable (on/off)
+    - Extra Arguments — port=auto
+  - **Tab: APCSMART-Driver**
+    - Enable (on/off)
+    - Extra Arguments — port=auto
+  - **Tab: APCUPSD-Driver**
+    - Enable (on/off)
+    - Hostname
+    - Port
+  - **Tab: BCMXCPUSB-Driver**
+    - Enable (on/off)
+    - Extra Arguments — port=auto
+  - **Tab: BlazerUSB-Driver**
+    - Enable (on/off)
+    - Extra Arguments — port=auto
+  - **Tab: BlazerSerial-Driver**
+    - Enable (on/off)
+    - Extra Arguments — port=auto
+  - **Tab: Netclient**
+    - Enable (on/off)
+    - IP Address
+    - Port
+    - Username
+    - Password
+  - **Tab: QX-Driver**
+    - Enable (on/off)
+    - Extra Arguments — port=auto
+  - **Tab: Riello-Driver**
+    - Enable (on/off)
+    - Extra Arguments — port=auto
+  - **Tab: SNMP-Driver**
+    - Enable (on/off)
+    - Extra Arguments — community=public
+- **Nut \> Diagnostics** (plugin `os-nut`)
+  - **Tab: UPS Status**
+- **OpenDNS**
+  - Enable (on/off)
+  - Standalone (on/off)
+  - Username
+  - Password
+  - Network
+- **Redis** (plugin `os-redis`)
+  - **Tab: General Redis Settings**
+    - Enable Redis (on/off)
+    - Listen Interfaces — your networks
+    - Enable Protected Mode (on/off)
+    - TCP Listen Port
+    - Log Level — Debug / Verbose / Notice / Warning
+    - Enable Syslog (on/off)
+    - Syslog Facility — USER / LOCAL0 / LOCAL1 / LOCAL2 / LOCAL3 / LOCAL4 / LOCAL5 / LOCAL6 / LOCAL7
+    - Database Count
+  - **Tab: Security Settings**
+    - Server Password
+    - Disable Commands
+  - **Tab: Limits**
+    - Maximum Clients
+    - Maximum Memory
+    - Maximum Memory Policy — noeviction / volatile-ttl / allkeys-random / volatile-random / allkeys-lru / volatile-lru
+    - Maximum Memory Samples
+  - **Tab: Slow Transactions**
+    - Log Transactions Slower Than (microsecond)
+    - Maximum Length
+- **Router Advertisements**
+  - List: Enabled, Interface, Constructor, Mode, Minimum interval, Maximum interval, Preference, Deprecate Prefix, Shutdown Advertisement, Default Lifetime, Preferred Lifetime, Valid Lifetime, Source Address, NAT64 prefix, NAT64 prefix Lifetime, Link MTU, Hop limit, Enable DNS, Recursive DNS Servers (RDNSS), Recursive DNS Servers Lifetime, DNS Search List (DNSSL), DNS Search List Lifetime, Routes, Route Lifetime, Remove Route
+  - **Form: Edit Entry**
+    - Enabled (on/off)
+    - Interface
+    - Constructor
+    - Mode
+    - Minimum interval
+    - Maximum interval
+    - Preference
+    - Deprecate Prefix
+    - Shutdown Advertisement
+    - Default Lifetime
+    - Preferred Lifetime
+    - Valid Lifetime
+    - Source Address
+    - NAT64 prefix
+    - NAT64 prefix Lifetime
+    - Link MTU
+    - Hop limit
+    - Enable DNS (on/off)
+    - Recursive DNS Servers (RDNSS)
+    - Recursive DNS Servers Lifetime
+    - DNS Search List (DNSSL)
+    - DNS Search List Lifetime
+    - Routes
+    - Route Lifetime
+    - Remove Route
+- **SMART** (plugin `os-smart`)
+  - Info type
+  - Device: /dev/ — cd0 / vtbd0
+  - Test type
+  - Device: /dev/ — cd0 / vtbd0
+  - Log type
+  - Device: /dev/ — cd0 / vtbd0
+  - Device: /dev/ — cd0 / vtbd0
+- **Squid Web Proxy \> Administration \> ACL** (plugin `os-squid`)
+  - **Tab: General Proxy Settings**
+    - Enable proxy (on/off)
+    - User error pages — Squid / OPNsense / Custom
+    - ICP port
+    - Enable access logging (on/off)
+    - Access log target — File / File (Extended) / File (Json) / Syslog / Syslog (Json)
+    - Enable store logging (on/off)
+    - Ignore hosts in access.log
+    - Use alternate DNS-servers
+    - Use Via header (on/off)
+    - X-Forwarded-For header handling — Default / Append client's IP (on) / Set forward header to unknown (off) / Do not alter forward header (transparent) / Remove forward header (delete) / Replace all with client's IP (truncate)
+    - Visible Hostname
+    - Administrator's Email
+    - Suppress version string (on/off)
+    - Connection Timeout
+    - Whitespace handling of URI — Default / Strip whitespaces / Deny request / Allow whitespaces / Encode whitespaces (RFC1738) / Chop URI at first whitespace
+    - Enable pinger (on/off)
+  - **Tab: Local Cache Settings**
+    - Memory Cache size in Megabytes
+    - Enable local cache (on/off)
+    - Cache size in Megabytes
+    - Cache directory location
+    - Disk I/O Timeout for Swap Operations (msec)
+    - Disk I/O Timeout for Swap Operations (swaps/sec)
+    - Cache Database-Record Size (bytes)
+    - Maximum object size (MB)
+    - Maximum object size in memory (KB)
+    - Memory cache mode — Default / Keep all most recent files (always) / Keep most recent HIT files(disk) / Keep only files fetched from network (network)
+    - Enable Linux Package Cache (on/off)
+    - Enable Windows Update Cache (on/off)
+  - **Tab: Traffic Management Settings**
+    - Enable traffic management. (on/off)
+    - Maximum download size (kB)
+    - Maximum upload size (kB)
+    - Overall bandwidth throttling (kbps)
+    - Per host bandwidth throttling (kbps)
+  - **Tab: Parent Proxy Settings**
+    - Enable Parent Proxy (on/off)
+    - Host
+    - Port
+    - Enable Authentication (on/off)
+    - Username
+    - Password
+    - Local Domains
+    - Local IPs
+  - **Tab: General Forward Settings**
+    - Proxy interfaces — LAN / Loopback
+    - Proxy port
+    - Enable Transparent HTTP proxy (on/off)
+    - Enable SSL inspection (on/off)
+    - Log SNI information only (on/off)
+    - SSL Proxy port
+    - CA to use
+    - SSL no bump sites
+    - Number of squid workers
+    - SSL cache size
+    - SSL cert workers
+    - Allow interface subnets (on/off)
+  - **Tab: FTP Proxy Settings**
+    - FTP proxy interfaces — LAN
+    - FTP proxy port
+    - Enable Transparent mode (on/off)
+  - **Tab: Access Control List**
+    - Allowed Subnets
+    - Unrestricted IP addresses
+    - Banned host IP addresses
+    - Whitelist access for banned hosts (on/off)
+    - Whitelist
+    - Blacklist
+    - Block browser/user-agents
+    - Block specific MIME type reply
+    - Google GSuite restricted
+    - YouTube Filter — None / Strict / Moderate
+    - Allowed destination TCP port — 80:http / 21:ftp / 443:https / 70:gopher / 210:wais / 1025-65535:unregistered ports / 280:http-mgmt / 488:gss-http / 591:filemaker / 777:multiling http
+    - Allowed SSL ports — 443:https
+  - **Tab: ICAP Settings**
+    - Enable ICAP (on/off)
+    - Request Modify URL
+    - Response Modify URL
+    - Default Options TTL
+    - Send Client IP (on/off)
+    - Send Username (on/off)
+    - Encode Username (on/off)
+    - Username Header
+    - Enable Preview (on/off)
+    - Preview Size
+    - Exclusion List
+  - **Tab: Authentication Settings**
+    - Authentication method — Local Database
+    - Enforce local group — admins
+    - Authentication Prompt
+    - Authentication TTL (hours)
+    - Authentication processes
+  - **Tab: SNMP Agent Settings**
+    - Enable SNMP Agent (on/off)
+    - SNMP port
+    - SNMP password
+  - **Tab: Rules**
+    - List: Enabled, Description, Actions
+  - **Tab: Proxies**
+    - List: Name, Type, URL, Description, Actions
+  - **Tab: Matches**
+    - List: Name, Description, Match Type, Action
+  - **Tab: Remote Access Control Lists**
+    - List: Enabled, Filename, URL, Description, Edit \| Delete
+    - Remote Blacklist
+  - **Tab: Support**
+  - **Tab: Error Pages**
+  - **Form: Edit blacklist**
+    - enabled (on/off)
+    - Filename
+    - URL
+    - username (optional)
+    - password (optional)
+    - categories (if available)
+    - ssl ignore cert (on/off)
+    - Description
+  - **Form: Edit Proxy**
+    - Name
+    - Description
+    - Proxy Type
+    - URL
+  - **Form: Edit Match**
+    - Name
+    - Description
+    - Negate (on/off)
+    - Match Type
+    - Network
+    - Host Pattern
+    - URL Pattern
+    - Domain Level From
+    - Domain Level To
+    - Beginning Hour
+    - Last Hour
+    - From Month
+    - To Month
+    - From Day
+    - To Day
+  - **Form: Edit Rule**
+    - Enabled (on/off)
+    - Description
+    - Matches
+    - Join Type
+    - Match Type
+    - Proxies
+- **Squid Web Proxy \> Single Sign-On** (plugin `os-web-proxy-sso`)
+  - **Tab: General**
+    - Enable Single Sign-On (on/off)
+    - AD Kerberos implementation — Windows 2003 / Windows 2008 with AES
+    - Kerberos Account Name Of This Host In AD
+  - **Tab: Kerberos Authentication**
+    - Hostname
+    - LDAP Server configuration
+    - LDAP Server
+    - LDAP Server accessible
+    - DNS Server
+    - Hostname DNS lookup
+    - Hostname DNS reverse lookup
+    - LDAP server DNS lookup
+    - LDAP server DNS reverse lookup
+    - Kerberos configuration
+    - Keytab file
+    - AD admin login
+    - AD admin password
+    - Username
+    - Password
+- **UDP Broadcast Relay** (plugin `os-udpbroadcastrelay`)
+  - List: Enabled, Interfaces, Multicast Addresses, Source Address, Listen Port, Description, Use ID as TTL
+  - **Form: Edit Relay**
+    - enabled (on/off)
+    - Relay Port
+    - Relay Interfaces
+    - Broadcast Address
+    - Source Address
+    - Instance ID
+    - Use TTL for ID (on/off)
+    - Description
+- **UPnP IGD & PCP \> Active Maps** (plugin `os-upnp`)
+- **UPnP IGD & PCP \> Settings** (plugin `os-upnp`)
+  - Enabled (on/off)
+  - Enable UPnP IGD protocol (on/off)
+  - Enable PCP and NAT-PMP protocols (on/off)
+  - External interface — your networks
+  - Internal interfaces — your networks
+  - STUN server
+  - STUN port
+  - Override external IPv4
+  - Internal interface IPv4 subnet override — Default / 32 / 31 / 30 / 29 / 28 / 27 / 26 / 25 / 24 / 23 / 22 / and 21 more
+  - Allow third-party mapping — Disabled (recommended) / Enabled / Enabled (UPnP IGD only) / Enabled (PCP only)
+  - Report system uptime (on/off)
+  - Log level — Default / Info / Debug
+  - Firewall logs (on/off)
+  - UPnP IGD compatibility — IGDv1 (IPv4 only) / IGDv2 (with workarounds)
+  - Download speed
+  - Upload speed
+  - Router/friendly name
+  - Default deny (on/off)
+  - Default minimum port
+  - Disable IPv6 mapping (on/off)
+  - Number of entries
+  - ACL entry 1
+  - ACL entry 2
+  - ACL entry 3
+  - ACL entry 4
+  - ACL entry 5
+  - ACL entry 6
+  - ACL entry 7
+  - ACL entry 8
+- **Unbound DNS \> Access Lists**
+  - List: Enabled, Access List Name, Action, Networks, Description
+  - Default Action — Allow / Deny / Refuse
+  - **Form: Edit ACL**
+    - Enabled (on/off)
+    - Access List Name
+    - Action
+    - Networks
+    - Description
+- **Unbound DNS \> Advanced**
+  - Hide Identity (on/off)
+  - Hide Version (on/off)
+  - Prefetch DNS Key Support (on/off)
+  - Harden DNSSEC Data (on/off)
+  - Harden Below NXDOMAIN (on/off)
+  - Aggressive NSEC (on/off)
+  - Strict QNAME Minimisation (on/off)
+  - Outgoing TCP Buffers
+  - Incoming TCP Buffers
+  - Number of queries per thread
+  - Outgoing Range
+  - Jostle Timeout
+  - Discard Timeout
+  - Private Domains
+  - Rebind protection networks — 0.0.0.0/8 / 10.0.0.0/8 / 100.64.0.0/10 / 169.254.0.0/16 / 172.16.0.0/12 / 192.0.2.0/24 / 198.18.0.0/15 / 198.51.100.0/24 / 203.0.113.0/24 / 233.252.0.0/24 / ::1/128 / 2001:db8::/32 / and 2 more
+  - Insecure Domains
+  - Serve Expired Responses (on/off)
+  - Expired Record Reply TTL value
+  - TTL for Expired Responses
+  - Reset Expired Record TTL (on/off)
+  - Client Expired Response Timeout
+  - Extended Statistics (on/off)
+  - Log Queries (on/off)
+  - Log Replies (on/off)
+  - Tag Queries and Replies (on/off)
+  - Log local actions (on/off)
+  - Log SERVFAIL (on/off)
+  - Log Level Verbosity — Level 0 / Level 1 (Default) / Level 2 / Level 3 / Level 4 / Level 5
+  - Log validation level — Level 0 (Default) / Level 1 / Level 2
+  - Prefetch Support (on/off)
+  - Unwanted Reply Threshold
+  - Message Cache Size
+  - RRset Cache Size
+  - Maximum TTL for RRsets and messages
+  - Maximum Negative TTL for RRsets and messages
+  - Minimum TTL for RRsets and messages
+  - TTL for Host Cache entries
+  - Keep probing down hosts (on/off)
+  - Number of Hosts to cache
+- **Unbound DNS \> Blocklists**
+  - **Tab: Blocklists**
+    - List: Enable, Type of DNSBL, URLs of Blocklists, Allowlist Domains, Blocklist Domains, Wildcard Domains, Source Net(s), Cache TTL, Destination Address, Return NXDOMAIN, Description
+  - **Tab: Tester**
+    - List: Domain, Status, Action, Blocklist, Category, Description, Priority, Source nets, Return address, Rcode
+    - Domain(s)
+    - Source
+  - **Form: Edit Blocklist**
+    - Enable (on/off)
+    - Type of DNSBL
+    - URLs of Blocklists
+    - Allowlist Domains
+    - Blocklist Domains
+    - Wildcard Domains
+    - Source Net(s)
+    - Cache TTL
+    - Destination Address
+    - Return NXDOMAIN (on/off)
+    - Description
+- **Unbound DNS \> DNS over TLS**
+  - List: Enabled, Domain, Server IP, Server Port, Forward TCP upstream, Forward first, Verify CN, Description
+  - Use System Nameservers (on/off)
+  - **Form: Edit server**
+    - Enabled (on/off)
+    - Domain
+    - Server IP
+    - Server Port
+    - Forward TCP upstream (on/off)
+    - Forward first (on/off)
+    - Verify CN
+    - Description
+- **Unbound DNS \> General**
+  - Enable Unbound (on/off)
+  - Listen Port
+  - Network Interfaces — your networks
+  - Enable DNSSEC Support (on/off)
+  - Enable DNS64 Support (on/off)
+  - DNS64 Prefix
+  - Enable AAAA-only mode (on/off)
+  - Register ISC DHCP4 Leases (on/off)
+  - DHCP Domain Override
+  - Register DHCP Static Mappings (on/off)
+  - Do not register IPv6 Link-Local addresses (on/off)
+  - Do not register system A/AAAA records (on/off)
+  - TXT Comment Support (on/off)
+  - Flush DNS Cache during reload (on/off)
+  - SafeSearch — Google / DuckDuckGo / Bing / YouTube / Pixabay / Ecosia
+  - Local Zone Type — transparent / always\_nxdomain / always\_refuse / always\_transparent / deny / inform / inform\_deny / nodefault / refuse / static / typetransparent
+  - Outgoing Network Interfaces — your networks
+  - WPAD Records (on/off)
+- **Unbound DNS \> Overrides**
+  - List: Enabled, Host, Domain, Type, MX Priority, MX Host, IP address, TXT Data, TTL (seconds), Add PTR record, Aliases, Description
+  - **Form: Edit Host Override**
+    - Enabled (on/off)
+    - Host
+    - Domain
+    - Type
+    - MX Priority
+    - MX Host
+    - IP address
+    - TXT Data
+    - TTL (seconds)
+    - Add PTR record (on/off)
+    - Aliases
+    - Description
+  - **Form: Edit Host Override Alias**
+    - Enabled (on/off)
+    - Host override
+    - Host
+    - Domain
+    - Description
+- **Unbound DNS \> Query Forwarding**
+  - List: Enabled, Domain, Server IP, Server Port, Forward TCP upstream, Forward first, Verify CN, Description
+  - Use System Nameservers (on/off)
+  - **Form: Edit server**
+    - Enabled (on/off)
+    - Domain
+    - Server IP
+    - Server Port
+    - Forward TCP upstream (on/off)
+    - Forward first (on/off)
+    - Verify CN
+    - Description
+- **Unbound DNS \> Statistics**
+- **Wake on LAN** (plugin `os-wol`)
+  - List: Interface, MAC, Description
+  - Interface — your networks
+  - MAC address
+  - **Form: Edit WOL Host**
+    - Interface
+    - MAC address
+    - Description
+- **Wazuh Agent \> Settings** (plugin `os-wazuh-agent`)
+  - **Tab: Settings**
+    - Enable (on/off)
+    - Manager hostname
+    - Agent hostname
+    - Protocol — TCP / UDP
+    - Manager port
+    - Applications — acmeclient (acme.sh) / acmeclient (acmeclient) / audit (audit) / cicap (c-icap) / configd (configd.py) / ddclient (ddclient) / dhcrelay (dhcrelay) / dnsmasq (dnsmasq) / filter (filterlog) / firewall (firewall) / freeradius (radiusd) / gateways (dpinger) / and 30 more
+    - Intrusion detection events (on/off)
+    - Logcollector remote commands (on/off)
+    - Debug — no debug / first level of debug / full debugging
+    - Enable (on/off)
+    - Firewall command ignore — None / bogons / bogonsv6 / crowdsec6\_blocklists / crowdsec\_blocklists / Private\_networks / sshlockout / virusprot / \_\_lan\_network / \_\_lo0\_network / \_\_opt1\_network / \_\_opt2\_network / and 2 more
+    - Repeated offenders
+    - Wazuh remote commands (on/off)
+    - Password
+    - Enrollment port
+    - Enable (on/off)
+    - Enable (on/off)
+    - Enable (on/off)
+- **Zabbix Agent \> Settings \> Features** (plugin `os-zabbix7-agent`)
+  - **Tab: Main Settings**
+    - Enabled (on/off)
+    - Hostname
+    - Listen Port
+    - Listen IPs — 0.0.0.0
+    - Source IP
+    - Listen Backlog
+    - Zabbix Servers
+    - Log to syslog (on/off)
+    - Log File Size
+    - Debug Level — basic information (0) / critical information (1) / error information (2) / warnings (3, default) / debugging (4) / extended debugging (5)
+    - Enable sudo root permissions (on/off)
+  - **Tab: Tuning Parameters**
+    - Pre-Forked Instances
+    - BufferSend
+    - BufferSize
+    - MaxLinesPerSecond
+    - Processing Timeout
+  - **Tab: Zabbix Features**
+    - Enable Active Checks (on/off)
+    - Active Check Servers
+    - Active Check Refresh
+    - Enable Remote Commands (on/off)
+    - Log Remote Commands (on/off)
+    - PSK based encryption (on/off)
+    - PSK Identity
+    - PSK
+  - **Tab: User Parameters**
+    - List: Enabled, User Parameter Key, User Parameter Command
+  - **Tab: Item Key Aliases**
+    - List: Enabled, Alias Key, Alias Source Key
+  - **Form: Edit User Parameter**
+    - Enabled (on/off)
+    - Key
+    - Command
+    - Accept Parameters (on/off)
+  - **Form: Edit Alias**
+    - Enabled (on/off)
+    - Alias Item Key
+    - Source Item Key
+    - Accept Parameters (on/off)
+- **mDNS Repeater** (plugin `os-mdns-repeater`)
+  - Enable (on/off)
+  - Enable CARP Failover (on/off)
+  - Listen Interfaces — your networks
+  - Blocklist
+
+### System
+
+- **Access \> Groups**
+  - List: Group name, Privileges, Members, Description, Defined By, GID, Source Networks
+  - **Form: Edit Group**
+    - Defined By
+    - GID
+    - Group name
+    - Description
+    - Privileges
+    - Members
+    - Source Networks
+- **Access \> Privileges**
+  - List: Name, Authority, Match, Users, Groups
+  - **Form: Edit Privilege**
+    - Id
+    - Users
+    - Groups
+- **Access \> Users**
+  - **Tab: Users**
+    - List: Username, Group membership, Full name, Defined By, UID, Disabled, Scrambled Password, Authority, E-mail, Comment, Preferred landing page, Language, Login shell, Expiration date, Privileges
+  - **Tab: ApiKeys**
+    - List: Username, Api key, Created, Description
+  - **Form: Edit User**
+    - Defined By
+    - UID
+    - Disabled (on/off)
+    - Username
+    - Password
+    - Scrambled Password (on/off)
+    - Full name
+    - E-mail
+    - Comment
+    - Preferred landing page
+    - Language
+    - Login shell
+    - Expiration date
+    - Group membership
+    - Privileges
+    - OTP seed
+    - Authorized Keys
+  - **Form: API key**
+    - Username
+    - Api key
+    - Description
+- **Configuration \> Backups**
+  - Password
+  - Confirmation
+  - Password
+  - Enable (on/off)
+  - URL
+  - Branch
+  - Force Push (on/off)
+  - SSH private key
+  - User Name
+  - Password
+  - Enable (on/off)
+  - URL
+  - User Name
+  - Password
+  - Encryption Password (Optional)
+  - Directory Name without leading slash, starting from user's root
+  - Daily file instead of sync all (on/off)
+  - Backup to directory named after hostname (on/off)
+  - Number of days worth of backups to keep
+  - Number of backups to keep
+  - Enable (on/off)
+  - URL
+  - SSH private key
+  - Prefix hostname to backupfile (on/off)
+  - Backup Count
+  - Encrypt Password
+  - Confirm
+- **Configuration \> Defaults**
+  - **Tab: Full**
+  - **Tab: Components**
+- **Configuration \> History**
+- **Diagnostics \> Activity**
+  - List: THR, PID, USERNAME, PRI, NICE, SIZE, RES, STATE, C, TIME, WCPU, COMMAND
+- **Diagnostics \> Services**
+  - List: Name, Description
+- **Diagnostics \> Statistics**
+  - **Tab: Memory**
+- **Firmware \> Reporter**
+- **Firmware \> Status**
+  - **Tab: Status**
+  - **Tab: Settings**
+    - Mirror — (default) / (custom) / Aalborg University (HTTPS, Aalborg, DK) / Aivian (HTTPS, Shaoxing, CN) / Deciso (HTTPS, Commercial) / Deciso (HTTPS, NL, Commercial) / Deciso (HTTPS, US, Commercial) / c0urier.net (HTTPS, Horsens, DK) / Cloudfence (HTTPS, Sao Paulo, Brazil) / HiHo (HTTPS, Zurich, CH) / ServerBase AG (HTTPS, Zurich, CH) / LeaseWeb (HTTPS, Amsterdam, NL) / and 9 more
+    - Flavour — (default) / (custom)
+    - Type — Business / Community / Development
+    - Subscription
+    - Reboot (on/off)
+    - Repository (on/off)
+  - **Tab: Changelog**
+  - **Tab: Updates**
+  - **Tab: Plugins**
+  - **Tab: Packages**
+- **Gateways \> Configuration**
+  - List: Disabled, Name, Interface, Address Family, Priority, IP Address, Far Gateway, Disable Gateway Monitoring, Disable Host Route, Failover States, Failback States, Monitor IP, Mark Gateway as Down, Disable HA sync, Weight, Latency Low Threshold, Latency High Threshold, Packet Loss Low Threshold, Packet Loss High Threshold, Probe Interval, Time Period, Loss Interval, Data Length, RTT, RTTd, Loss, Status, Description
+  - **Form: Edit Gateway**
+    - Disabled (on/off)
+    - Name
+    - Interface
+    - Address Family
+    - Priority
+    - IP Address
+    - Upstream Gateway (on/off)
+    - Far Gateway (on/off)
+    - Disable Gateway Monitoring (on/off)
+    - Disable Host Route (on/off)
+    - Failover States (on/off)
+    - Failback States (on/off)
+    - Monitor IP
+    - Mark Gateway as Down (on/off)
+    - Disable HA sync (on/off)
+    - Weight
+    - Latency Low Threshold
+    - Latency High Threshold
+    - Packet Loss Low Threshold
+    - Packet Loss High Threshold
+    - Probe Interval
+    - Time Period
+    - Loss Interval
+    - Data Length
+    - Description
+- **Gateways \> Group**
+  - List: Name, Gateways, Tier 1, Tier 2, Tier 3, Tier 4, Tier 5, Trigger Level, Pool Options, Description
+  - **Form: Edit Gateway Group**
+    - Name
+    - Gateways
+    - Tier 1
+    - Tier 2
+    - Tier 3
+    - Tier 4
+    - Tier 5
+    - Trigger Level
+    - Pool Options
+    - Description
+- **Routes \> Configuration**
+  - List: Enabled, Network Address, Gateway, Description
+  - **Form: Edit route**
+    - Enabled (on/off)
+    - Network Address
+    - Gateway
+    - Description
+- **Routes \> Status**
+  - List: Proto, Destination, Gateway, Flags, Use, MTU, Netif, Netif (name), Expire, Action
+- **Settings \> Administration**
+  - Protocol
+  - SSL Certificate — Web GUI TLS certificate
+  - SSL Ciphers — TLS\_RSA\_WITH\_AES\_128\_GCM\_SHA256 / TLS\_RSA\_WITH\_AES\_128\_CBC\_SHA / TLS\_RSA\_WITH\_AES\_128\_CBC\_SHA256 / TLS\_RSA\_WITH\_AES\_256\_GCM\_SHA384 / TLS\_RSA\_WITH\_AES\_256\_CBC\_SHA / TLS\_RSA\_WITH\_AES\_256\_CBC\_SHA256 / TLS\_DHE\_PSK\_WITH\_AES\_128\_CBC\_SHA / TLS\_DHE\_PSK\_WITH\_AES\_128\_CBC\_SHA256 / TLS\_DHE\_PSK\_WITH\_AES\_128\_GCM\_SHA256 / TLS\_DHE\_PSK\_WITH\_AES\_256\_CBC\_SHA / TLS\_DHE\_PSK\_WITH\_AES\_256\_CBC\_SHA384 / TLS\_DHE\_PSK\_WITH\_AES\_256\_GCM\_SHA384 / and 48 more
+  - HTTP Strict Transport Security (on/off)
+  - TCP port
+  - HTTP Redirect (on/off)
+  - Login Messages (on/off)
+  - Session Timeout
+  - DNS Rebind Check (on/off)
+  - Alternate Hostnames
+  - HTTP Compression — Off / Low / Medium / High
+  - Access log (on/off)
+  - Server Log (on/off)
+  - Listen Interfaces — your networks
+  - HTTP\_REFERER enforcement (on/off)
+  - Secure Shell Server (on/off)
+  - Root Login (on/off)
+  - Authentication Method (on/off)
+  - SSH port
+  - Listen Interfaces — your networks
+  - Key exchange algorithms — diffie-hellman-group1-sha1 / diffie-hellman-group14-sha1 / diffie-hellman-group14-sha256 / diffie-hellman-group16-sha512 / diffie-hellman-group18-sha512 / diffie-hellman-group-exchange-sha1 / diffie-hellman-group-exchange-sha256 / ecdh-sha2-nistp256 / ecdh-sha2-nistp384 / ecdh-sha2-nistp521 / mlkem768nistp256-sha256 / curve25519-sha256 / and 4 more
+  - Ciphers — 3des-cbc / aes128-cbc / aes192-cbc / aes256-cbc / aes128-ctr / aes192-ctr / aes256-ctr / aes128-gcm@openssh.com / aes256-gcm@openssh.com / chacha20-poly1305@openssh.com
+  - MACs — hmac-sha1 / hmac-sha1-96 / hmac-sha2-256 / hmac-sha2-512 / hmac-md5 / hmac-md5-96 / umac-64@openssh.com / umac-128@openssh.com / hmac-sha1-etm@openssh.com / hmac-sha1-96-etm@openssh.com / hmac-sha2-256-etm@openssh.com / hmac-sha2-512-etm@openssh.com / and 4 more
+  - Host key algorithms — ssh-ed25519 / ssh-ed25519-cert-v01@openssh.com / sk-ssh-ed25519@openssh.com / sk-ssh-ed25519-cert-v01@openssh.com / ssh-mldsa44-ed25519 / ssh-mldsa44-ed25519-cert / ecdsa-sha2-nistp256 / ecdsa-sha2-nistp256-cert-v01@openssh.com / ecdsa-sha2-nistp384 / ecdsa-sha2-nistp384-cert-v01@openssh.com / ecdsa-sha2-nistp521 / ecdsa-sha2-nistp521-cert-v01@openssh.com / and 4 more
+  - Public key signature algorithms — ssh-ed25519 / ssh-ed25519-cert-v01@openssh.com / sk-ssh-ed25519@openssh.com / sk-ssh-ed25519-cert-v01@openssh.com / ssh-mldsa44-ed25519 / ssh-mldsa44-ed25519-cert / ecdsa-sha2-nistp256 / ecdsa-sha2-nistp256-cert-v01@openssh.com / ecdsa-sha2-nistp384 / ecdsa-sha2-nistp384-cert-v01@openssh.com / ecdsa-sha2-nistp521 / ecdsa-sha2-nistp521-cert-v01@openssh.com / and 10 more
+  - Rekey Limit — System defaults / 60 seconds / 10 minutes / 512MB, 60 seconds / 512MB, 10 minutes / 512MB, 1 hour / 1GB, 60 seconds / 1GB, 1 hour
+  - Console driver (on/off)
+  - Primary Console — VGA Console / Serial Console / EFI Console / Mute Console
+  - Secondary Console — None / VGA Console / Serial Console / EFI Console / Mute Console
+  - Serial Speed — 1500000 / 115200 / 57600 / 38400 / 19200 / 14400 / 9600
+  - USB-based serial (on/off)
+  - Console menu (on/off)
+  - Inactivity timeout
+  - Server — Local Database
+  - Sudo — Disallow / Ask password / No password
+  - User OTP seed — admins
+  - Deployment type — Production / Development
+  - Strict security (on/off)
+- **Settings \> General**
+  - Hostname
+  - Domain
+  - Time zone — Africa/Abidjan / Africa/Accra / Africa/Addis\_Ababa / Africa/Algiers / Africa/Asmara / Africa/Bamako / Africa/Bangui / Africa/Banjul / Africa/Bissau / Africa/Blantyre / Africa/Brazzaville / Africa/Bujumbura / and 441 more
+  - Language — English / Chinese (Simplified) / Chinese (Traditional) / Czech / French / German / Greek / Italian / Japanese / Korean / Norwegian / Persian / and 8 more
+  - Theme — opnsense / opnsense-auto / opnsense-dark
+  - Picture
+  - Prefer IPv4 over IPv6 (on/off)
+  - DNS servers — none
+  - DNS search domain
+  - DNS server options — your networks
+  - Gateway switching (on/off)
+- **Settings \> Miscellaneous**
+  - Hardware acceleration — Hifn 7751/7951/7811/7955/7956 Crypto Accelerator (hifn) / Crypto and RNG in VIA C3, C7 and Eden Processors (padlock) / Intel QuickAssist Technology (qat) / SafeNet Crypto Accelerator (safe)
+  - Hardware — None/ACPI / AMD K8, K10 and K11 CPU on-die thermal sensor (amdtemp) / Intel Core\* CPU on-die thermal sensor (coretemp)
+  - Use PowerD (on/off)
+  - On AC Power Mode — Hiadaptive / Adaptive / Minimum / Maximum
+  - On Battery Power Mode — Hiadaptive / Adaptive / Minimum / Maximum
+  - On Normal Power Mode — Hiadaptive / Adaptive / Minimum / Maximum
+  - Swap file (on/off)
+  - /var/log RAM disk (on/off)
+  - /var/log RAM usage
+  - /tmp RAM disk (on/off)
+  - /tmp RAM usage
+  - Startup/Shutdown Sound (on/off)
+- **Settings \> Tunables**
+  - List: Tunable, Type, Value, Default, Description
+  - **Form: Edit Tunable**
+    - Tunable
+    - Type
+    - Default
+    - Value
+    - Description
+- **Snapshots**
+  - List: UUID, Name, Active, Mountpoint, Size, Created
+  - **Form: Edit snapshot**
+    - UUID
+    - Name
+    - Note
+- **Trust \> Authorities**
+  - **Tab: Certificates**
+    - List: Method, Description, Key type, Digest Algorithm, Issuer, Lifetime (days), Country Code, State or Province, City, Organization, Organizational Unit, Email Address, Common Name, OCSP uri, Name, Usages, Valid from, Valid to
+  - **Form: Edit Certificate**
+    - Method
+    - Description
+    - Key type
+    - Digest Algorithm
+    - Issuer
+    - Lifetime (days)
+    - Country Code
+    - State or Province
+    - City
+    - Organization
+    - Organizational Unit
+    - Email Address
+    - Common Name
+    - OCSP uri
+    - Certificate data
+    - Private key data
+    - Serial for next certificate
+- **Trust \> Certificates**
+  - **Tab: Certificates**
+    - List: In use, Method, Description, Type, Private key location, Key type, Digest Algorithm, Issuer, Lifetime (days), Country Code, State or Province, City, Organization, Organizational Unit, Email Address, Common Name, OCSP uri, DNS domain names, IP addresses, URIs, Email addresses, Purpose, Name, Valid from, Valid to
+  - **Form: Edit Certificate**
+    - Method
+    - Description
+    - Type
+    - Private key location
+    - Key type
+    - Digest Algorithm
+    - Issuer
+    - Lifetime (days)
+    - Country Code
+    - State or Province
+    - City
+    - Organization
+    - Organizational Unit
+    - Email Address
+    - Common Name
+    - OCSP uri
+    - DNS domain names
+    - IP addresses
+    - URIs
+    - Email addresses
+    - Certificate data
+    - Private key data
+    - Certificate signing request
+- **Trust \> Revocation**
+  - **Tab: Index**
+    - List: CA Name, CRL Name
+  - **Tab: **
+    - Method
+    - CA reference
+    - Description
+    - CRL data
+    - Serial
+    - Lifetime (days)
+    - Unspecified
+    - Key Compromise
+    - CA Compromise
+    - Affiliation Changed
+    - Superseded
+    - Cessation of Operation
+    - Certificate Hold
+- **Trust \> Settings**
+  - Store intermediate (on/off)
+  - Store CRL's (on/off)
+  - Auto fetch CRL's (on/off)
+  - Enable legacy (on/off)
+  - Enable (on/off)
+  - CipherString
+  - Ciphersuites
+  - SignatureAlgorithms
+  - DHGroups / Curves
+  - MinProtocol
+  - MinProtocol (DTLS)
+
+### VPN
+
+- **IPsec \> Connections**
+  - **Tab: Connections**
+    - List: UUID, Enabled, Description, Local, Remote, Local Nets, Remote Nets
+  - **Tab: Pools**
+    - List: UUID, Enabled, Name
+  - **Form: Edit Local**
+    - Enabled (on/off)
+    - Connection
+    - Round
+    - Authentication
+    - ID
+    - EAP ID
+    - Certificates
+    - Public Keys
+    - Description
+  - **Form: Edit Remote**
+    - Enabled (on/off)
+    - Connection
+    - Round
+    - Authentication
+    - Id
+    - EAP Id
+    - Groups
+    - Certificates
+    - Certificate Authorities
+    - Public Keys
+    - Description
+  - **Form: Edit Child**
+    - Enabled (on/off)
+    - Connection
+    - Use sha256\_96 (on/off)
+    - Mode
+    - Policies (on/off)
+    - Start action
+    - Close action
+    - DPD action
+    - Reqid
+    - ESP proposals
+    - Local
+    - Remote
+    - Rekey time (s)
+    - Replay window
+    - Description
+  - **Form: Edit Pool**
+    - Enabled (on/off)
+    - Name
+    - Network
+    - DNS
+- **IPsec \> Key Pairs**
+  - List: Name, Key Type, Public Key, Private Key
+  - **Form: Edit key pair**
+    - Name
+    - Key Type
+    - Public Key
+    - Private Key
+- **IPsec \> Lease Status**
+  - List: Online, Address, Pool, User
+- **IPsec \> Mobile & Advanced Settings**
+  - **Tab: General**
+    - Prefer older IPsec SAs (on/off)
+    - Disable legacy auto-added VPN rules. (on/off)
+    - Passthrough networks
+    - Authentication (Xauth) (deprecated) — Local Database
+    - Enforce local group (Xauth) (deprecated) — admins / None
+  - **Tab: eap-radius**
+    - Servers
+    - Accounting (on/off)
+    - Group selection (class\_group) (on/off)
+  - **Tab: xauth-pam (deprecated)**
+    - Pam\_service
+    - Session (on/off)
+    - Trim\_email (on/off)
+  - **Tab: Charon**
+    - Maximum IKEv1 phase 2 exchanges (deprecated)
+    - Ignore acquire ts (on/off)
+    - Threads
+    - IKESA table size
+    - IKESA table segments
+    - Init limit half open
+    - Make Before Break (on/off)
+    - Install routes (on/off)
+    - Unity extensions (deprecated) (on/off)
+    - Reqid base
+    - Retry initiate interval
+    - Tries
+    - Timeout
+    - Base
+    - Jitter
+    - Limit
+  - **Tab: Syslog**
+    - Ike Name (on/off)
+    - Log Level (on/off)
+    - Applications other than daemons — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Low-level encoding/decoding (ASN.1, X.509 etc.) — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Configuration management and plugins — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - CHILD\_SA/IPsec SA — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Main daemon setup/cleanup/signal handling — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Packet encoding/decoding encryption/decryption operations — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Libipsec library messages — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - IKE\_SA/ISAKMP SA — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Integrity Measurement Collector — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Integrity Measurement Verifier — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Jobs queuing/processing and thread pool management — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - IPsec/Networking kernel interface — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Libstrongswan library messages — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - IKE\_SA manager, handling synchronization for IKE\_SA access — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - IKE network communication — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Platform Trust Service — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Libtls library messages — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+    - Trusted Network Connect — Very basic auditing logs, (e.g. SA up/SA down) / Generic control flow with errors (default) / More detailed debugging control flow / Including RAW data dumps in hex / Also include sensitive material in dumps, e.g. keys / Absolutely silent
+  - **Tab: Attr**
+    - Subnet
+    - DNS
+    - NBNS
+    - Split-include
+    - Default search
+    - Split DNS name
+    - Login banner
+    - Save password (on/off)
+    - PFS group — 1 (768 bits) / 2 (1024 bits) / 5 (1536 bits) / 14 (2048 bits) / 15 (3072 bits) / 16 (4096 bits) / 17 (6144 bits) / 18 (8192 bits) / 19 (NIST EC 256 bits) / 20 (NIST EC 384 bits) / 21 (NIST EC 521 bits) / 22 (1024(sub 160) bits) / and 7 more
+  - **Tab: swanctl.conf**
+- **IPsec \> Pre-Shared Keys**
+  - List: Local Identifier, Remote Identifier, Pre-Shared Key, Type, Description
+  - **Form: Edit pre-shared-key**
+    - Local Identifier
+    - Remote Identifier
+    - Pre-Shared Key
+    - Type
+    - Description
+- **IPsec \> Security Association Database**
+  - List: Source, Destination, Protocol, State, Replay, SPI, Enc. alg., Auth. alg., Created, Bytes, Ikeid, Reqid
+- **IPsec \> Security Policy Database**
+  - **Tab: Installed**
+    - List: Dir, Source, Destination, Upperspec, Type, Tunnel endpoints, Level, Ikeid, Reqid, Protocol, Mode
+  - **Tab: Manual**
+    - List: Enabled, Origin, Reqid, Connection child, Source network, Destination network, Description
+  - **Form: Edit Manual SPD**
+    - Enabled (on/off)
+    - Reqid
+    - Connection child
+    - Source network
+    - Destination network
+    - Description
+- **IPsec \> Status Overview**
+  - List: Status, Connection, Version, Local ID, Local IP, Remote ID, Remote IP, Time, Bytes in, Bytes out, Local Auth, Remote Auth, Local subnets, spi-in, spi-out, Remote subnets, State
+- **IPsec \> Virtual Tunnel Interfaces**
+  - List: Enabled, Origin, Reqid, Local address, Remote address, Tunnel local address, Tunnel remote address, Tunnel secondary local address, Tunnel secondary remote address, Skip firewall rules, Name
+  - **Form: Edit VirtualTunnelInterface**
+    - Enabled (on/off)
+    - Reqid
+    - Local address
+    - Remote address
+    - Tunnel local address
+    - Tunnel remote address
+    - Tunnel secondary local address
+    - Tunnel secondary remote address
+    - Skip firewall rules (on/off)
+    - Name
+- **OpenVPN \> Client Export**
+  - Remote Access Server
+  - Export type — Archive / File Only / Viscosity (visz)
+  - Hostname
+  - Port
+  - Use random local port (on/off)
+  - P12 Password/confirm
+  - Validate server subject (on/off)
+  - Windows Certificate System Store (on/off)
+  - Disable password save (on/off)
+  - Enable static challenge (OTP) (on/off)
+  - Custom config
+- **OpenVPN \> Client Specific Overrides**
+  - **Tab: Overwrites**
+    - List: Enabled, Servers, Description, Common name, Connection blocking, Push reset, IPv4 Tunnel Network, IPv6 Tunnel Network, Local Network, Remote Network, Route gateway, Redirect gateway, Register DNS, DNS Domain List, DNS Domain search list, DNS Servers, NTP Servers, WINS Servers
+  - **Form: Edit CSO**
+    - Enabled (on/off)
+    - Servers
+    - Description
+    - Common name
+    - Connection blocking (on/off)
+    - Push reset (on/off)
+    - IPv4 Tunnel Network
+    - IPv6 Tunnel Network
+    - Local Network
+    - Remote Network
+    - Route gateway
+    - Redirect gateway
+    - Register DNS (on/off)
+    - DNS Domain List
+    - DNS Domain search list
+    - DNS Servers
+    - NTP Servers
+    - WINS Servers
+- **OpenVPN \> Connection Status**
+  - **Tab: Sessions**
+    - List: Type, Description, Common Name, Username, Real Address, Virtual IPv4 Address, Virtual IPv6 Address, Connected Since, Bytes Sent, Bytes Received, Status
+  - **Tab: Routes**
+    - List: Type, Description, Common Name, Real Address, Target Network, Last referenced
+- **OpenVPN \> Instances**
+  - **Tab: Instances**
+    - List: Enabled, Description, Role, Type, Protocol, Port number, Bind address, Port share, Verbosity, Concurrent connections, Keep alive interval, Keep alive timeout, Server (IPv4), Server (IPv6), No Pool, Bridge gateway, Bridge DHCP pool, Topology, Remote, Depend on (CARP), Certificate, Verify Remote Certificate, Certificate Authority, Certificate Revocation List, Verify Client Certificate, Use OCSP (when available), Certificate Depth, TLS static key, Auth, Data Ciphers, Data Ciphers Fallback, Authentication, Enforce local group, Username as CN, Strict User/CN Matching, Username, Renegotiate time, Auth Token Lifetime, Auth Token Renewal, Auth Token secret, Require Client Provisioning, Local Network, Remote Network, Excluded routes, Options, Push Options, Push inactivity timeout, Redirect gateway, Route-metric (client), Register DNS, DNS Domain list, DNS Domain search list, DNS Servers, NTP Servers, TUN device MTU, Fragment size, MSS fix, Compression migrate, Persist address pool, HTTP Proxy, Verify X.509 name
+  - **Tab: Static Keys**
+    - List: Description, Mode
+  - **Form: Edit Instance**
+    - VPN ID
+    - Role
+    - Description
+    - Enabled (on/off)
+    - Protocol
+    - Port number
+    - Bind address
+    - Port share
+    - Type
+    - Verbosity
+    - Concurrent connections
+    - Keep alive interval
+    - Keep alive timeout
+    - Server (IPv4)
+    - Server (IPv6)
+    - No Pool (on/off)
+    - Bridge gateway
+    - Bridge DHCP pool
+    - Topology
+    - Remote
+    - Depend on (CARP)
+    - Certificate
+    - Verify Remote Certificate (on/off)
+    - Certificate Authority
+    - Certificate Revocation List
+    - Verify Client Certificate
+    - Use OCSP (when available) (on/off)
+    - Certificate Depth
+    - TLS static key
+    - Auth
+    - Data Ciphers
+    - Data Ciphers Fallback
+    - Authentication
+    - Enforce local group
+    - Username as CN (on/off)
+    - Strict User/CN Matching
+    - Username
+    - Password
+    - Renegotiate time
+    - Auth Token Lifetime
+    - Auth Token Renewal
+    - Auth Token secret
+    - Require Client Provisioning (on/off)
+    - Local Network
+    - Remote Network
+    - Excluded routes
+    - Options
+    - Push Options
+    - Push inactivity timeout
+    - Redirect gateway
+    - Route-metric (client)
+    - Register DNS (on/off)
+    - DNS Domain list
+    - DNS Domain search list
+    - DNS Servers
+    - NTP Servers
+    - TUN device MTU
+    - Fragment size
+    - MSS fix (on/off)
+    - Compression migrate (on/off)
+    - Persist address pool (on/off)
+    - HTTP Proxy
+    - Verify X.509 name
+  - **Form: Edit Static Key**
+    - Description
+    - Mode
+    - Static Key
+- **Tailscale \> Authentication** (plugin `os-tailscale`)
+  - Login Server
+  - Pre-authentication Key
+- **Tailscale \> Settings** (plugin `os-tailscale`)
+  - **Tab: Settings**
+    - Enabled (on/off)
+    - Login timeout
+    - Listen Port
+    - Accept DNS (on/off)
+    - Advertise Exit Node (on/off)
+    - Use Exit Node
+    - Accept Subnet Routes (on/off)
+    - Enable SSH (on/off)
+    - Disable SNAT (on/off)
+  - **Tab: Advertised Routes**
+    - List: Subnet, Description
+  - **Form: Edit Subnet**
+    - Subnet
+    - Description
+- **Tailscale \> Status** (plugin `os-tailscale`)
+  - **Tab: General**
+  - **Tab: Peers**
+  - **Tab: Net Check**
+- **WireGuard \> Instances**
+  - **Tab: Instances**
+    - List: Enabled, Name, Instance, Public key, Listen port, MTU, DNS servers, Tunnel address, Depend on (CARP), Peers, Disable routes, Gateway, Debug Log
+  - **Tab: Peers**
+    - List: Enabled, Name, Public key, Pre-shared key, Allowed IPs, Endpoint address, Endpoint port, Instances, Keepalive interval
+  - **Tab: Peer generator**
+    - Instance
+    - Endpoint
+    - Name
+    - Public key
+    - Store private key on this firewall (on/off)
+    - Private key
+    - Address
+    - Pre-shared key
+    - Allowed IPs
+    - Keepalive interval
+    - DNS Servers
+    - Config
+    - QR code
+  - **Form: Edit peer**
+    - Enabled (on/off)
+    - Name
+    - Public key
+    - Pre-shared key
+    - Allowed IPs
+    - Endpoint address
+    - Endpoint port
+    - Instances
+    - Keepalive interval
+    - Private key
+  - **Form: Edit instance**
+    - Enabled (on/off)
+    - Name
+    - Instance
+    - Public key
+    - Private key
+    - Listen port
+    - MTU
+    - DNS servers
+    - Tunnel address
+    - Depend on (CARP)
+    - Peers
+    - Disable routes (on/off)
+    - Gateway
+    - Debug Log (on/off)
+    - Endpoint
+    - DNS Servers
+    - Allowed IPs
+- **WireGuard \> Status**
+  - List: Status, Device, Type, Public key, Name, Port / Endpoint, Handshake, Handshake Age, Sent, Received
+

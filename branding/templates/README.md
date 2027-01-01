@@ -74,6 +74,7 @@ gh attestation verify {{PRODUCT_NAME}}-<ver>.qcow2 --repo {{GITHUB_REPO}}
 
 - Install guide for each platform: [docs/INSTALL.md](docs/INSTALL.md)
 - How to use every page: [user guide](docs/USER-GUIDE.md) ([PDF with pictures](docs/USER-GUIDE.pdf))
+- Every menu, page and field: [list of functions](docs/FEATURES.md)
 - Screen and keyboard of the firewall, step by step: [console guide](docs/CONSOLE.md)
 - [Hardening checklist](docs/HARDENING.md)
 

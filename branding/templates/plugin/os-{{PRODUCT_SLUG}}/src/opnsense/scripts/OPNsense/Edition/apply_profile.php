@@ -60,6 +60,13 @@ function finish(string $state, string $message)
     exit($state === 'done' ? 0 : 1);
 }
 
+/* This script runs for minutes. Read the settings again before every change, so that
+ * what somebody saved in the meantime is not lost. save() releases the lock. */
+function fresh()
+{
+    Config::getInstance()->unlock()->lock();
+}
+
 function save_model($model)
 {
     $model->serializeToConfig();
@@ -100,6 +107,7 @@ $backend = new Backend();
 try {
     /* --- 1. Suricata: enable rule sets ----------------------------------- */
     progress('Intrusion prevention: rule sets', 'running');
+    fresh();
     $ids = new \OPNsense\IDS\IDS();
     $wanted = array_values(array_unique($profile['ids_rulesets']));
     /* rule sets enabled by a previous profile but not by this one are switched off;
@@ -132,6 +140,7 @@ try {
     /* --- 2. Suricata: drop policy + daily updates (reload model so the
      *        new rule sets are valid relation targets) --------------------- */
     progress('Intrusion prevention: drop policy', 'running');
+    fresh();
     $ids = new \OPNsense\IDS\IDS();
     $uuids = [];
     foreach ($ids->files->file->iterateItems() as $uuid => $file) {
@@ -185,6 +194,7 @@ try {
 
     /* --- 4. DNS blocklists ------------------------------------------------ */
     progress('DNS filtering', 'running');
+    fresh();
     $unbound = new \OPNsense\Unbound\Unbound();
     $entry = null;
     foreach ($unbound->dnsbl->blocklist->iterateItems() as $b) {
@@ -224,6 +234,7 @@ try {
     /* --- 5. CrowdSec ------------------------------------------------------ */
     if (class_exists('\OPNsense\CrowdSec\General')) {
         progress('Community blocklists (CrowdSec)', 'running');
+        fresh();
         $cs = new \OPNsense\CrowdSec\General();
         $cs->agent_enabled = '1';
         $cs->lapi_enabled = '1';
@@ -243,6 +254,7 @@ try {
         'ids_rulesets' => $wanted,
     ]));
     /* also when the person left the setup guide while this was running */
+    fresh();
     $setup = new \OPNsense\Edition\Setup();
     $setup->protection = 'done';
     save_model($setup);

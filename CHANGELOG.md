@@ -9,6 +9,16 @@
 - **Reports and alerts by email:** a daily or weekly report with a PDF, and a message when the internet, a VPN tunnel, the
   disk or a protection has a problem, or when somebody logs in from a new address.
 - **Kinds of networks:** Work, Home, Guest, Smart devices and Gaming fill in the VLAN, address, DHCP and policies.
+- **Certificates:** upload files (.pfx, .p12, .pem, .crt, .key), use one for the firewall's own web page, replace one that
+  expires, or make a request for a signing company.
+- **More in the menu:** devices, test tools, dynamic routing, dynamic DNS, reverse proxy, mail gateway, login servers, guest
+  login, RADIUS server, traffic analysis, packet capture, system health, log settings, high availability, automation,
+  service monitor and SNMP.
+- **One layout on every page:** same header, menu, edges, sizes and button places; the menu becomes compact on tablets and
+  slides in on phones; tables keep their head in view and scroll inside their own box.
+- **Full list of functions:** [docs/FEATURES.md](docs/FEATURES.md), menu by menu, down to every field.
+- **Fixed:** lists in the memory, network statistics and routing diagnostics pages had no height.
+- **Fixed:** settings saved by somebody while a protection level was being switched on were lost.
 - **Safer updates:** on ZFS disks a copy of the whole system is kept before each OPNsense update, to go back to.
 - **Recovery mode** asks on the screen of a virtual machine. Before, the question was only on the serial console.
 

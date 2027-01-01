@@ -119,6 +119,7 @@ class SetupController extends ApiControllerBase
         if (!in_array($step, Setup::STEPS, true) || !in_array($state, ['done', 'skipped', 'open'], true)) {
             return ['result' => 'failed'];
         }
+        Config::getInstance()->lock();
         $this->mark($step, $state === 'open' ? '' : $state);
         return ['result' => 'saved', 'steps' => (new Setup())->progress()];
     }
@@ -128,6 +129,7 @@ class SetupController extends ApiControllerBase
     {
         if ($this->request->isPost() && isset(Config::getInstance()->object()->trigger_initial_wizard)) {
             $this->throwReadOnly();
+            Config::getInstance()->lock();
             unset(Config::getInstance()->object()->trigger_initial_wizard);
             Config::getInstance()->save();
         }
