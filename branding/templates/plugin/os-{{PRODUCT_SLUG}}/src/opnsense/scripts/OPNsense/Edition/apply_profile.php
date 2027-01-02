@@ -230,11 +230,7 @@ try {
     $entry->description = $label;
     save_model($unbound);
     $backend->configdRun('template reload OPNsense/Unbound/*');
-    $backend->configdRun('unbound dnsbl', false, 900);
-    if (!dnsbl_loaded()) {
-        sleep(15);
-        $backend->configdRun('unbound dnsbl', false, 900);
-    }
+    update_lists($backend, $online ? 3 : 1);
     $lists = dnsbl_loaded();
     progress('DNS filtering', $lists ? 'ok' : 'warning', !$lists ? 'The lists could not be downloaded yet. The firewall keeps trying by itself.' :
         count($codes) . ' blocklists active' . ($light ? ', in the small version because this firewall has less than 8 GB of memory' : '') .
@@ -267,9 +263,9 @@ try {
     $setup = new \OPNsense\Edition\Setup();
     $setup->protection = 'done';
     save_model($setup);
-    exec('/bin/sync'); /* a power cut right after the setup must not undo it */
+    exec('/usr/bin/fsync /conf/config.xml; /bin/sync'); /* a power cut right after the setup must not undo it */
+    $backend->configdRun('edition catchup', true); /* ends at once when nothing is missing */
     if ($rules === 0 || !$lists) {
-        $backend->configdRun('edition catchup', true);
         finish('done', $profile['name'] . ' is switched on, but the ' . ($rules === 0 ? 'attack rules' : 'block lists') .
             ' could not be downloaded yet. The firewall keeps trying by itself. Check the internet connection.');
     }

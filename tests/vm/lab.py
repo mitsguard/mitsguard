@@ -38,7 +38,7 @@ def until(f, seconds, step=3):
 def crashes(expected=[0]):
     """Starts that nobody asked for. Shows what the console said just before."""
     log = console_log()
-    starts = [m.start() for m in re.finditer(r"Invoking early script 'edition'", log)]
+    starts = [m.start() for m in re.finditer(r"(?m)^(?!.*<118>).*Invoking early script 'edition'", log)]
     found = len(starts) - 1 - expected[0]
     if found > 0:
         boot = log.rfind('---<<BOOT>>---', 0, starts[-1])

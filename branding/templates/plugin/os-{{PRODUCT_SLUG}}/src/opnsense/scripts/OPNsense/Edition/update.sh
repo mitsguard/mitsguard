@@ -164,6 +164,12 @@ install)
 	# lockf keeps a second start from running at the same time.
 	[ "$2" = locked ] || exec lockf -s -t 0 $LOCK "$0" install locked
 	install_update ;;
-progress) if [ -f $PROGRESS ]; then cat $PROGRESS; else echo '{"state":"idle","message":""}'; fi ;;
+progress)
+	# The page asks this after an update. Repair then what versions up to 1.2.0 left out.
+	if [ -f /usr/local/etc/edition/profile.json ] && [ ! -f /usr/local/etc/edition/protection-1 ] &&
+		grep -q '"state":"done"' $PROGRESS 2>/dev/null; then
+		daemon -f /usr/local/opnsense/scripts/OPNsense/Edition/protection.php catchup
+	fi
+	if [ -f $PROGRESS ]; then cat $PROGRESS; else echo '{"state":"idle","message":""}'; fi ;;
 *) echo "usage: $0 check|start|install|progress" >&2; exit 64 ;;
 esac

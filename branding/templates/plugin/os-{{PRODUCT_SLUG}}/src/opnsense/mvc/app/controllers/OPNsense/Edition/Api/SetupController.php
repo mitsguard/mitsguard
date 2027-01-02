@@ -49,6 +49,11 @@ class SetupController extends ApiControllerBase
         $setup->$step = $state;
         $setup->serializeToConfig();
         Config::getInstance()->save();
+        /* write it to the disk now: a power cut right after the setup must not undo it */
+        if ($file = @fopen('/conf/config.xml', 'r+')) {
+            fsync($file);
+            fclose($file);
+        }
     }
 
     /** An empty password field means: keep the saved one */

@@ -64,7 +64,7 @@ def protection(when):
     check(f'{when}: ads blocked', names['googleads.g.doubleclick.net'] == '0.0.0.0', names)
     check(f'{when}: normal sites work', names['github.com'] not in ('', '0.0.0.0') and until(lambda: http('https://github.com/') == 200 and http('https://www.wikipedia.org/') == 200, 60), names)
     say(when, 'memory:', root(MEMORY)[1].replace('\n', ' | '))
-    killed = number("dmesg | grep -c 'was killed'")
+    killed = number("dmesg | awk '/---<<BOOT>>---/{n=0} /was killed/{n++} END{print n+0}'")
     check(f'{when}: the firewall did not crash', not crashes(), 'it restarted by itself, see the log')
     check(f'{when}: no program stopped for lack of memory', killed <= killed_before, root("dmesg | grep 'was killed'")[1])
 
@@ -99,6 +99,15 @@ def cable():
     check('internet is back after plugging the cable in', bool(until(lambda: http('https://github.com/') == 200, 180)))
 
 
+def start_without_cable():
+    """the cable is not plugged in when the firewall starts, and comes later"""
+    monitor('set_link nwan off'); restart('restart without a cable'); time.sleep(150)
+    say('no cable:', root("ifconfig vtnet1 | egrep 'flags|options|status'; grep -ah 'edition protection' /var/log/system/latest.log | tail -4")[1])
+    monitor('set_link nwan on'); time.sleep(60)
+    check('survives plugging the cable in after the start', not crashes(), 'it restarted by itself, see the log')
+    check('internet is back', bool(until(lambda: http('https://github.com/') == 200, 240)))
+
+
 def reload_rules():
     """what the nightly update and the button do with a running Suricata"""
     for name, cmd in (('live reload', 'pkill -USR2 suricata'), ('restart of Suricata', 'configctl ids restart'), ('button Update rules now', 'configctl ids update')) * 2:
@@ -113,7 +122,7 @@ def restart(how):
     killed_before = 0
     expect_start()
     size = len(console_log())
-    if how == 'restart':
+    if how != 'power cut':
         c = Console(); c.run('sync', pw); c.type('/sbin/reboot\r'); c.s.close()
     else:
         monitor('system_reset')
@@ -225,7 +234,7 @@ if what == 'update':
     root(f'configctl edition apply {"-".join(levels)}', 1500)
     root('rm -f /usr/local/etc/suricata/opnsense.rules/*.rules /usr/local/etc/suricata/rules/*.rules; configctl ids restart', 200)
     check('before: no rules, as in 1.2.0', number(RULES) == 0)
-    killed_before = max(0, number("dmesg | grep -c 'was killed'"))
+    killed_before = max(0, number("dmesg | awk '/---<<BOOT>>---/{n=0} /was killed/{n++} END{print n+0}'"))
     if os.environ.get('SIGNED'):   # the real signed files, waiting in the repository
         root(f"sed -i '' 's|^URL=.*|URL={os.environ['SIGNED']}|' /usr/local/opnsense/scripts/OPNsense/Edition/update.sh")
     else:                          # signed with a key made for this test
@@ -246,7 +255,7 @@ elif what == 'offline':
     check('page shows that nothing is blocked', 'Nothing is blocked yet' in ips_page(b), '')
     lists = "grep -o '<type>hgz[^<]*' /conf/config.xml; ls -la /conf/backup | tail -4; grep -c . /conf/config.xml"
     say('block lists before:', root(lists)[1])
-    monitor('set_link nwan on'); time.sleep(45)
+    time.sleep(20); monitor('set_link nwan on'); time.sleep(45)
     say('block lists after:', root(lists)[1])
     check('survives plugging the cable in', not crashes(), 'it restarted by itself, see the log')
     n = until(lambda: (lambda x: x if x > 1000 else 0)(number(RULES)), 900, 15)
@@ -272,6 +281,7 @@ if what == 'new':
 restart('restart'); protection('after a restart')
 if what == 'new':
     cable(); protection('after unplugging the cable')
+    start_without_cable(); protection('after a start without a cable')
     restart('power cut'); protection('after a power cut')
     check('10 MB download', sh("curl -s -o /dev/null -m 60 -w '%{size_download}' 'https://speed.cloudflare.com/__down?bytes=10000000'", 70)[1] == '10000000')
 if overlay and what == 'new':

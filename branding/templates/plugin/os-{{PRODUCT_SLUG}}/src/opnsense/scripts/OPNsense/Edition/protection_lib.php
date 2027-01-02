@@ -116,6 +116,71 @@ function dnsbl_loaded(): bool
     return is_file(PROTECTION_DNSBL) && filesize(PROTECTION_DNSBL) > 0;
 }
 
+/**
+ * Renews the block lists. OPNsense keeps a list that broke off halfway and does not ask for it again for
+ * 20 hours, so such a list is thrown away and downloaded again. Returns false if a list is still not complete.
+ */
+function update_lists(Backend $backend, int $tries = 3): bool
+{
+    $log = '/var/log/resolver/latest.log';
+    for ($i = 1; $i <= $tries; $i++) {
+        clearstatcache();
+        $start = time();
+        $offset = (int)@filesize($log);
+        $backend->configdRun('unbound dnsbl', false, 900);
+        sleep(3); /* the log is written by another program */
+        $new = (string)@file_get_contents($log, false, null, $offset);
+        preg_match_all('~(?:error reading file|unable to download blocklist) from (https?://\S+)~', $new, $found);
+        $broken = array_unique($found[1]);
+        if (empty($broken) && dnsbl_loaded()) {
+            return true;
+        }
+        foreach ($broken as $uri) {
+            protection_log("block list not complete (try $i of $tries): $uri", LOG_WARNING);
+            $cache = '/tmp/bl_cache/' . md5($uri);
+            /* an older file is the last complete list: keep that one */
+            if (is_file($cache) && filectime($cache) >= $start) {
+                unlink($cache);
+            }
+        }
+        if ($i < $tries) {
+            sleep(20);
+        }
+    }
+    return false;
+}
+
+/**
+ * Virtual network cards of the type virtio: packets that were waiting while the cable was unplugged get mixed up
+ * with those of Suricata as soon as the cable is plugged in, and FreeBSD crashes. Throw them away in time.
+ */
+function settle_interfaces(int $seconds = 300)
+{
+    if (!ids_enabled()) {
+        return;
+    }
+    $config = Config::getInstance()->object();
+    $cards = [];
+    foreach (explode(',', (string)$config->OPNsense->IDS->general->interfaces) as $name) {
+        $card = $name !== '' ? (string)($config->interfaces->$name->if ?? '') : '';
+        if (preg_match('/^vtnet\d+$/', $card)) {
+            $cards[$card] = $card;
+        }
+    }
+    for ($end = time() + $seconds; !empty($cards) && time() < $end; sleep(2)) {
+        foreach ($cards as $card) {
+            $state = (string)shell_exec("/sbin/ifconfig $card 2>/dev/null");
+            if (strpos($state, 'status: no carrier') === false) {
+                unset($cards[$card]); /* connected: nothing is waiting */
+            } elseif (preg_match('/options=\S*NETMAP/', $state)) {
+                exec("/sbin/ifconfig $card down; /sbin/ifconfig $card up");
+                protection_log("$card has no cable: waiting packets removed");
+                unset($cards[$card]);
+            }
+        }
+    }
+}
+
 /** One job every night. The time is random, so that not all firewalls ask the servers at the same moment. */
 function daily_job(Backend $backend)
 {
@@ -188,6 +253,6 @@ function upgrade_old(Backend $backend)
     Config::getInstance()->save();
     $backend->configdRun('template reload OPNsense/Unbound/*');
     if (wait_online(300)) {
-        $backend->configdRun('unbound dnsbl', false, 900);
+        update_lists($backend);
     }
 }

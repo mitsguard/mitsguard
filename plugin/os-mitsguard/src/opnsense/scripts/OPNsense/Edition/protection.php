@@ -35,13 +35,14 @@ if (($argv[1] ?? '') === 'refresh') {
         protection_log("$count attack rules installed", $count > 0 ? LOG_NOTICE : LOG_ERR);
     }
     if (dnsbl_enabled()) {
-        $backend->configdRun('unbound dnsbl', false, 900);
-        protection_log('block lists updated');
+        $complete = update_lists($backend);
+        protection_log($complete ? 'block lists updated' : 'not all block lists could be updated', $complete ? LOG_NOTICE : LOG_ERR);
     }
     exit(0);
 }
 
 if (($argv[1] ?? '') === 'catchup') {
+    settle_interfaces();
     if (is_file(PROTECTION_STATE) && !is_file(PROTECTION_MARKER)) {
         upgrade_old($backend);
     }
@@ -61,7 +62,7 @@ if (($argv[1] ?? '') === 'catchup') {
             protection_log("$count attack rules installed, they were missing");
         }
         if ($lists) {
-            $backend->configdRun('unbound dnsbl', false, 900);
+            update_lists($backend);
         }
     }
     exit(1);
