@@ -8,7 +8,9 @@
  * Prints the security status of this firewall as JSON (runs as root via configd).
  */
 
-require_once('script/load_phalcon.php');
+require_once(__DIR__ . '/protection_lib.php');
+
+use OPNsense\Core\Backend;
 
 use OPNsense\Core\Config;
 
@@ -19,6 +21,11 @@ $brand = @parse_ini_string(preg_replace('/^\s*#.*$/m', '', (string)@file_get_con
 $core = json_decode((string)@file_get_contents('/usr/local/opnsense/version/core'), true) ?: [];
 $profiles = json_decode((string)@file_get_contents(__DIR__ . '/profiles.json'), true) ?: [];
 $applied = json_decode((string)@file_get_contents('/usr/local/etc/edition/profile.json'), true) ?: null;
+
+/* the first look after an update from 1.2.0 or older: repair what those versions left out */
+if (is_file(PROTECTION_STATE) && !is_file(PROTECTION_MARKER)) {
+    (new Backend())->configdRun('edition catchup', true);
+}
 
 $checks = [];
 function check(array &$checks, string $id, string $group, bool $ok, string $title, string $detail, string $link, int $weight = 1)
@@ -93,10 +100,12 @@ check(
 $ids = $cfg->OPNsense->IDS->general ?? null;
 $idsOn = $ids !== null && (string)$ids->enabled === '1';
 $ipsMode = $idsOn && in_array((string)$ids->mode, ['netmap', 'divert'], true);
+$ruleCount = $idsOn ? rule_count() : 0;
 check(
-    $checks, 'ips', 'protection', $ipsMode,
+    $checks, 'ips', 'protection', $ipsMode && $ruleCount > 0,
     'Intrusion prevention (Suricata)',
-    $ipsMode ? 'Suricata blocks attacks inline on: ' . (string)$ids->interfaces . '.'
+    $ipsMode ? ($ruleCount > 0 ? 'Suricata blocks attacks inline on: ' . (string)$ids->interfaces . ', with ' . number_format($ruleCount) . ' rules.'
+            : 'No attack rules are installed, so nothing is blocked. Check the internet connection, then press "Update rules now".')
         : ($idsOn ? 'Suricata only detects (IDS). Apply a profile or switch to IPS mode.' : 'Suricata is off. Apply a security profile below.'),
     '/ui/ids', 3
 );
@@ -121,10 +130,10 @@ if (isset($cfg->OPNsense->unboundplus->dnsbl->blocklist)) {
 }
 $unboundOn = (string)($cfg->OPNsense->unboundplus->general->enabled ?? '') === '1';
 check(
-    $checks, 'dnsbl', 'protection', $unboundOn && $dnsblOn,
+    $checks, 'dnsbl', 'protection', $unboundOn && $dnsblOn && dnsbl_loaded(),
     'DNS filtering',
-    ($unboundOn && $dnsblOn) ? 'Malicious and unwanted domains are blocked for every device.'
-        : 'No DNS blocklist is active. Apply a security profile below.',
+    ($unboundOn && $dnsblOn && dnsbl_loaded()) ? 'Malicious and unwanted domains are blocked for every device.'
+        : ($dnsblOn && $unboundOn ? 'The block lists are not downloaded yet. Check the internet connection.' : 'No DNS blocklist is active. Apply a security profile below.'),
     '/ui/unbound/dnsbl/index', 2
 );
 
@@ -242,4 +251,7 @@ echo json_encode([
     'items' => array_map(fn($i) => ['id' => $i['id'], 'name' => $i['name']], $items),
     'features' => $features,
     'applied' => $applied,
+    'rules' => $ruleCount,
+    'rules_time' => (int)@filemtime('/usr/local/etc/suricata/installed_rules.yaml'),
+    'light' => low_memory(),
 ], JSON_UNESCAPED_SLASHES) . PHP_EOL;

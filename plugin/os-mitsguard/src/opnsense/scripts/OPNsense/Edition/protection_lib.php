@@ -1,0 +1,193 @@
+<?php
+
+/*
+ * Copyright (C) 2026 Maaz IT Solutions
+ * All rights reserved. BSD 2-Clause licence, see /usr/local/share/edition/LICENSE.
+ *
+ * Functions shared by apply_profile.php, protection.php and status.php (they run as root).
+ */
+
+require_once('script/load_phalcon.php');
+
+use OPNsense\Core\Backend;
+use OPNsense\Core\Config;
+
+const PROTECTION_STATE = '/usr/local/etc/edition/profile.json';
+const PROTECTION_MARKER = '/usr/local/etc/edition/protection-1';
+const PROTECTION_RULES = '/usr/local/etc/suricata/opnsense.rules';
+const PROTECTION_DNSBL = '/var/unbound/data/dnsbl.json';
+/* block lists that need a lot of memory => the small version of the same list */
+const PROTECTION_LIGHT = ['hgz011' => 'hgz013', 'hgz002' => 'hgz001', 'hgz005' => 'hgz006', 'hgz019' => 'hgz021'];
+
+function protection_log(string $message, int $level = LOG_NOTICE)
+{
+    syslog($level, 'edition protection: ' . $message);
+}
+
+/** an "8 GB" machine reports a little less */
+function low_memory(): bool
+{
+    return (int)trim((string)shell_exec('/sbin/sysctl -n hw.physmem')) < 7 * 1024 ** 3;
+}
+
+function light_lists(array $codes): array
+{
+    return array_values(array_unique(array_map(fn($code) => PROTECTION_LIGHT[$code] ?? $code, $codes)));
+}
+
+/** number of active attack rules that are installed for Suricata */
+function rule_count(): int
+{
+    $count = 0;
+    foreach (glob(PROTECTION_RULES . '/*.rules') ?: [] as $file) {
+        $count += (int)shell_exec('/usr/bin/grep -cE "^(alert|drop|reject) " ' . escapeshellarg($file));
+    }
+    return $count;
+}
+
+function rule_state(): string
+{
+    return md5(implode('', array_map(fn($file) => $file . md5_file($file), glob(PROTECTION_RULES . '/*.rules') ?: [])));
+}
+
+/** true as soon as names are resolved and the server of the attack rules answers */
+function wait_online(int $seconds): bool
+{
+    $end = time() + $seconds;
+    do {
+        $socket = @fsockopen('rules.emergingthreats.net', 443, $errno, $error, 10);
+        if ($socket) {
+            fclose($socket);
+            return true;
+        }
+        sleep(5);
+    } while (time() < $end);
+    return false;
+}
+
+/** Downloads and installs the rules, without telling a running Suricata. Returns the number of rules. */
+function fetch_rules(int $tries = 3): int
+{
+    $lock = fopen('/tmp/edition-rules.lock', 'c');
+    flock($lock, LOCK_EX);
+    for ($i = 1; $i <= $tries; $i++) {
+        exec('/usr/local/opnsense/scripts/suricata/rule-updater.py && /usr/local/opnsense/scripts/suricata/installRules.py', $out, $code);
+        $count = rule_count();
+        if ($code === 0 && $count > 0) {
+            return $count;
+        }
+        protection_log("attack rules: try $i of $tries failed (exit code $code, $count rules)", LOG_WARNING);
+        if ($i < $tries) {
+            sleep(15);
+        }
+    }
+    return rule_count();
+}
+
+/** Loads the installed rules. Changing them live needs double the memory, so small machines restart instead. */
+function load_rules(Backend $backend)
+{
+    $running = strpos($backend->configdRun('ids status'), 'is running') !== false;
+    if ($running && !low_memory()) {
+        exec('/bin/pkill -USR2 suricata');
+    } else {
+        $backend->configdRun($running ? 'ids restart' : 'ids start', false, 300);
+    }
+}
+
+function ids_enabled(): bool
+{
+    return (string)(Config::getInstance()->object()->OPNsense->IDS->general->enabled ?? '') === '1';
+}
+
+function dnsbl_enabled(): bool
+{
+    foreach (Config::getInstance()->object()->OPNsense->unboundplus->dnsbl->blocklist ?? [] as $list) {
+        if ((string)$list->enabled === '1') {
+            return true;
+        }
+    }
+    return false;
+}
+
+function dnsbl_loaded(): bool
+{
+    clearstatcache();
+    return is_file(PROTECTION_DNSBL) && filesize(PROTECTION_DNSBL) > 0;
+}
+
+/** One job every night. The time is random, so that not all firewalls ask the servers at the same moment. */
+function daily_job(Backend $backend)
+{
+    Config::getInstance()->unlock()->lock();
+    $cron = new \OPNsense\Cron\Cron();
+    $job = null;
+    foreach ($cron->jobs->job->iterateItems() as $item) {
+        if ((string)$item->origin === 'EditionProtection') {
+            $job = $item;
+        }
+    }
+    if ($job === null) {
+        $job = $cron->jobs->job->Add();
+        $job->origin = 'EditionProtection';
+        $job->command = 'edition refresh';
+        $job->minutes = (string)random_int(0, 59);
+        $job->hours = (string)random_int(2, 5);
+        $job->weekdays = '*';
+        $job->description = 'MITSGuard: new attack rules and block lists, every night';
+    }
+    $job->enabled = '1';
+    $cron->serializeToConfig(false, true);
+    Config::getInstance()->save();
+    $backend->configdRun('cron restart');
+}
+
+/** Small machines get OPNsense's own 2 GB swap file, if there is no swap yet and the disk has room. */
+function add_swap()
+{
+    exec('/usr/sbin/swapinfo -k | /usr/bin/tail -n +2', $swap);
+    $type = trim((string)shell_exec('/bin/df -T /usr | /usr/bin/awk \'NR==2{print $2}\''));
+    if (!low_memory() || !empty($swap) || $type !== 'ufs' || disk_free_space('/usr') < 6 * 1024 ** 3) {
+        return;
+    }
+    $config = Config::getInstance();
+    $config->unlock()->lock();
+    $system = $config->object()->system;
+    if (!isset($system->use_swap_file)) {
+        $system->addChild('use_swap_file', '2048');
+    }
+    $config->save();
+    exec('/bin/sh /usr/local/etc/rc.boot.d/swapon >/dev/null 2>&1');
+    protection_log('swap file added, because this firewall has little memory');
+}
+
+/** Firewalls set up with version 1.2.0 or older: night job, and lists that fit the memory. Runs once. */
+function upgrade_old(Backend $backend)
+{
+    touch(PROTECTION_MARKER);
+    daily_job($backend);
+    if (!low_memory()) {
+        return;
+    }
+    add_swap();
+    Config::getInstance()->unlock()->lock();
+    $unbound = new \OPNsense\Unbound\Unbound();
+    $changed = false;
+    foreach ($unbound->dnsbl->blocklist->iterateItems() as $list) {
+        $old = array_filter(explode(',', (string)$list->type));
+        if ((string)$list->description === 'MITSGuard profile' && light_lists($old) != $old) {
+            $list->type = implode(',', light_lists($old));
+            $changed = true;
+        }
+    }
+    if (!$changed) {
+        Config::getInstance()->unlock();
+        return;
+    }
+    $unbound->serializeToConfig();
+    Config::getInstance()->save();
+    $backend->configdRun('template reload OPNsense/Unbound/*');
+    if (wait_online(300)) {
+        $backend->configdRun('unbound dnsbl', false, 900);
+    }
+}

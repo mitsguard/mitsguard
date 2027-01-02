@@ -25,8 +25,8 @@ same as the menu on the left of the firewall's web page.
 
 ## 1. Before you start
 
-You need a PC, server or virtual machine with **two network ports**, 4 GB of memory
-(8 GB is better) and a 32 GB disk. The first port is your own network (**LAN**), the
+You need a PC, server or virtual machine with **two network ports**, 8 GB of memory
+(4 GB works with smaller block lists) and a 32 GB disk. The first port is your own network (**LAN**), the
 second is the internet (**WAN**).
 
 ```
@@ -252,8 +252,16 @@ With several levels, everything from all of them is on. *Gaming* has lighter che
 its advantage is gone: for the fastest games choose only *Gaming*, or put consoles in their own network.
 You can change the levels at any time.
 
+Attack rules and block lists are **renewed every night**, at a time between 2 and 6 o'clock that each firewall chooses
+by itself. You see the job under *Advanced settings > System > Settings > Cron*.
+
+With **less than 8 GB of memory**, the firewall uses the small versions of the big block lists and adds a 2 GB swap file.
+More sites get through than with the full lists. After adding memory, choose the level again to get the full lists.
+
 ### Intrusion prevention
 Compares traffic with known attacks.
+- **Status**: how many attack rules are installed, and when they were renewed. *None* means that nothing is blocked:
+  check the internet connection and press *Update rules now*.
 - **Settings**: on or off, and *Block attacks*. With this off, attacks are only written down.
 - **Rule sets**: which kinds of attack. After changing them, press *Apply changes*.
 - **Events**: what was found.

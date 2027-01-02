@@ -29,8 +29,8 @@ The firewall never checks for {{PRODUCT_NAME}} updates by itself.
 
 | Feature | Service |
 |---|---|
-| Suricata rule downloads (security profiles) | Rule set publishers, e.g. Proofpoint Emerging Threats Open, abuse.ch |
-| DNS blocklists | The list publishers you choose |
+| Suricata rule downloads (security profiles), every night | Rule set publishers, e.g. Proofpoint Emerging Threats Open, abuse.ch |
+| DNS blocklists, every night | The list publishers you choose |
 | ClamAV antivirus | ClamAV signature mirrors (Cisco Talos) |
 | Let's Encrypt certificates | Let's Encrypt (ISRG) |
 | Tailscale | Tailscale Inc. coordination servers |

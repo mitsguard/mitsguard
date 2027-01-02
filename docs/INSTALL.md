@@ -6,7 +6,7 @@
 | | Minimum | Recommended (IPS + web proxy + many users) |
 |---|---|---|
 | CPU | 64-bit x86 (amd64), 2 cores | 4+ cores with AES-NI |
-| RAM | 4 GB | 8 GB or more |
+| RAM | 4 GB (with smaller block lists) | 8 GB or more |
 | Disk | 32 GB | 64 GB+ SSD |
 | Network | 2 adapters (LAN + WAN) | Intel NICs on bare metal; virtio / VMXNET3 in VMs |
 
@@ -32,7 +32,7 @@ Import the disk and boot. On the **first boot** of a VM image:
 ### Proxmox VE (`.qcow2`)
 
 ```sh
-qm create 900 --name mitsguard --memory 4096 --cores 2 --cpu host \
+qm create 900 --name mitsguard --memory 8192 --cores 2 --cpu host \
   --scsihw virtio-scsi-pci --agent enabled=1 \
   --net0 virtio,bridge=vmbr1 --net1 virtio,bridge=vmbr0     # net0 = LAN, net1 = WAN
 qm importdisk 900 MITSGuard-<ver>.qcow2 local-lvm
@@ -44,7 +44,7 @@ qm start 900
 
 ```sh
 sudo cp MITSGuard-<ver>.qcow2 /var/lib/libvirt/images/mitsguard.qcow2
-sudo virt-install --name mitsguard --memory 4096 --vcpus 2 --import \
+sudo virt-install --name mitsguard --memory 8192 --vcpus 2 --import \
   --disk path=/var/lib/libvirt/images/mitsguard.qcow2,bus=virtio \
   --network bridge=br-lan,model=virtio --network bridge=br-wan,model=virtio \
   --os-variant freebsd14.0 --graphics vnc --noautoconsole
@@ -64,7 +64,7 @@ sudo virt-install --name mitsguard --memory 4096 --vcpus 2 --import \
 ### Microsoft Hyper-V (`.vhdx.xz`)
 
 1. Unpack to get `MITSGuard-<ver>.vhdx`.
-2. New VM: **Generation 1**, 4096 MB static memory, use the VHDX as the existing disk.
+2. New VM: **Generation 1**, 8192 MB static memory, use the VHDX as the existing disk.
 3. Add a second **Network Adapter** (not legacy). Adapter 1 to an internal/private
    switch (LAN), adapter 2 to an external switch (WAN).
 
@@ -77,7 +77,7 @@ install from the ISO.
 ### Nutanix AHV (`.qcow2`)
 
 Prism: **Settings > Image Configuration > Upload Image** (type Disk), then create a VM
-with 2 vCPU, 4 GB RAM, a disk **cloned from the image** and two NICs (first = LAN).
+with 2 vCPU, 8 GB RAM, a disk **cloned from the image** and two NICs (first = LAN).
 
 ## ISO install (any hypervisor or server)
 

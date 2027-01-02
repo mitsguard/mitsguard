@@ -8,13 +8,13 @@
  * Applies a security profile (runs as root via configd: "edition apply <profile>").
  * Several profiles are joined with a dash ("home-gaming"): everything in any of them is on.
  *   - Suricata IPS (netmap) on WAN with the profile's ET Open rule sets, matching
- *     alerts turned into drops by one policy, daily rule updates.
+ *     alerts turned into drops by one policy. Rules and block lists are renewed every night.
  *   - Unbound DNS blocklist entry with the profile's lists.
  *   - CrowdSec agent and firewall bouncer on.
  * Progress is written to /tmp/edition-progress.json for the overview page.
  */
 
-require_once('script/load_phalcon.php');
+require_once(__DIR__ . '/protection_lib.php');
 
 use OPNsense\Core\Backend;
 use OPNsense\Core\Config;
@@ -95,6 +95,10 @@ $profile['ids_rulesets'] = array_values(array_unique($profile['ids_rulesets']));
 /* the ad lists contain each other: keep the strongest one, which saves memory */
 $ads = array_values(array_intersect(['hgz005', 'hgz002', 'hgz001'], $profile['dnsbl']));
 $profile['dnsbl'] = array_values(array_diff(array_unique($profile['dnsbl']), array_slice($ads, 1)));
+$light = low_memory();
+if ($light) {
+    $profile['dnsbl'] = light_lists($profile['dnsbl']);
+}
 $progress['profile'] = $name;
 
 $lock = fopen(LOCK, 'c');
@@ -137,7 +141,7 @@ try {
     save_model($ids);
     progress('Intrusion prevention: rule sets', 'ok', count($wanted) . ' ET Open rule sets enabled');
 
-    /* --- 2. Suricata: drop policy + daily updates (reload model so the
+    /* --- 2. Suricata: drop policy + nightly updates (reload model so the
      *        new rule sets are valid relation targets) --------------------- */
     progress('Intrusion prevention: drop policy', 'running');
     fresh();
@@ -164,16 +168,12 @@ try {
     $policy->new_action = 'drop';
     $policy->description = $label;
 
-    if ($ids->general->UpdateCron->isEmpty()) {
-        $cron = new \OPNsense\Cron\Cron();
-        $ids->general->UpdateCron = $cron->newDailyJob('IDS', 'ids update', 'ids rule updates', '*', '0');
-        if (count($cron->performValidation()) == 0) {
-            $cron->serializeToConfig();
-        }
-    }
     $ids->serializeToConfig(false, true);
     Config::getInstance()->save();
-    progress('Intrusion prevention: drop policy', 'ok', 'Matching alerts are dropped; rules update daily');
+    daily_job($backend);
+    touch(PROTECTION_MARKER);
+    add_swap();
+    progress('Intrusion prevention: drop policy', 'ok', 'Matching alerts are dropped; rules and lists are renewed every night');
 
     /* --- 3. Suricata: download rules and (re)start ------------------------ */
     progress('Intrusion prevention: download and start', 'running', 'Downloading rules, this can take a few minutes');
@@ -181,15 +181,18 @@ try {
     if ($r !== 'OK') {
         throw new \Exception('IDS template error: ' . $r);
     }
-    $backend->configdRun('ids update', false, 1200);
+    /* the network may have been restarted a moment ago: wait until the internet is there */
+    $online = wait_online(150);
+    $rules = $online ? fetch_rules() : rule_count();
     $status = trim($backend->configdRun('ids status'));
     $backend->configdRun(strpos($status, 'is running') !== false ? 'ids restart' : 'ids start', false, 300);
     $status = trim($backend->configdRun('ids status'));
     progress(
         'Intrusion prevention: download and start',
-        strpos($status, 'is running') !== false ? 'ok' : 'warning',
-        strpos($status, 'is running') !== false ? 'Suricata is running in IPS mode on WAN'
-            : 'Suricata did not start yet. Check that WAN is connected, then open Services > Intrusion Detection.'
+        strpos($status, 'is running') !== false && $rules > 0 ? 'ok' : 'warning',
+        $rules === 0 ? 'The attack rules could not be downloaded yet. The firewall keeps trying by itself.' :
+            (strpos($status, 'is running') !== false ? 'Suricata is running in IPS mode on WAN with ' . number_format($rules) . ' rules'
+            : 'Suricata did not start yet. Check that WAN is connected, then open Services > Intrusion Detection.')
     );
 
     /* --- 4. DNS blocklists ------------------------------------------------ */
@@ -228,7 +231,13 @@ try {
     save_model($unbound);
     $backend->configdRun('template reload OPNsense/Unbound/*');
     $backend->configdRun('unbound dnsbl', false, 900);
-    progress('DNS filtering', 'ok', count($codes) . ' blocklists active' .
+    if (!dnsbl_loaded()) {
+        sleep(15);
+        $backend->configdRun('unbound dnsbl', false, 900);
+    }
+    $lists = dnsbl_loaded();
+    progress('DNS filtering', $lists ? 'ok' : 'warning', !$lists ? 'The lists could not be downloaded yet. The firewall keeps trying by itself.' :
+        count($codes) . ' blocklists active' . ($light ? ', in the small version because this firewall has less than 8 GB of memory' : '') .
         (empty($skipped) ? '' : ' (not available in this version: ' . implode(', ', $skipped) . ')'));
 
     /* --- 5. CrowdSec ------------------------------------------------------ */
@@ -258,6 +267,11 @@ try {
     $setup = new \OPNsense\Edition\Setup();
     $setup->protection = 'done';
     save_model($setup);
+    if ($rules === 0 || !$lists) {
+        $backend->configdRun('edition catchup', true);
+        finish('done', $profile['name'] . ' is switched on, but the ' . ($rules === 0 ? 'attack rules' : 'block lists') .
+            ' could not be downloaded yet. The firewall keeps trying by itself. Check the internet connection.');
+    }
     finish('done', $profile['name'] . ' profile applied.');
 } catch (\Throwable $e) {
     syslog(LOG_ERR, 'edition apply_profile: ' . $e->getMessage());

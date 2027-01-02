@@ -1,5 +1,18 @@
 # What is new
 
+## 1.2.1
+
+Only repairs, no new functions.
+
+- **Fixed: no attack rules after the setup guide.** The firewall now waits for the internet connection and tries again.
+  If rules are still missing, it says so in red on the dashboard and under *Intrusion prevention*, and keeps trying by itself.
+- **Fixed: no automatic updates.** Attack rules and block lists are now renewed every night.
+- **Less memory:** with less than 8 GB, the firewall uses smaller block lists and adds a swap file, so that DNS keeps working.
+  We now recommend 8 GB.
+- Firewalls with an older version are repaired by this update too, at the next login or restart.
+- Before a release, the finished image is now started on GitHub and tested: setup guide, blocking, a real attack
+  pattern, updates, restart and a power cut.
+
 ## 1.2.0
 
 - **Several protection levels at once:** choose for example Home and School together. The page lists everything that is

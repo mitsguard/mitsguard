@@ -8,6 +8,9 @@
 # The network is up now: refresh the text above the console login prompt.
 /usr/local/etc/rc.syshook.d/early/05-edition screen
 
+# Download attack rules and block lists that are missing, in the background.
+/usr/local/sbin/configctl -d edition catchup >/dev/null 2>&1
+
 MARKER=/usr/local/etc/edition/guest-tools-done
 [ -f "$MARKER" ] && exit 0
 

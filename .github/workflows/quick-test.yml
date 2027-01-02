@@ -1,0 +1,76 @@
+# Quick test of a change, without building images: copies our own files onto the
+# published 1.2.0 image and uses that firewall like a new owner would.
+
+name: Quick test
+
+on:
+  push:
+    branches: [next]
+    paths: ["plugin/**", "theme/**", "tests/**", "build/make-update.sh", ".github/workflows/quick-test.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quick-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE: "1.2.0"
+  BASE_SHA256: "b6d11757acad43f8001df0163b9a7c0ea67214a63a4359882ed63da98f204cd8"
+
+jobs:
+  vm:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "8 GB, Home + School", memory: 8192, run: "new", levels: "home-school", overlay: "1" }
+          - { name: "4 GB, Home + School", memory: 4096, run: "new", levels: "home-school", overlay: "1" }
+          - { name: "no internet during setup", memory: 8192, run: "offline", levels: "home-office", overlay: "1" }
+          - { name: "update from 1.2.0", memory: 8192, run: "update", levels: "home-school", overlay: "0" }
+          - { name: "update from 1.2.0, 4 GB", memory: 4096, run: "update", levels: "home-school", overlay: "0" }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Tools and image
+        run: |
+          bash tests/vm/prepare.sh
+          curl -sSfL --retry 3 -o /tmp/base.qcow2 "https://github.com/$GITHUB_REPOSITORY/releases/download/v$BASE/MITSGuard-$BASE.qcow2"
+          echo "$BASE_SHA256  /tmp/base.qcow2" | sha256sum -c
+
+      - name: Pack our files, signed with a key made for this test
+        run: |
+          mkdir -p /tmp/vm/www/updates
+          openssl genrsa -out /tmp/test.pem 2048
+          openssl pkey -in /tmp/test.pem -pubout -out /tmp/vm/www/updates/test.pub
+          UPDATE_PUB=/tmp/vm/www/updates/test.pub bash build/make-update.sh /tmp/test.pem "Test" /tmp/vm/www/updates
+          cp /tmp/vm/www/updates/mitsguard-*.tar.gz /tmp/vm/www/files.tar.gz
+          . build/config.env; echo "VERSION=$MG_VERSION" >> "$GITHUB_ENV"
+
+      - name: Use the firewall
+        env:
+          OVERLAY: ${{ matrix.overlay }}
+          TITLE: ${{ matrix.name }}
+        run: |
+          sudo bash tests/vm/start.sh /tmp/base.qcow2 ${{ matrix.memory }}
+          sudo --preserve-env=OVERLAY,TITLE ip netns exec lan python3 -u tests/vm/scenario.py ${{ matrix.run }} "$VERSION" ${{ matrix.levels }}
+
+      - name: Keep pictures and console
+        if: always()
+        run: |
+          mkdir -p /tmp/keep; sudo cp -r /tmp/vm/shots /tmp/keep/ 2>/dev/null || true
+          # the first password of this throw-away machine is in here; it is gone when the job ends
+          sudo tail -c 300000 /tmp/vm/console.log > /tmp/keep/console.log || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: log ${{ strategy.job-index }}
+          path: /tmp/keep
+          retention-days: 7

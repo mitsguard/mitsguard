@@ -52,6 +52,8 @@ plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/firstlogin.sh
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/items.json
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/profiles.json
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/progress.sh
+plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/protection.php
+plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/protection_lib.php
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/report.py
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/ruletest.py
 plugin/os-mitsguard/src/opnsense/scripts/OPNsense/Edition/status.php
