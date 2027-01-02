@@ -103,7 +103,7 @@ def cable():
 def start_without_cable():
     """the cable is not plugged in when the firewall starts, and comes later"""
     monitor('set_link nwan off'); restart('restart without a cable'); time.sleep(150)
-    if os.environ.get('NIC', 'virtio-net-pci') == 'virtio-net-pci':
+    if (os.environ.get('NIC') or 'virtio-net-pci') == 'virtio-net-pci':
         out = root("grep -ah 'edition protection: vtnet' /var/log/system/latest.log | tail -2; ifconfig vtnet1 | egrep 'options|status'; date -u")[1]
         check('no cable: the waiting packets are removed', 'waiting packets removed' in out, out)
     monitor('set_link nwan on'); time.sleep(60)

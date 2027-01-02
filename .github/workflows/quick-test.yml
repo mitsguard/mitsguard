@@ -63,7 +63,7 @@ jobs:
           NIC: ${{ matrix.nic || 'virtio-net-pci' }}
         run: |
           sudo --preserve-env=NIC bash tests/vm/start.sh /tmp/base.qcow2 ${{ matrix.memory }}
-          sudo --preserve-env=OVERLAY,TITLE ip netns exec lan python3 -u tests/vm/scenario.py ${{ matrix.run }} "$VERSION" ${{ matrix.levels }}
+          sudo --preserve-env=OVERLAY,TITLE,NIC ip netns exec lan python3 -u tests/vm/scenario.py ${{ matrix.run }} "$VERSION" ${{ matrix.levels }}
 
       - name: Keep pictures and console
         if: always()
