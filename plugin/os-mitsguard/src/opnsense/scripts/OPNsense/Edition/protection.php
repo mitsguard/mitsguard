@@ -47,10 +47,12 @@ if (($argv[1] ?? '') === 'catchup') {
         upgrade_old($backend);
     }
     /* keep trying for two hours; after that the night job and the next start try again */
-    for ($end = time() + 7200; time() < $end; sleep(60)) {
+    $pause = 60;
+    for ($end = time() + 7200; time() < $end; sleep($pause)) {
         Config::getInstance()->forceReload();
         $rules = ids_enabled() && rule_count() === 0;
-        $lists = dnsbl_enabled() && !dnsbl_loaded();
+        $lists = dnsbl_enabled() && (!dnsbl_loaded() || is_file(PROTECTION_LISTS));
+        $pause = $rules || !dnsbl_loaded() ? 60 : 900; /* only a part of a list is missing: no hurry */
         if (!$rules && !$lists) {
             exit(0);
         }

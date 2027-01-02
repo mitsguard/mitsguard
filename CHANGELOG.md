@@ -9,7 +9,8 @@ Only repairs, no new functions.
 - **Fixed: no automatic updates.** Attack rules and block lists are now renewed every night.
 - **Less memory:** with less than 8 GB, the firewall uses smaller block lists and adds a swap file, so that DNS keeps working.
   We now recommend 8 GB.
-- **Fixed: a block list could be missing for a day** when its download broke off. It is now downloaded again.
+- **Fixed: a block list could be missing for a day** when its download broke off. The firewall now
+  counts the names and downloads such a list again.
 - **Fixed: crash on virtual machines with a virtio network card** when the internet cable was unplugged while the
   firewall started and was plugged in later.
 - Firewalls with an older version are repaired by this update too, right after the installation.

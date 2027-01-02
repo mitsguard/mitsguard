@@ -15,6 +15,7 @@ use OPNsense\Core\Config;
 const PROTECTION_STATE = '/usr/local/etc/edition/profile.json';
 const PROTECTION_MARKER = '/usr/local/etc/edition/protection-1';
 const PROTECTION_RULES = '/usr/local/etc/suricata/opnsense.rules';
+const PROTECTION_LISTS = '/usr/local/etc/edition/lists-incomplete';
 const PROTECTION_DNSBL = '/var/unbound/data/dnsbl.json';
 /* block lists that need a lot of memory => the small version of the same list */
 const PROTECTION_LIGHT = ['hgz011' => 'hgz013', 'hgz002' => 'hgz001', 'hgz005' => 'hgz006', 'hgz019' => 'hgz021'];
@@ -116,9 +117,28 @@ function dnsbl_loaded(): bool
     return is_file(PROTECTION_DNSBL) && filesize(PROTECTION_DNSBL) > 0;
 }
 
+/** Most lists say at the top how many names they have. Returns the lists of which a part is missing. */
+function short_lists(): array
+{
+    $short = [];
+    preg_match_all('~^blocklists\.\S+?=(https?://\S+)~m', (string)@file_get_contents('/usr/local/etc/unbound/unbound-blocklists.conf'), $found);
+    foreach (array_unique($found[1]) as $uri) {
+        $cache = '/tmp/bl_cache/' . md5($uri);
+        $head = is_file($cache) ? (string)file_get_contents($cache, false, null, 0, 8192) : '';
+        if (preg_match('/^# (?:Number of entries|Entries): (\d+)/mi', $head, $total)) {
+            $names = (int)shell_exec('/usr/bin/grep -cE "^[^#[:space:]]" ' . escapeshellarg($cache));
+            if ($names < 0.98 * (int)$total[1]) {
+                $short[] = $uri;
+            }
+        }
+    }
+    return $short;
+}
+
 /**
- * Renews the block lists. OPNsense keeps a list that broke off halfway and does not ask for it again for
- * 20 hours, so such a list is thrown away and downloaded again. Returns false if a list is still not complete.
+ * Renews the block lists. OPNsense keeps a list that broke off halfway, sometimes without an error, and does not
+ * ask for it again for 20 hours. Such a list is thrown away and downloaded again. Returns false if a list is
+ * still not complete; "catchup" then tries again later.
  */
 function update_lists(Backend $backend, int $tries = 3): bool
 {
@@ -131,15 +151,17 @@ function update_lists(Backend $backend, int $tries = 3): bool
         sleep(3); /* the log is written by another program */
         $new = (string)@file_get_contents($log, false, null, $offset);
         preg_match_all('~(?:error reading file|unable to download blocklist) from (https?://\S+)~', $new, $found);
-        $broken = array_unique($found[1]);
+        $short = short_lists();
+        $broken = array_unique(array_merge($found[1], $short));
         if (empty($broken) && dnsbl_loaded()) {
+            @unlink(PROTECTION_LISTS);
             return true;
         }
         foreach ($broken as $uri) {
             protection_log("block list not complete (try $i of $tries): $uri", LOG_WARNING);
             $cache = '/tmp/bl_cache/' . md5($uri);
-            /* an older file is the last complete list: keep that one */
-            if (is_file($cache) && filectime($cache) >= $start) {
+            /* an older, complete file is better than nothing: keep that one */
+            if (is_file($cache) && $i < $tries && (in_array($uri, $short, true) || filectime($cache) >= $start)) {
                 unlink($cache);
             }
         }
@@ -147,6 +169,7 @@ function update_lists(Backend $backend, int $tries = 3): bool
             sleep(20);
         }
     }
+    touch(PROTECTION_LISTS);
     return false;
 }
 

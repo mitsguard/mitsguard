@@ -35,6 +35,10 @@ def until(f, seconds, step=3):
         time.sleep(step)
 
 
+def starts():
+    return len(re.findall(r"(?m)^(?!.*<118>).*Invoking early script 'edition'", console_log()))
+
+
 def crashes(expected=[0]):
     """Starts that nobody asked for. Shows what the console said just before."""
     log = console_log()

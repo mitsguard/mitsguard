@@ -58,6 +58,7 @@ def protection(when):
     check(f'{when}: an attack pattern is blocked, a normal page passes', bool(ok),
           f"normal {http('http://10.0.2.2:8080/normal.txt')}, attack {http('http://10.0.2.2:8080/attack.txt', 8)}, {root(LOADED)[1]}")
     until(lambda: dns('bet365.com') == '0.0.0.0', 300, 5)
+    say(when, 'lists:', root("cat /var/log/resolver/latest.log | grep -aoE '(blocklist: http.*|error reading.*|unable to down.*)' | tail -14; ls /usr/local/etc/edition")[1])
     names = {n: dns(n, 4) for n in ('bet365.com', 'pornhub.com', 'googleads.g.doubleclick.net', 'github.com', 'wikipedia.org')}
     if 'school' in levels or 'office' in levels:
         check(f'{when}: gambling and adult sites blocked', names['bet365.com'] == names['pornhub.com'] == '0.0.0.0', names)
@@ -102,7 +103,9 @@ def cable():
 def start_without_cable():
     """the cable is not plugged in when the firewall starts, and comes later"""
     monitor('set_link nwan off'); restart('restart without a cable'); time.sleep(150)
-    say('no cable:', root("ifconfig vtnet1 | egrep 'flags|options|status'; grep -ah 'edition protection' /var/log/system/latest.log | tail -4")[1])
+    if os.environ.get('NIC', 'virtio-net-pci') == 'virtio-net-pci':
+        out = root("grep -ah 'edition protection: vtnet' /var/log/system/latest.log | tail -2; ifconfig vtnet1 | egrep 'options|status'; date -u")[1]
+        check('no cable: the waiting packets are removed', 'waiting packets removed' in out, out)
     monitor('set_link nwan on'); time.sleep(60)
     check('survives plugging the cable in after the start', not crashes(), 'it restarted by itself, see the log')
     check('internet is back', bool(until(lambda: http('https://github.com/') == 200, 240)))
@@ -129,6 +132,7 @@ def restart(how):
     time.sleep(20)
     up = until(lambda: re.search(r'login:', console_log()[size:][-3000:]), 420, 5)
     check(f'starts again after a {how}', bool(up) and bool(booted()), console_log()[-400:])
+    check('the crash detector sees this start', starts() == crashes.__defaults__[0][0] + 1, (starts(), crashes.__defaults__[0][0]))
 
 
 def guide(b, internet=True):
