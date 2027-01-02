@@ -1,0 +1,127 @@
+# Builds every MITSGuard image and tests the finished files in virtual machines.
+# Nothing is published here: publish.yml does that, for a build that passed its
+# tests every night until its release date (release/candidate.env).
+#
+# SECURITY: every action below is pinned to a full commit SHA; keep it that way
+# (uses: owner/action@<40-char-sha> # v1.2.3). Dependabot
+# (.github/dependabot.yml) keeps the pins up to date.
+
+name: Build and test
+
+on:
+  push:
+    branches: ["build"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      id-token: write        # sign provenance (Sigstore, keyless)
+      attestations: write    # store provenance on GitHub
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      # FreeBSD release must match the FreeBSD base of the OPNsense version in
+      # build/config.env (OPNsense 26.7 = FreeBSD 15.1).
+      - name: Remaster images (FreeBSD VM)
+        uses: vmactions/freebsd-vm@6039daf7922cbb2e6f15e364505b13e777a06c45 # v1.6.2
+        with:
+          release: "15.1"
+          usesh: true
+          copyback: true
+          mem: 8192
+          run: |
+            sh build/remaster.sh
+            # GPL/LGPL/AGPL: complete corresponding source of every shipped package
+            sh build/collect-sources.sh out/packages.tsv
+
+      - name: Convert to hypervisor formats
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-utils xz-utils
+          bash build/convert.sh
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: "dist/*"
+
+      # in parts, so that each test only downloads what it needs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-qcow2
+          path: |
+            dist/*.qcow2
+          retention-days: 21
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-vmware
+          path: |
+            dist/*.ova
+            dist/*.vmdk
+          retention-days: 21
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-hyperv
+          path: |
+            dist/*.vhd.xz
+            dist/*.vhdx.xz
+          retention-days: 21
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-iso
+          path: |
+            dist/*.iso.xz
+          retention-days: 21
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-usb
+          path: |
+            dist/*-usb.img.xz
+            dist/*-serial.img.xz
+          retention-days: 21
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-other
+          path: |
+            dist/*.txt
+            dist/*-sources.tar.*
+            dist/packages.tsv
+            dist/SHA256SUMS
+          retention-days: 21
+          compression-level: 0
+          if-no-files-found: error
+
+  test:
+    needs: build
+    uses: ./.github/workflows/test-images.yml
+    permissions:
+      contents: read
+      actions: read

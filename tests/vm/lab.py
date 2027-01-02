@@ -35,7 +35,21 @@ def until(f, seconds, step=3):
         time.sleep(step)
 
 
+def crashes(expected=[0]):
+    """Starts that nobody asked for. Shows what the console said just before."""
+    log = console_log()
+    starts = [m.start() for m in re.finditer(r"Invoking early script 'edition'", log)]
+    found = len(starts) - 1 - expected[0]
+    if found > 0:
+        m = list(re.finditer(r'(?i)panic|fatal trap|KDB: |lock order reversal', log))
+        at = m[0].start() if m else max(0, starts[-1] - 9000)
+        say('CONSOLE BEFORE THE CRASH:\n' + log[max(0, at - 1500):at + 5000])
+        expected[0] += found
+    return max(found, 0)
+
+
 def done(title):
+    check('the firewall never crashed', not crashes(), 'it restarted by itself, see the log')
     text = f'{len(passed)} passed, {len(failed)} failed. ' + ('FAILED: ' + '; '.join(failed) if failed else 'Passed: ' + '; '.join(passed))
     print(f'::notice title={esc(title)}::{esc(text)[:3500]}', flush=True)
     sys.exit(1 if failed else 0)
@@ -47,6 +61,10 @@ def sh(cmd, timeout=60):
         return r.returncode, (r.stdout + r.stderr).strip()
     except subprocess.TimeoutExpired:
         return 124, 'timeout'
+
+
+def expect_start():
+    crashes.__defaults__[0][0] += 1
 
 
 def monitor(cmd):
@@ -76,9 +94,9 @@ def dhcp(seconds=240):
     return open(VM + 'lease').read().strip() if os.path.exists(VM + 'lease') else ''
 
 
-def dns(name):
+def dns(name, tries=1):
     """Address, '0.0.0.0' when blocked, '' without an answer"""
-    code, out = sh(f'dig +short +time=3 +tries=1 A {name} @192.168.1.1', 10)
+    code, out = sh(f'dig +short +time=4 +tries={tries} A {name} @192.168.1.1', 20)
     ips = re.findall(r'^[\d.]+$', out, re.M)
     return ips[0] if code == 0 and ips else ''
 
@@ -221,7 +239,7 @@ class Browser:
 
     def login(self, password):
         self.call('Page.navigate', url=URL + '/')
-        self.wait("document.readyState=='complete'&&(document.querySelector('#usernamefld')||document.querySelector('main'))", 90)
+        self.wait("document.readyState=='complete'&&!!(document.querySelector('#usernamefld')||document.querySelector('main'))", 90)
         if self.ev("!!document.querySelector('#usernamefld')"):
             self.ev(f"document.querySelector('#usernamefld').value='root';document.querySelector('#passwordfld').value={json.dumps(password)};"
                     "document.querySelector('button[name=login]').click()")

@@ -267,6 +267,7 @@ try {
     $setup = new \OPNsense\Edition\Setup();
     $setup->protection = 'done';
     save_model($setup);
+    exec('/bin/sync'); /* a power cut right after the setup must not undo it */
     if ($rules === 0 || !$lists) {
         $backend->configdRun('edition catchup', true);
         finish('done', $profile['name'] . ' is switched on, but the ' . ($rules === 0 ? 'attack rules' : 'block lists') .

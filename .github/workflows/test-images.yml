@@ -1,0 +1,106 @@
+# Starts the finished images of one build in virtual machines and uses them like a new owner would.
+# Called by build.yml (right after the build) and publish.yml (every night until the release).
+
+name: Test images
+
+on:
+  workflow_call:
+    inputs:
+      run_id:
+        description: "Build to test; empty: the build of this run"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  use:
+    name: "use: ${{ matrix.name }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "8 GB, Home + School", memory: 8192, run: "new", levels: "home-school", firmware: "bios" }
+          - { name: "4 GB, Home + School", memory: 4096, run: "new", levels: "home-school", firmware: "bios" }
+          - { name: "4 GB, Strict", memory: 4096, run: "new", levels: "strict", firmware: "bios" }
+          - { name: "no internet during setup", memory: 8192, run: "offline", levels: "home-office", firmware: "bios" }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist-qcow2
+          path: /tmp/img
+          run-id: ${{ inputs.run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: bash tests/vm/prepare.sh
+      - name: Use the firewall
+        env:
+          TITLE: ${{ matrix.name }}
+        run: |
+          IMG=$(ls /tmp/img/*.qcow2); V=$(basename "$IMG" .qcow2); V=${V#*-}
+          sudo bash tests/vm/start.sh "$IMG" ${{ matrix.memory }} ${{ matrix.firmware }}
+          sudo --preserve-env=TITLE ip netns exec lan python3 -u tests/vm/scenario.py ${{ matrix.run }} "$V" ${{ matrix.levels }}
+      - if: always()
+        run: mkdir -p /tmp/keep; sudo cp -r /tmp/vm/shots /tmp/keep/ || true; sudo tail -c 300000 /tmp/vm/console.log > /tmp/keep/console.log || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: log use ${{ strategy.job-index }}
+          path: /tmp/keep
+          retention-days: 14
+
+  start:
+    name: "start: ${{ matrix.file }} (${{ matrix.firmware }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: "dist-vmware", file: "*.ova", firmware: "bios", kind: "disk" }
+          - { part: "dist-vmware", file: "*.vmdk", firmware: "bios", kind: "disk" }
+          - { part: "dist-hyperv", file: "*.vhd.xz", firmware: "bios", kind: "disk" }
+          - { part: "dist-hyperv", file: "*.vhdx.xz", firmware: "bios", kind: "disk" }
+          - { part: "dist-iso", file: "*.iso.xz", firmware: "bios", kind: "cdrom" }
+          - { part: "dist-iso", file: "*.iso.xz", firmware: "uefi", kind: "cdrom" }
+          - { part: "dist-usb", file: "*-usb.img.xz", firmware: "bios", kind: "disk" }
+          - { part: "dist-usb", file: "*-usb.img.xz", firmware: "uefi", kind: "disk" }
+          - { part: "dist-usb", file: "*-serial.img.xz", firmware: "bios", kind: "disk" }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ matrix.part }}
+          path: /tmp/img
+          run-id: ${{ inputs.run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: bash tests/vm/prepare.sh
+      - name: Start it
+        env:
+          TITLE: "${{ matrix.file }} ${{ matrix.firmware }}"
+          FILE: ${{ matrix.file }}
+        run: |
+          cd /tmp/img; for f in *; do case $f in $FILE) ;; *) rm "$f" ;; esac; done
+          case $FILE in
+          *.xz) xz -d ./*.xz ;;
+          *.ova) tar -xf ./*.ova; rm ./*.ova; sha256sum ./*.vmdk; grep vmdk ./*.mf ;;
+          esac
+          IMG=$(ls /tmp/img/*.{vmdk,vhd,vhdx,iso,img} 2>/dev/null | head -1); cd "$GITHUB_WORKSPACE"
+          sudo bash tests/vm/start.sh "$IMG" 4096 ${{ matrix.firmware }} ${{ matrix.kind }}
+          sudo --preserve-env=TITLE ip netns exec lan python3 -u tests/vm/scenario.py boot
+      - if: always()
+        run: mkdir -p /tmp/keep; sudo cp /tmp/vm/screen.ppm /tmp/keep/ || true; sudo tail -c 100000 /tmp/vm/console.log > /tmp/keep/console.log || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: log start ${{ strategy.job-index }}
+          path: /tmp/keep
+          retention-days: 14

@@ -88,7 +88,8 @@ official OPNsense images ─► verify: signed checksum list, checksum, image si
                           ─► SHA256SUMS + signed build provenance ─► GitHub Release
 ```
 
-- **GitHub:** pushing a tag such as `v1.0.0` runs [the pipeline](.github/workflows/release.yml).
+- **GitHub:** pushing to the branch `build` [builds every image and tests it](.github/workflows/build.yml) in virtual
+  machines. [The nightly test](.github/workflows/publish.yml) publishes a build on its release date, if all tests pass.
 - **Windows, locally:** `tools\windows-lab\lab.ps1` builds and boots images on your own PC,
   with no admin rights needed. See [docs/BUILDING.md](docs/BUILDING.md).
 

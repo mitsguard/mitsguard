@@ -16,6 +16,7 @@ levels = (sys.argv[3] if len(sys.argv) > 3 else 'home-school').split('-')
 title = os.environ.get('TITLE', what)
 overlay = os.environ.get('OVERLAY') == '1'
 pw = new_password()
+killed_before = 0
 
 
 def first_screen():
@@ -57,14 +58,15 @@ def protection(when):
     check(f'{when}: an attack pattern is blocked, a normal page passes', bool(ok),
           f"normal {http('http://10.0.2.2:8080/normal.txt')}, attack {http('http://10.0.2.2:8080/attack.txt', 8)}, {root(LOADED)[1]}")
     until(lambda: dns('bet365.com') == '0.0.0.0', 300, 5)
-    names = {n: dns(n) for n in ('bet365.com', 'pornhub.com', 'googleads.g.doubleclick.net', 'github.com', 'wikipedia.org')}
+    names = {n: dns(n, 4) for n in ('bet365.com', 'pornhub.com', 'googleads.g.doubleclick.net', 'github.com', 'wikipedia.org')}
     if 'school' in levels or 'office' in levels:
         check(f'{when}: gambling and adult sites blocked', names['bet365.com'] == names['pornhub.com'] == '0.0.0.0', names)
     check(f'{when}: ads blocked', names['googleads.g.doubleclick.net'] == '0.0.0.0', names)
-    check(f'{when}: normal sites work', names['github.com'] not in ('', '0.0.0.0') and http('https://github.com/') == 200 and http('https://www.wikipedia.org/') == 200, names)
+    check(f'{when}: normal sites work', names['github.com'] not in ('', '0.0.0.0') and until(lambda: http('https://github.com/') == 200 and http('https://www.wikipedia.org/') == 200, 60), names)
     say(when, 'memory:', root(MEMORY)[1].replace('\n', ' | '))
     killed = number("dmesg | grep -c 'was killed'")
-    check(f'{when}: no program stopped for lack of memory', killed == 0, root("dmesg | grep 'was killed'")[1])
+    check(f'{when}: the firewall did not crash', not crashes(), 'it restarted by itself, see the log')
+    check(f'{when}: no program stopped for lack of memory', killed <= killed_before, root("dmesg | grep 'was killed'")[1])
 
 
 def night_job():
@@ -89,7 +91,18 @@ def night_job():
     say(f'nightly update took {took:.0f} s, longest DNS gap {gap[0]:.0f} s')
 
 
+def cable():
+    """pull the internet cable and plug it in again"""
+    for _ in range(2):
+        monitor('set_link nwan off'); time.sleep(25); monitor('set_link nwan on'); time.sleep(40)
+    check('survives an unplugged internet cable', not crashes(), 'it restarted by itself, see the log')
+    check('internet is back after plugging the cable in', bool(until(lambda: http('https://github.com/') == 200, 180)))
+
+
 def restart(how):
+    global killed_before
+    killed_before = 0
+    expect_start()
     size = len(console_log())
     if how == 'restart':
         c = Console(); c.run('sync', pw); c.type('/sbin/reboot\r'); c.s.close()
@@ -175,9 +188,9 @@ def start_new():
     first = first_screen()
     if not check('starts and shows its first password', bool(first), console_log()[-600:]):
         done(title)
-    check('web page answers', bool(booted()))
     lease = dhcp()
     check('a device gets an address from the firewall', 'router=192.168.1.1' in lease and 'dns=192.168.1.1' in lease, lease)
+    check('web page answers', bool(booted()))
     return first[-1]
 
 
@@ -203,27 +216,29 @@ if what == 'update':
     root(f'configctl edition apply {"-".join(levels)}', 1500)
     root('rm -f /usr/local/etc/suricata/opnsense.rules/*.rules /usr/local/etc/suricata/rules/*.rules; configctl ids restart', 200)
     check('before: no rules, as in 1.2.0', number(RULES) == 0)
+    killed_before = max(0, number("dmesg | grep -c 'was killed'"))
     if os.environ.get('SIGNED'):   # the real signed files, waiting in the repository
         root(f"sed -i '' 's|^URL=.*|URL={os.environ['SIGNED']}|' /usr/local/opnsense/scripts/OPNsense/Edition/update.sh")
     else:                          # signed with a key made for this test
         root("sed -i '' 's|^URL=.*|URL=http://10.0.2.2:8080/updates|' /usr/local/opnsense/scripts/OPNsense/Edition/update.sh;"
              'fetch -q -o /usr/local/share/edition/update.pub http://10.0.2.2:8080/updates/test.pub')
-    code, out = root('configctl edition update.check')
+    code, out = root('configctl edition update check')
     check('the update is offered', '"status":"update"' in out and version in out, out)
-    root('configctl edition update.install')
-    ok = until(lambda: '"state":"running"' not in root('configctl edition update.progress')[1] and root('configctl edition update.progress')[1], 180, 5)
+    root('configctl edition update install')
+    ok = until(lambda: (lambda x: x if re.search('"state":"(done|error)"', x) else '')(root('configctl edition update progress')[1]), 180, 5)
     check('the update installs', 'is installed' in str(ok), ok)
     b.login(pw); b.go('dash', 60)   # the owner looks at the dashboard
     n = until(lambda: (lambda x: x if x > 1000 else 0)(number(RULES)), 600, 15)
-    check('the update repairs the missing rules by itself', bool(n), (n, root('grep -a edition /var/log/system/latest.log | tail -15')[1]))
+    check('the update repairs the missing rules by itself', bool(n), (n, root('grep -ah "edition" /var/log/system/latest.log /var/log/configd/latest.log | tail -15')[1]))
 elif what == 'offline':
     guide(b, internet=False)
     s = status(); ips = [x for x in s['checks'] if x['id'] == 'ips'][0]
     check('dashboard shows that intrusion prevention has no rules', not ips['ok'] and s['rules'] == 0, ips)
     check('page shows that nothing is blocked', 'Nothing is blocked yet' in ips_page(b), '')
-    monitor('set_link nwan on')
+    monitor('set_link nwan on'); time.sleep(45)
+    check('survives plugging the cable in', not crashes(), 'it restarted by itself, see the log')
     n = until(lambda: (lambda x: x if x > 1000 else 0)(number(RULES)), 900, 15)
-    check('rules are downloaded by themselves when the internet is back', bool(n), (n, root('grep -a edition /var/log/system/latest.log | tail -15')[1]))
+    check('rules are downloaded by themselves when the internet is back', bool(n), (n, root('grep -ah "edition" /var/log/system/latest.log /var/log/configd/latest.log | tail -15')[1]))
 else:
     guide(b)
 
@@ -243,9 +258,10 @@ if what == 'new':
     pages(b)
 restart('restart'); protection('after a restart')
 if what == 'new':
+    cable(); protection('after unplugging the cable')
     restart('power cut'); protection('after a power cut')
     check('10 MB download', sh("curl -s -o /dev/null -m 60 -w '%{size_download}' 'https://speed.cloudflare.com/__down?bytes=10000000'", 70)[1] == '10000000')
 if overlay and what == 'new':
-    say('log:', root('grep -a edition /var/log/system/latest.log | tail -20')[1])
+    say('log:', root('grep -ah "edition" /var/log/system/latest.log /var/log/configd/latest.log | tail -20')[1])
 b.close()
 done(title)

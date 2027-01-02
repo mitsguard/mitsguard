@@ -4,3 +4,5 @@
 *.ps1 text eol=crlf
 # Signed: must stay byte for byte.
 updates/** -text
+# The signed update that waits for its release date.
+release/update/** -text

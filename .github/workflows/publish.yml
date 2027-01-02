@@ -1,0 +1,149 @@
+# Every night: tests the waiting build again, with that day's attack rules and block
+# lists. On the release date, and only when every test has passed, it publishes exactly
+# the files that were tested, and then offers the signed update to installed firewalls.
+#
+# What waits is written in release/candidate.env. The update in release/update/ is signed
+# on the maintainer's PC: the release key is never on GitHub, and this workflow cannot
+# change the signed files without breaking the signature.
+
+name: Nightly test and release
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      waiting: ${{ steps.p.outputs.waiting }}
+      due: ${{ steps.p.outputs.due }}
+      run_id: ${{ steps.p.outputs.run_id }}
+      commit: ${{ steps.p.outputs.commit }}
+      version: ${{ steps.p.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . release/candidate.env
+          waiting=true due=false
+          [[ $RUN_ID =~ ^[0-9]+$ && $COMMIT =~ ^[0-9a-f]{40}$ && $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || waiting=false
+          gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && waiting=false
+          [[ $(date -u +%F) < $NOT_BEFORE ]] || due=true
+          { echo "waiting=$waiting"; echo "due=$due"; echo "run_id=$RUN_ID"; echo "commit=$COMMIT"; echo "version=$VERSION"; } | tee -a "$GITHUB_OUTPUT"
+          echo "::notice title=Plan::waiting=$waiting, release date $NOT_BEFORE, due today: $due"
+
+  test:
+    needs: plan
+    if: needs.plan.outputs.waiting == 'true'
+    uses: ./.github/workflows/test-images.yml
+    with:
+      run_id: ${{ needs.plan.outputs.run_id }}
+    permissions:
+      contents: read
+      actions: read
+
+  # An installed 1.2.0 gets the real signed update, as users will.
+  update:
+    needs: plan
+    if: needs.plan.outputs.waiting == 'true'
+    name: signed update
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Signature
+        run: |
+          [ -s release/update/manifest.sig ] || { echo "::error title=Not signed::release/update/ has no signed update yet. Sign it on the PC and push it."; exit 1; }
+          openssl dgst -sha256 -verify plugin/os-mitsguard/src/share/edition/update.pub -signature release/update/manifest.sig release/update/manifest
+      - name: Update an installed 1.2.0
+        env:
+          TITLE: signed update from 1.2.0
+          SIGNED: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/release/update
+          BASE_SHA256: "b6d11757acad43f8001df0163b9a7c0ea67214a63a4359882ed63da98f204cd8"
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          bash tests/vm/prepare.sh
+          curl -sSfL --retry 3 -o /tmp/base.qcow2 "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.2.0/MITSGuard-1.2.0.qcow2"
+          echo "$BASE_SHA256  /tmp/base.qcow2" | sha256sum -c
+          sudo bash tests/vm/start.sh /tmp/base.qcow2 8192
+          sudo --preserve-env=TITLE,SIGNED ip netns exec lan python3 -u tests/vm/scenario.py update "$VERSION" home-school
+
+  # Checks everything that the release needs. Publishes only on the release date and after all tests.
+  release:
+    needs: [plan, test, update]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write        # create the release, move the signed update
+      actions: read          # files of the tested build
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.plan.outputs.version }}
+      COMMIT: ${{ needs.plan.outputs.commit }}
+      RUN_ID: ${{ needs.plan.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Files of the tested build
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          test "$(gh run view "$RUN_ID" --json headSha --jq .headSha)" = "$COMMIT"
+          git merge-base --is-ancestor "$COMMIT" HEAD
+          mkdir dist && gh run download "$RUN_ID" --pattern 'dist-*' --dir parts
+          mv parts/*/* dist/ && cd dist && sha256sum -c SHA256SUMS && ls -lh
+          for f in *; do gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" --source-digest "$COMMIT" > /dev/null || { echo "::error::$f has no valid provenance"; exit 1; }; done
+      - name: The signed update has the same files as the tested build
+        run: |
+          openssl dgst -sha256 -verify plugin/os-mitsguard/src/share/edition/update.pub -signature release/update/manifest.sig release/update/manifest
+          . <(grep -E '^(VERSION|FILE|SHA256)=[A-Za-z0-9._-]+$' release/update/manifest | sed 's/^/M_/')
+          test "$M_VERSION" = "$VERSION"
+          echo "$M_SHA256  release/update/$M_FILE" | sha256sum -c
+          mkdir -p /tmp/signed /tmp/built && tar -xzf "release/update/$M_FILE" -C /tmp/signed
+          git worktree add /tmp/src "$COMMIT"
+          cp -R /tmp/src/plugin/os-mitsguard/src/. /tmp/src/theme/os-theme-mitsguard/src/. /tmp/built/
+          for f in $(cd /tmp/built && find . -type f); do cmp "/tmp/built/$f" "/tmp/signed/$f"; done
+          git worktree remove --force /tmp/src
+      - name: Rehearsal, so that the release date brings no surprise
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/rehearsal -f sha="$COMMIT" --silent
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/rehearsal" --silent
+          git push --dry-run origin HEAD:main
+      - name: Publish
+        if: needs.plan.outputs.due == 'true'
+        run: |
+          {
+            sed -n "/^## $VERSION/,/^## /p" CHANGELOG.md | sed '1d;$d'
+            echo
+            echo "These exact files passed the tests in virtual machines (tests/vm) before they were published."
+            echo
+            echo "**Verify downloads:** \`sha256sum -c SHA256SUMS\`, and \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`. See build-report.txt for upstream versions and plugins."
+          } > notes.md
+          gh release create "v$VERSION" dist/* --target "$COMMIT" --title "MITSGuard v$VERSION" --notes-file notes.md --latest
+          # only now installed firewalls see the update
+          git config user.name "MITS Team"; git config user.email "noreply@mitsguard.org"
+          git rm -q --ignore-unmatch updates/mitsguard-*.tar.gz
+          cp release/update/* updates/
+          sed -i 's/^RUN_ID=.*/RUN_ID=/; s/^COMMIT=.*/COMMIT=/' release/candidate.env
+          git rm -rq release/update
+          git add updates release/candidate.env
+          git commit -qm "Signed update $VERSION"
+          git push origin HEAD:main
+          echo "::notice title=Published::MITSGuard $VERSION is public"

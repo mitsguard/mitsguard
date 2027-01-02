@@ -42,10 +42,7 @@ if (($argv[1] ?? '') === 'refresh') {
 }
 
 if (($argv[1] ?? '') === 'catchup') {
-    if (!is_file(PROTECTION_STATE)) {
-        exit(0); /* no protection level chosen */
-    }
-    if (!is_file(PROTECTION_MARKER)) {
+    if (is_file(PROTECTION_STATE) && !is_file(PROTECTION_MARKER)) {
         upgrade_old($backend);
     }
     /* keep trying for two hours; after that the night job and the next start try again */

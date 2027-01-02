@@ -27,7 +27,7 @@ Whoever controls the repository, the domain or the pipeline controls what people
    - *Actions > General*: allow GitHub actions and `vmactions/freebsd-vm`; default
      workflow permissions **read-only**.
    - *Features*: enable **Discussions** (the website links to it).
-4. **Pin every action to a commit SHA** in `.github/workflows/release.yml`.
+4. **Pin every action to a commit SHA** in `.github/workflows/`.
    Dependabot keeps the pins up to date.
 
 ## 3. When a new OPNsense release comes out (January and July)
@@ -37,7 +37,7 @@ Whoever controls the repository, the domain or the pipeline controls what people
    `build/config.env`. Get the key's SHA-256 from `OPNsense-<version>.pub` on
    https://pkg.opnsense.org/releases/ and cross-check the key with the official
    documentation or release announcement.
-3. Set `release:` in `.github/workflows/release.yml` to the same FreeBSD version.
+3. Set `release:` in `.github/workflows/build.yml` to the same FreeBSD version.
 4. Build and test (below).
 
 Between image releases, users get every OPNsense update directly from the OPNsense servers.
@@ -49,8 +49,9 @@ files (theme, overview page, profiles, boot hooks), then OPNsense. A part withou
 version is skipped. Our part is a small signed file in `updates/` on the `main` branch:
 
 1. Raise `MG_VERSION` in `build/config.env`.
-2. `bash build/make-update.sh <release-key.pem> "What changed, in one line"`
-3. Test it on a virtual machine, then commit and push `updates/`. Firewalls see it at once.
+2. `bash build/make-update.sh <release-key.pem> "What changed, in one line" release/update`
+3. Commit and push `release/update/`. It waits there. Firewalls read only `updates/`; the release
+   workflow moves the files there on the release date (see part 5).
 
 **The release key** is the only thing that lets code onto installed firewalls. Keep it off
 GitHub, protected by a passphrase, with a second copy offline. The images contain only the
@@ -78,12 +79,19 @@ licences reviewed, NOTICE.md and PRIVACY.md up to date.
 
 ## 5. Release
 
-```sh
-git tag -s v1.0.0 -m "MITSGuard 1.0.0"
-git push origin v1.0.0
-```
+A release waits at least a week between the build and its publication.
 
-The workflow builds every image, attests provenance and publishes the GitHub Release.
+1. Merge the change into `main`, then build it: `git push origin main:build`. The workflow *Build and test*
+   builds every image, attests provenance and tests the finished files in virtual machines (`tests/vm/`).
+2. Write the number of that run, the commit and the release date into `release/candidate.env`, and push the
+   signed update (`release/update/`) to `main`.
+3. *Nightly test and release* tests the same files every night. On the release date, and only if every test
+   passed, it publishes exactly those files and then the signed update. GitHub sends an email when a test fails.
+
+Do not change `.github/workflows/` while a build waits: GitHub then refuses to create the release tag.
+To stop a release, empty `RUN_ID` in `release/candidate.env`.
+
+Virtual machines cannot replace a real computer: try the USB image on one before the release date.
 
 ## 6. Website (mitsguard.org on Hostinger, DNS on Cloudflare)
 
