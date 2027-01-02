@@ -8,7 +8,7 @@
 # Files in /tmp/vm: console.log, console.sock, monitor.sock, www/ (served to the firewall as http://10.0.2.2:8080)
 
 set -euo pipefail
-IMAGE=$1 MEMORY=$2 FIRMWARE=${3:-bios} KIND=${4:-disk}
+IMAGE=$1 MEMORY=$2 FIRMWARE=${3:-bios} KIND=${4:-disk} NIC=${NIC:-virtio-net-pci}
 mkdir -p /tmp/vm/www; cd /tmp/vm
 
 modprobe br_netfilter 2>/dev/null || true
@@ -41,8 +41,8 @@ fi
 rm -f console.log console.sock monitor.sock
 qemu-system-x86_64 -machine q35 -accel kvm -cpu host -smp 4 -m "$MEMORY" -display none -vga std -daemonize \
 	-device virtio-scsi-pci,id=scsi0 $DISK \
-	-netdev tap,id=lan,ifname=fwlan,script=no,downscript=no -device virtio-net-pci,netdev=lan,id=nlan,mac=52:54:00:12:00:01 \
-	-netdev user,id=wan -device virtio-net-pci,netdev=wan,id=nwan,mac=52:54:00:12:00:02 \
+	-netdev tap,id=lan,ifname=fwlan,script=no,downscript=no -device $NIC,netdev=lan,id=nlan,mac=52:54:00:12:00:01 \
+	-netdev user,id=wan -device $NIC,netdev=wan,id=nwan,mac=52:54:00:12:00:02 \
 	-chardev socket,id=c,path=console.sock,server=on,wait=off,logfile=console.log -serial chardev:c \
 	-monitor unix:monitor.sock,server=on,wait=off -pidfile qemu.pid
-echo "started $(basename "$IMAGE") with $MEMORY MB, $FIRMWARE"
+echo "started $(basename "$IMAGE") with $MEMORY MB, $FIRMWARE, $NIC"

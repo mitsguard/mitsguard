@@ -32,6 +32,8 @@ jobs:
           - { name: "8 GB, Home + School", memory: 8192, run: "new", levels: "home-school", overlay: "1" }
           - { name: "4 GB, Home + School", memory: 4096, run: "new", levels: "home-school", overlay: "1" }
           - { name: "no internet during setup", memory: 8192, run: "offline", levels: "home-office", overlay: "1" }
+          - { name: "8 GB, e1000e cards", memory: 8192, run: "new", levels: "home-school", overlay: "1", nic: "e1000e" }
+          - { name: "8 GB, vmxnet3 cards", memory: 8192, run: "new", levels: "home-school", overlay: "1", nic: "vmxnet3" }
           - { name: "update from 1.2.0", memory: 8192, run: "update", levels: "home-school", overlay: "0" }
           - { name: "update from 1.2.0, 4 GB", memory: 4096, run: "update", levels: "home-school", overlay: "0" }
     steps:
@@ -58,8 +60,9 @@ jobs:
         env:
           OVERLAY: ${{ matrix.overlay }}
           TITLE: ${{ matrix.name }}
+          NIC: ${{ matrix.nic || 'virtio-net-pci' }}
         run: |
-          sudo bash tests/vm/start.sh /tmp/base.qcow2 ${{ matrix.memory }}
+          sudo --preserve-env=NIC bash tests/vm/start.sh /tmp/base.qcow2 ${{ matrix.memory }}
           sudo --preserve-env=OVERLAY,TITLE ip netns exec lan python3 -u tests/vm/scenario.py ${{ matrix.run }} "$VERSION" ${{ matrix.levels }}
 
       - name: Keep pictures and console

@@ -99,6 +99,15 @@ def cable():
     check('internet is back after plugging the cable in', bool(until(lambda: http('https://github.com/') == 200, 180)))
 
 
+def reload_rules():
+    """what the nightly update and the button do with a running Suricata"""
+    for name, cmd in (('live reload', 'pkill -USR2 suricata'), ('restart of Suricata', 'configctl ids restart'), ('button Update rules now', 'configctl ids update')) * 2:
+        root(cmd, 300); time.sleep(75)
+        if not check(f'{name}: the firewall did not crash', not crashes(), 'it restarted by itself, see the log'):
+            booted(); time.sleep(30)
+        check(f'{name}: an attack pattern is blocked', bool(until(attack_blocked, 240, 10)))
+
+
 def restart(how):
     global killed_before
     killed_before = 0
@@ -235,7 +244,10 @@ elif what == 'offline':
     s = status(); ips = [x for x in s['checks'] if x['id'] == 'ips'][0]
     check('dashboard shows that intrusion prevention has no rules', not ips['ok'] and s['rules'] == 0, ips)
     check('page shows that nothing is blocked', 'Nothing is blocked yet' in ips_page(b), '')
+    lists = "grep -o '<type>hgz[^<]*' /conf/config.xml; ls -la /conf/backup | tail -4; grep -c . /conf/config.xml"
+    say('block lists before:', root(lists)[1])
     monitor('set_link nwan on'); time.sleep(45)
+    say('block lists after:', root(lists)[1])
     check('survives plugging the cable in', not crashes(), 'it restarted by itself, see the log')
     n = until(lambda: (lambda x: x if x > 1000 else 0)(number(RULES)), 900, 15)
     check('rules are downloaded by themselves when the internet is back', bool(n), (n, root('grep -ah "edition" /var/log/system/latest.log /var/log/configd/latest.log | tail -15')[1]))
@@ -250,6 +262,7 @@ if b.ev('1') != 1 or not b.login(pw):
     b = Browser(); b.login(pw)
 text = ips_page(b)
 check('page shows the number of rules', re.search(r'Attack rules\s+[\d,]{4,}', text), text[-500:])
+reload_rules()
 night_job()
 if what == 'new':
     if s.get('light'):
