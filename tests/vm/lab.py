@@ -41,9 +41,13 @@ def crashes(expected=[0]):
     starts = [m.start() for m in re.finditer(r"Invoking early script 'edition'", log)]
     found = len(starts) - 1 - expected[0]
     if found > 0:
-        m = list(re.finditer(r'(?i)panic|fatal trap|KDB: |lock order reversal', log))
-        at = m[0].start() if m else max(0, starts[-1] - 9000)
-        say('CONSOLE BEFORE THE CRASH:\n' + log[max(0, at - 1500):at + 5000])
+        boot = log.rfind('---<<BOOT>>---', 0, starts[-1])
+        before = re.sub(r'\x1b\[[0-9;?]*[a-zA-Z]', '', log[max(0, boot - 16000):boot])
+        m = re.search(r'(?i)panic:|fatal trap', before)
+        text = before[max(0, m.start() - 300):m.start() + 6000] if m else before[-6000:]
+        text = '\n'.join(x for x in text.replace('\r', '').split('\n') if x.strip())
+        say('CONSOLE BEFORE THE CRASH:\n' + text)
+        print(f'::error title=Console before the crash::{esc(text)[:3500]}', flush=True)
         expected[0] += found
     return max(found, 0)
 
