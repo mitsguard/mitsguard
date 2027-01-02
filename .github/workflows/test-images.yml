@@ -29,7 +29,7 @@ jobs:
           - { name: "4 GB, Strict", memory: 4096, run: "new", levels: "strict", firmware: "bios" }
           - { name: "no internet during setup", memory: 8192, run: "offline", levels: "home-office", firmware: "bios" }
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -73,7 +73,7 @@ jobs:
           - { part: "dist-usb", file: "*-usb.img.xz", firmware: "uefi", kind: "disk" }
           - { part: "dist-usb", file: "*-serial.img.xz", firmware: "bios", kind: "disk" }
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
