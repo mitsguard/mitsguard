@@ -47,7 +47,7 @@ jobs:
           sudo bash tests/vm/start.sh "$IMG" ${{ matrix.memory }} ${{ matrix.firmware }}
           sudo --preserve-env=TITLE ip netns exec lan python3 -u tests/vm/scenario.py ${{ matrix.run }} "$V" ${{ matrix.levels }}
       - if: always()
-        run: mkdir -p /tmp/keep; sudo cp -r /tmp/vm/shots /tmp/keep/ || true; sudo tail -c 300000 /tmp/vm/console.log > /tmp/keep/console.log || true
+        run: mkdir -p /tmp/keep; sudo cp -r /tmp/vm/shots /tmp/keep/ || true; sudo tail -c 300000 /tmp/vm/console.log > /tmp/keep/console.log || true; sudo chown -R "$USER" /tmp/keep
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -97,7 +97,7 @@ jobs:
           sudo bash tests/vm/start.sh "$IMG" 4096 ${{ matrix.firmware }} ${{ matrix.kind }}
           sudo --preserve-env=TITLE ip netns exec lan python3 -u tests/vm/scenario.py boot
       - if: always()
-        run: mkdir -p /tmp/keep; sudo cp /tmp/vm/screen.ppm /tmp/keep/ || true; sudo tail -c 100000 /tmp/vm/console.log > /tmp/keep/console.log || true
+        run: mkdir -p /tmp/keep; sudo cp /tmp/vm/screen.ppm /tmp/keep/ || true; sudo tail -c 100000 /tmp/vm/console.log > /tmp/keep/console.log || true; sudo chown -R "$USER" /tmp/keep
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

@@ -43,7 +43,8 @@ if (($argv[1] ?? '') === 'refresh') {
 
 if (($argv[1] ?? '') === 'catchup') {
     settle_interfaces();
-    if (is_file(PROTECTION_STATE) && !is_file(PROTECTION_MARKER)) {
+    $old = is_file(PROTECTION_STATE) && !is_file(PROTECTION_MARKER);
+    if ($old) {
         upgrade_old($backend);
     }
     /* keep trying for two hours; after that the night job and the next start try again */
@@ -54,6 +55,9 @@ if (($argv[1] ?? '') === 'catchup') {
         $lists = dnsbl_enabled() && (!dnsbl_loaded() || is_file(PROTECTION_LISTS));
         $pause = $rules || !dnsbl_loaded() ? 60 : 900; /* only a part of a list is missing: no hurry */
         if (!$rules && !$lists) {
+            if ($old && dnsbl_enabled()) {
+                activate_lists(); /* older versions did not do this */
+            }
             exit(0);
         }
         if (!wait_online(300)) {

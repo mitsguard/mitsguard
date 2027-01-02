@@ -51,14 +51,14 @@ def attack_blocked():
     return http('http://10.0.2.2:8080/normal.txt') == 200 and http('http://10.0.2.2:8080/attack.txt', 8) != 200
 
 
-def protection(when):
+def protection(when, lists_wait=300):
     n = until(lambda: (lambda x: x if x > 1000 else 0)(number(RULES)), 60) or number(RULES)
     check(f'{when}: attack rules installed', n > 1000, n)
     ok = until(attack_blocked, 420, 10)
     check(f'{when}: an attack pattern is blocked, a normal page passes', bool(ok),
           f"normal {http('http://10.0.2.2:8080/normal.txt')}, attack {http('http://10.0.2.2:8080/attack.txt', 8)}, {root(LOADED)[1]}")
-    until(lambda: dns('bet365.com') == '0.0.0.0', 300, 5)
-    say(when, 'lists:', root("cat /var/log/resolver/latest.log | grep -aoE '(blocklist: http.*|error reading.*|unable to down.*)' | tail -14; ls /usr/local/etc/edition")[1])
+    until(lambda: dns('bet365.com') == '0.0.0.0', lists_wait, 5)
+    say(when, 'lists:', root("cat /var/log/resolver/latest.log | grep -aoE '(blocklist: http.*|error reading.*|unable to down.*|dnsbl_module: .*)' | tail -14; ls /usr/local/etc/edition")[1])
     names = {n: dns(n, 4) for n in ('bet365.com', 'pornhub.com', 'googleads.g.doubleclick.net', 'github.com', 'wikipedia.org')}
     if 'school' in levels or 'office' in levels:
         check(f'{when}: gambling and adult sites blocked', names['bet365.com'] == names['pornhub.com'] == '0.0.0.0', names)
@@ -265,9 +265,11 @@ elif what == 'offline':
     n = until(lambda: (lambda x: x if x > 1000 else 0)(number(RULES)), 900, 15)
     check('rules are downloaded by themselves when the internet is back', bool(n), (n, root('grep -ah "edition" /var/log/system/latest.log /var/log/configd/latest.log | tail -15')[1]))
 else:
+    # somebody opens a site before it is blocked: the firewall must not remember that answer
+    check('before setup: the site is open', bool(until(lambda: dns('bet365.com') not in ('', '0.0.0.0'), 120)), dns('bet365.com'))
     guide(b)
 
-protection('after setup')
+protection('after setup', 5 if what == 'new' else 300)
 s = status()
 check('version', version in s['product']['version'], s['product']['version'])
 check('dashboard: protection is green', all(x['ok'] for x in s['checks'] if x['id'] in ('ips', 'dnsbl', 'crowdsec')), [(x['id'], x['detail']) for x in s['checks'] if not x['ok']])

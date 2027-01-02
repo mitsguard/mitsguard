@@ -136,6 +136,28 @@ function short_lists(): array
 }
 
 /**
+ * Makes new block lists count at once. Unbound looks for a new list at most once a minute, and only when it has to
+ * look up a name. Sites that somebody opened before that stay open for hours, because Unbound remembers the
+ * answer and OPNsense keeps it even over a restart. So: wait until the list is in use, then forget all answers.
+ */
+function activate_lists(int $seconds = 90)
+{
+    $log = '/var/log/resolver/latest.log';
+    clearstatcache();
+    $offset = (int)@filesize($log);
+    $end = time() + $seconds;
+    do {
+        /* a name that nobody asked before; the answer does not matter */
+        exec('/usr/bin/drill x' . bin2hex(random_bytes(8)) . '.example.com @127.0.0.1 >/dev/null 2>&1');
+        sleep(3);
+        $loaded = strpos((string)@file_get_contents($log, false, null, $offset), 'dnsbl_module: blocklist loaded') !== false;
+    } while (!$loaded && time() < $end);
+    exec('/usr/local/sbin/unbound-control -c /var/unbound/unbound.conf flush_zone . 2>&1', $out, $code);
+    protection_log('block lists ' . ($loaded ? 'loaded' : 'checked') . ', remembered answers ' .
+        ($code === 0 ? 'removed' : 'not removed: ' . implode(' ', $out)), $code === 0 ? LOG_NOTICE : LOG_WARNING);
+}
+
+/**
  * Renews the block lists. OPNsense keeps a list that broke off halfway, sometimes without an error, and does not
  * ask for it again for 20 hours. Such a list is thrown away and downloaded again. Returns false if a list is
  * still not complete; "catchup" then tries again later.
@@ -155,6 +177,7 @@ function update_lists(Backend $backend, int $tries = 3): bool
         $broken = array_unique(array_merge($found[1], $short));
         if (empty($broken) && dnsbl_loaded()) {
             @unlink(PROTECTION_LISTS);
+            activate_lists();
             return true;
         }
         foreach ($broken as $uri) {
@@ -170,6 +193,9 @@ function update_lists(Backend $backend, int $tries = 3): bool
         }
     }
     touch(PROTECTION_LISTS);
+    if (dnsbl_loaded()) {
+        activate_lists();
+    }
     return false;
 }
 
